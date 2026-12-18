@@ -19,8 +19,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./css/styles.css?v=15" />
-  <link rel="stylesheet" href="./css/extras.css?v=15" />
+  <link rel="stylesheet" href="./css/styles.css?v=16" />
+  <link rel="stylesheet" href="./css/extras.css?v=16" />
 </head>
 <body>
   <!-- Fundo Cósmico: Nebulosas + Campo de Estrelas -->
@@ -79,6 +79,13 @@
   <main class="app-main">
     <!-- Aba 4: Relíquias e Ornamentos -->
     <section id="view-relics" class="tab-view is-active" aria-labelledby="relics-heading">
+      <div class="section-header">
+        <h1 id="relics-heading" class="section-title">Relíquias e Ornamentos</h1>
+        <p class="section-subtitle">
+          Catálogo completo com efeitos de 2p/4p, regras do motor e contagem das peças no seu cofre.
+        </p>
+      </div>
+
       <div class="catalog-toolbar glass-panel">
         <div class="segmented-control" role="tablist" aria-label="Tipo de equipamento">
           <button class="seg-btn is-active" id="filter-cavern" data-relic-type="cavern" role="tab" aria-selected="true" type="button">
@@ -151,6 +158,13 @@
 
     <!-- Aba 3: Cones de Luz -->
     <section id="view-cones" class="tab-view" aria-labelledby="cones-heading">
+      <div class="section-header">
+        <h1 id="cones-heading" class="section-title">Cones de Luz</h1>
+        <p class="section-subtitle">
+          Atributos base Nv. 80, escalonamento interativo S1–S5 e controle de posse na sua conta.
+        </p>
+      </div>
+
       <div class="catalog-toolbar catalog-toolbar-stacked glass-panel">
         <div class="toolbar-row">
           <label class="search-box search-box-wide" aria-label="Buscar cones de luz">
@@ -223,6 +237,13 @@
 
     <!-- Aba 2: Elenco -->
     <section id="view-roster" class="tab-view" aria-labelledby="roster-heading">
+      <div class="section-header">
+        <h1 id="roster-heading" class="section-title">Elenco</h1>
+        <p class="section-subtitle">
+          Personagens com atributos base Nv. 80, escalonamento, subtipos, Prós e Contras, Cone Assinatura, habilidades e Eidolons.
+        </p>
+      </div>
+
       <div class="catalog-toolbar catalog-toolbar-stacked glass-panel">
         <div class="toolbar-row">
           <label class="search-box search-box-wide" aria-label="Buscar personagens">
@@ -379,6 +400,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=15"></script>
+  <script type="module" src="./js/app.js?v=16"></script>
 </body>
 </html>

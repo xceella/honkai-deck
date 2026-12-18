@@ -21,16 +21,16 @@ export function cleanGameMarkup(text = '', charId = '') {
     .replace(/\bMemoduendes?\b/gi, (m) => (m.endsWith('s') || m.endsWith('S') ? 'Memoespíritos' : 'Memoespírito'));
 }
 
-// Ordem importa: Dano Verdadeiro e Dano de Euforia antes dos elementos para evitar colisão com Raio/Gelo
+// Ordem importa: Dano Verdadeiro e Euforia antes dos elementos; termos compostos antes de palavras isoladas
 const HIGHLIGHT_RULES = [
   { regex: /\b(?:Dano\s+Verdadeiro|Dano\s+de\s+Euforia|Euforia)\b/gi, cls: 'hl-el-true' },
-  { regex: /\b(?:Dano\s+de\s+Fogo(?:\s+Adicional)?|Fogo|Queimadura)\b/gi, cls: 'hl-el-fire' },
-  { regex: /\b(?:Dano\s+de\s+Gelo(?:\s+Adicional)?|Gelo|Congelamento)\b/gi, cls: 'hl-el-ice' },
-  { regex: /\b(?:Dano\s+de\s+Raio(?:\s+Adicional)?|Raio|Choque)\b/gi, cls: 'hl-el-lightning' },
-  { regex: /\b(?:Dano\s+de\s+Vento(?:\s+Adicional)?|Vento|Cisalhamento\s+de\s+Vento)\b/gi, cls: 'hl-el-wind' },
-  { regex: /\b(?:Dano\s+Físico(?:\s+Adicional)?|Físico|Sangramento)\b/gi, cls: 'hl-el-physical' },
-  { regex: /\b(?:Dano\s+Quântico(?:\s+Adicional)?|Quântico|Emaranhamento)\b/gi, cls: 'hl-el-quantum' },
-  { regex: /\b(?:Dano\s+Imaginário(?:\s+Adicional)?|Imaginário|Aprisionamento)\b/gi, cls: 'hl-el-imaginary' },
+  { regex: /\b(?:Dano\s+de\s+Fogo(?:\s+Adicional)?|Queimadura|Fogo)\b/gi, cls: 'hl-el-fire' },
+  { regex: /\b(?:Dano\s+de\s+Gelo(?:\s+Adicional)?|Congelamento|Gelo)\b/gi, cls: 'hl-el-ice' },
+  { regex: /\b(?:Dano\s+de\s+Raio(?:\s+Adicional)?|Choque|Raio)\b/gi, cls: 'hl-el-lightning' },
+  { regex: /\b(?:Dano\s+de\s+Vento(?:\s+Adicional)?|Cisalhamento\s+de\s+Vento|Vento)\b/gi, cls: 'hl-el-wind' },
+  { regex: /\b(?:Dano\s+Físico(?:\s+Adicional)?|Sangramento|Físico)\b/gi, cls: 'hl-el-physical' },
+  { regex: /\b(?:Dano\s+Quântico(?:\s+Adicional)?|Embaraço|Emaranhamento|Quântico)\b/gi, cls: 'hl-el-quantum' },
+  { regex: /\b(?:Dano\s+Imaginário(?:\s+Adicional)?|Aprisionamento|Imaginário)\b/gi, cls: 'hl-el-imaginary' },
   {
     regex:
       /\b(?:PV\s+máximos?|PV\s+Máximos?|PV|ATQ|DEF|VEL|Chance\s+de\s+CRIT|Dano\s+CRIT|Efeito\s+de\s+Quebra|PEN\s+de\s+RES(?:\s+de\s+Todos\s+os\s+Tipos)?|RES(?:\s+de\s+Todos\s+os\s+Tipos|\s+a\s+Efeito)?|Taxa\s+de\s+Acerto\s+de\s+Efeito|Regeneração\s+de\s+Energia|Energia|Tenacidade|Super\s+Quebra|Pontos?\s+de\s+Perícia)\b/g,

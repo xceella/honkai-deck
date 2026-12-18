@@ -1,5 +1,6 @@
-// Motor matemático do Planejador (Bancada de Times)
-// Calcula atributos em combate, repasses dinâmicos, conflitos de stackKey, AV/Ciclo 0 e Vínculos/Odes.
+// Motor matemático v2 do Planejador (Bancada de Times)
+// Separa Ficha / Combate Solo / Combate com Time, calcula Camadas Multiplicativas (Inimigo Nv. 80-98),
+// teto de 100% DEF (Redução + Ignorar separados), PEN/Redução de RES, AV com decimais e avanços de ação.
 
 export const CYRENE_ODES_SUMMARY = {
   '1402': {
@@ -65,7 +66,7 @@ export function createEmptySlot() {
     relic1Id: null,
     relic2Id: null, // se null ou igual a relic1Id => 4p; se diferente => 2p+2p
     planarId: null,
-    // Stats de build (editáveis; null significa usar estimativa automática)
+    advancePreset: 'none', // 'none' | 'vonwacq' | 'eagle' | 'ddd1' | 'ddd5'
     stats: {
       hp: null,
       atk: null,
@@ -83,6 +84,11 @@ export function createDefaultTeam(name = 'Time 1') {
     id: `team_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     name,
     carrySlot: 0,
+    enemy: {
+      level: 95,
+      res: 0, // 0 = Fraco, 20 = Neutro, 40 = Resistente
+      broken: false
+    },
     slots: [createEmptySlot(), createEmptySlot(), createEmptySlot(), createEmptySlot()]
   };
 }
@@ -102,15 +108,93 @@ export function estimateDefaultBuildStats(char, cone, rule) {
   const isBreak = scales.some((s) => /Quebra/i.test(s));
   const isCritSupport = scales.some((s) => /Dano CRIT/i.test(s));
   const isDps = rule?.role === 'DPS' || rule?.role === 'Dano e suporte';
+  const isSlowBuild = char.id === '1404' || char.id === '1407';
 
   return {
     hp: Math.round(baseHp * (isHpScaler ? 2.45 : 1.35) + 705),
     atk: Math.round(baseAtk * (isDps && !isHpScaler && !isDefScaler ? 1.85 : 1.25) + 352),
     def: Math.round(baseDef * (isDefScaler ? 2.4 : 1.15)),
-    spd: Math.round(baseSpd + (isDps ? 25 : 34)),
+    spd: isSlowBuild ? baseSpd : Number((baseSpd + (isDps ? 25 : 34)).toFixed(1)),
     critRate: isDps && !isBreak ? 70 : 15,
     critDmg: isCritSupport ? 210 : isDps && !isBreak ? 160 : 60,
     breakEffect: isBreak ? 200 : 15
+  };
+}
+
+function getPrimaryScalingStat(rule) {
+  const main = rule?.scaling || [];
+  if (main.some((s) => /PV/i.test(s))) return { key: 'hp', label: 'PV' };
+  if (main.some((s) => /DEF/i.test(s))) return { key: 'def', label: 'DEF' };
+  return { key: 'atk', label: 'ATQ' };
+}
+
+function createLayerBucket(build) {
+  return {
+    hp: build.hp,
+    atk: build.atk,
+    def: build.def,
+    spd: build.spd,
+    critRate: build.critRate,
+    critDmg: build.critDmg,
+    breakEffect: build.breakEffect,
+    dmgBonus: 0,
+    resPen: 0,
+    resShred: 0,
+    defShred: 0,
+    defIgnore: 0,
+    vuln: 0,
+    trueDmg: 0
+  };
+}
+
+function round1(n) {
+  return Math.round((Number(n) || 0) * 10) / 10;
+}
+
+function round2(n) {
+  return Math.round((Number(n) || 0) * 100) / 100;
+}
+
+function computeEffectiveLayers(combat, primaryStat, enemy) {
+  const attackerLv = 80;
+  const enemyLv = Number(enemy?.level) || 95;
+  const enemyRes = Number(enemy?.res) || 0;
+  const isBroken = Boolean(enemy?.broken);
+
+  const baseStatValue = combat[primaryStat.key] || 0;
+  const totalDefPen = Math.min(100, combat.defShred + combat.defIgnore);
+  const defMult =
+    (attackerLv + 20) / ((enemyLv + 20) * (1 - totalDefPen / 100) + (attackerLv + 20));
+
+  const totalResPen = combat.resPen + combat.resShred;
+  const resMult = Math.min(2.0, Math.max(0.1, 1 - (enemyRes - totalResPen) / 100));
+
+  const dmgMult = 1 + combat.dmgBonus / 100;
+  const vulnMult = 1 + combat.vuln / 100;
+  const effCritRate = Math.min(100, Math.max(0, combat.critRate));
+  const critMult = 1 + (effCritRate / 100) * (combat.critDmg / 100);
+  const toughnessMult = isBroken ? 1.0 : 0.9;
+  const trueDmgMult = 1 + combat.trueDmg / 100;
+
+  // Índice de Dano Efetivo (por 100% de multiplicador de habilidade)
+  const effectiveIndex =
+    baseStatValue * dmgMult * critMult * defMult * resMult * vulnMult * toughnessMult * trueDmgMult;
+
+  return {
+    primaryStat,
+    baseStatValue: Math.round(baseStatValue),
+    totalDefPen: round1(totalDefPen),
+    defOverflow: combat.defShred + combat.defIgnore > 100.05,
+    defMult: round2(defMult),
+    totalResPen: round1(totalResPen),
+    resMult: round2(resMult),
+    dmgMult: round2(dmgMult),
+    vulnMult: round2(vulnMult),
+    effCritRate: round1(effCritRate),
+    critMult: round2(critMult),
+    toughnessMult,
+    trueDmgMult: round2(trueDmgMult),
+    effectiveIndex: Math.round(effectiveIndex)
   };
 }
 
@@ -124,8 +208,13 @@ export function evaluateTeam({
   relicRules
 }) {
   const carryIndex = Math.min(3, Math.max(0, Number(team.carrySlot) || 0));
+  const enemy = {
+    level: Number(team.enemy?.level) || 95,
+    res: Number(team.enemy?.res ?? 0),
+    broken: Boolean(team.enemy?.broken)
+  };
 
-  // 1. Prepara base de cada slot
+  // 1. Prepara base (Ficha) e buckets de Combate Solo e Combate com Time
   const slotData = team.slots.map((slot, idx) => {
     const char = slot.charId ? charsMap.get(String(slot.charId)) || null : null;
     const cone = slot.coneId ? conesMap.get(String(slot.coneId)) || null : null;
@@ -154,22 +243,12 @@ export function evaluateTeam({
       cone,
       rule,
       isCarry: idx === carryIndex,
+      primaryStat: getPrimaryScalingStat(rule),
       base: { hp: baseHp, atk: baseAtk, def: baseDef, spd: baseSpd },
       build,
-      combat: {
-        hp: build.hp,
-        atk: build.atk,
-        def: build.def,
-        spd: build.spd,
-        critRate: build.critRate,
-        critDmg: build.critDmg,
-        breakEffect: build.breakEffect,
-        dmgBonus: 0,
-        resPen: 0,
-        defShred: 0,
-        vuln: 0,
-        trueDmg: 0
-      },
+      solo: createLayerBucket(build),
+      combat: createLayerBucket(build),
+      soloSources: [],
       buffSources: [],
       warnings: []
     };
@@ -179,62 +258,112 @@ export function evaluateTeam({
   const conflicts = [];
   const synergies = [];
   const cyreneOdes = [];
+  const speedNotes = [];
 
-  // Helpers para aplicar buffs
-  const addBuff = (target, stat, value, sourceLabel) => {
+  const applyStatToBucket = (target, bucket, stat, value) => {
     if (!target || !target.char || !value) return;
     if (stat === 'atkPct') {
-      target.combat.atk += Math.round((target.base.atk || target.build.atk * 0.5) * (value / 100));
-      target.buffSources.push(`${sourceLabel}: +${value}% ATQ`);
+      bucket.atk += Math.round((target.base.atk || target.build.atk * 0.5) * (value / 100));
     } else if (stat === 'atkFlat') {
-      target.combat.atk += Math.round(value);
-      target.buffSources.push(`${sourceLabel}: +${Math.round(value)} ATQ`);
+      bucket.atk += Math.round(value);
     } else if (stat === 'hpPct') {
-      target.combat.hp += Math.round((target.base.hp || target.build.hp * 0.5) * (value / 100));
-      target.buffSources.push(`${sourceLabel}: +${value}% PV`);
+      bucket.hp += Math.round((target.base.hp || target.build.hp * 0.5) * (value / 100));
     } else if (stat === 'hpFlat') {
-      target.combat.hp += Math.round(value);
-      target.buffSources.push(`${sourceLabel}: +${Math.round(value)} PV`);
+      bucket.hp += Math.round(value);
     } else if (stat === 'spdPct') {
-      target.combat.spd = Number((target.combat.spd + target.base.spd * (value / 100)).toFixed(1));
-      target.buffSources.push(`${sourceLabel}: +${value}% VEL`);
+      bucket.spd = round2(bucket.spd + target.base.spd * (value / 100));
     } else if (stat === 'spdFlat') {
-      target.combat.spd = Number((target.combat.spd + value).toFixed(1));
-      target.buffSources.push(`${sourceLabel}: +${value} VEL`);
+      bucket.spd = round2(bucket.spd + value);
     } else if (stat === 'critRate') {
-      target.combat.critRate = Number((target.combat.critRate + value).toFixed(1));
-      target.buffSources.push(`${sourceLabel}: +${value}% Taxa CRIT`);
+      bucket.critRate = round1(bucket.critRate + value);
     } else if (stat === 'critDmg') {
-      target.combat.critDmg = Number((target.combat.critDmg + value).toFixed(1));
-      target.buffSources.push(`${sourceLabel}: +${Number(value).toFixed(1).replace('.0', '')}% Dano CRIT`);
+      bucket.critDmg = round1(bucket.critDmg + value);
     } else if (stat === 'breakEffect') {
-      target.combat.breakEffect = Number((target.combat.breakEffect + value).toFixed(1));
-      target.buffSources.push(`${sourceLabel}: +${Number(value).toFixed(1).replace('.0', '')}% Quebra`);
-    } else if (['dmgBonus', 'resPen', 'defShred', 'vuln', 'trueDmg'].includes(stat)) {
-      target.combat[stat] = Number((target.combat[stat] + value).toFixed(1));
-      const names = {
-        dmgBonus: 'Dano',
-        resPen: 'PEN de RES',
-        defShred: 'Red. DEF',
-        vuln: 'Vulnerabilidade',
-        trueDmg: 'Dano Verdadeiro'
-      };
-      target.buffSources.push(`${sourceLabel}: +${value}% ${names[stat]}`);
+      bucket.breakEffect = round1(bucket.breakEffect + value);
+    } else if (['dmgBonus', 'resPen', 'resShred', 'defShred', 'defIgnore', 'vuln', 'trueDmg'].includes(stat)) {
+      bucket[stat] = round1(bucket[stat] + value);
     }
   };
 
+  const formatSourceLine = (sourceLabel, stat, value) => {
+    const cleanVal = Number(value).toFixed(1).replace('.0', '');
+    const map = {
+      atkPct: `+${cleanVal}% ATQ`,
+      atkFlat: `+${Math.round(value)} ATQ`,
+      hpPct: `+${cleanVal}% PV`,
+      hpFlat: `+${Math.round(value)} PV`,
+      spdPct: `+${cleanVal}% VEL`,
+      spdFlat: `+${cleanVal} VEL`,
+      critRate: `+${cleanVal}% Chance de CRIT`,
+      critDmg: `+${cleanVal}% Dano CRIT`,
+      breakEffect: `+${cleanVal}% Efeito de Quebra`,
+      dmgBonus: `+${cleanVal}% Dano`,
+      resPen: `+${cleanVal}% PEN de RES`,
+      resShred: `-${cleanVal}% RES`,
+      defShred: `-${cleanVal}% Red. DEF`,
+      defIgnore: `+${cleanVal}% Ignorar DEF`,
+      vuln: `+${cleanVal}% Vulnerabilidade`,
+      trueDmg: `+${cleanVal}% Dano Verdadeiro`
+    };
+    return `${sourceLabel}: ${map[stat] || value}`;
+  };
+
+  const addSoloBuff = (target, stat, value, sourceLabel) => {
+    if (!target || !target.char || !value) return;
+    applyStatToBucket(target, target.solo, stat, value);
+    applyStatToBucket(target, target.combat, stat, value);
+    const line = formatSourceLine(sourceLabel, stat, value);
+    target.soloSources.push(line);
+    target.buffSources.push(line);
+  };
+
+  const addTeamBuff = (target, stat, value, sourceLabel) => {
+    if (!target || !target.char || !value) return;
+    applyStatToBucket(target, target.combat, stat, value);
+    target.buffSources.push(formatSourceLine(sourceLabel, stat, value));
+  };
+
   const applyToTeam = (stat, value, sourceLabel) => {
-    activeSlots.forEach((t) => addBuff(t, stat, value, sourceLabel));
+    activeSlots.forEach((t) => addTeamBuff(t, stat, value, sourceLabel));
   };
 
   const carrySlotObj = slotData[carryIndex]?.char ? slotData[carryIndex] : activeSlots[0] || null;
 
-  // 2. Detector de Conflitos de Cones & Relíquias (stackKey não acumulável)
+  // 2. Passivas Próprias de Relíquias 4p / Ornamentos 2p (Combate Solo)
+  for (const s of activeSlots) {
+    const is4p = s.slot.relic1Id && (!s.slot.relic2Id || s.slot.relic2Id === s.slot.relic1Id);
+    if (is4p) {
+      const rRule = relicRules[String(s.slot.relic1Id)];
+      const rSet = relicsMap.get(String(s.slot.relic1Id));
+      if (rRule?.self4p) {
+        // Poeta do Colapso Fúnebre (124): exige VEL < 95 antes do combate
+        const okPoet = String(s.slot.relic1Id) !== '124' || s.build.spd < 95;
+        if (okPoet) {
+          Object.entries(rRule.self4p).forEach(([stat, val]) => {
+            addSoloBuff(s, stat, val, `${rSet?.name || 'Relíquia'} (4p)`);
+          });
+        } else {
+          s.warnings.push(`Poeta 4p inativo: VEL ${s.build.spd} (precisa < 95 fora de combate)`);
+        }
+      }
+    }
+
+    if (s.slot.planarId) {
+      const pRule = relicRules[String(s.slot.planarId)];
+      const pSet = relicsMap.get(String(s.slot.planarId));
+      if (pRule?.self2p) {
+        Object.entries(pRule.self2p).forEach(([stat, val]) => {
+          addSoloBuff(s, stat, val, `${pSet?.name || 'Ornamento'} (2p)`);
+        });
+      }
+    }
+  }
+
+  // 3. Detector de Conflitos de Cones & Relíquias (stackKey não acumulável)
   const coneStackGroups = new Map();
   const relicStackGroups = new Map();
 
   for (const s of activeSlots) {
-    // Cone
     if (s.slot.coneId) {
       const cRule = coneRules[String(s.slot.coneId)];
       if (cRule?.stackKey) {
@@ -247,18 +376,16 @@ export function evaluateTeam({
       }
     }
 
-    // Relíquia 4p
     const is4p = s.slot.relic1Id && (!s.slot.relic2Id || s.slot.relic2Id === s.slot.relic1Id);
     if (is4p) {
       const rRule = relicRules[String(s.slot.relic1Id)];
       if (rRule?.stackKey) {
         if (!relicStackGroups.has(rRule.stackKey)) relicStackGroups.set(rRule.stackKey, []);
-        relicStackGroups.get(rRule.stackKey).push({ slotObj: s, rule: rRule, setId: s.slot.relic1Id });
+        relicStackGroups.get(rRule.stackKey).push({ slotObj: s, rule: rRule });
       }
     }
   }
 
-  // Resolve conflitos de Cones (mantém maior Sobreposição)
   const winningConeSlots = new Set();
   for (const [key, entries] of coneStackGroups.entries()) {
     entries.sort((a, b) => b.rank - a.rank);
@@ -267,8 +394,11 @@ export function evaluateTeam({
 
     if (entries.length > 1) {
       const names = entries.map((e) => `${e.slotObj.char.displayName} (S${e.rank})`).join(' e ');
-      const msg = `Cone não acumulável: ${winner.rule.nonStackLabel || winner.slotObj.cone?.name} equipado em ${names}. O motor aplicou apenas ${winner.slotObj.char.displayName} (S${winner.rank}).`;
-      conflicts.push({ type: 'cone', label: winner.rule.nonStackLabel || 'Cone duplicado', message: msg });
+      conflicts.push({
+        type: 'cone',
+        label: winner.rule.nonStackLabel || 'Cone duplicado',
+        message: `Cone não acumulável: ${winner.rule.nonStackLabel || winner.slotObj.cone?.name} equipado em ${names}. Aplicado apenas ${winner.slotObj.char.displayName} (S${winner.rank}).`
+      });
       entries.forEach((e, idx) => {
         e.slotObj.warnings.push(
           idx === 0
@@ -279,7 +409,6 @@ export function evaluateTeam({
     }
   }
 
-  // Resolve conflitos de Relíquias 4p
   const winningRelicSlots = new Set();
   for (const [key, entries] of relicStackGroups.entries()) {
     const winner = entries[0];
@@ -287,15 +416,18 @@ export function evaluateTeam({
 
     if (entries.length > 1) {
       const names = entries.map((e) => e.slotObj.char.displayName).join(' e ');
-      const msg = `Relíquia 4p não acumulável: ${winner.rule.nonStackLabel} equipada em ${names}. O bônus de equipe foi contado apenas uma vez.`;
-      conflicts.push({ type: 'relic', label: winner.rule.nonStackLabel || 'Conjunto 4p duplicado', message: msg });
+      conflicts.push({
+        type: 'relic',
+        label: winner.rule.nonStackLabel || 'Conjunto 4p duplicado',
+        message: `Relíquia 4p não acumulável: ${winner.rule.nonStackLabel} equipada em ${names}. Bônus de equipe contado apenas 1x.`
+      });
       entries.forEach((e, idx) => {
         e.slotObj.warnings.push(idx === 0 ? 'Conflito de 4p (1x aplicado)' : 'Efeito 4p duplicado (anulado)');
       });
     }
   }
 
-  // 3. Aplica efeitos de Cones de equipe/alvo (respeitando stackKey)
+  // 4. Efeitos de Cones de Equipe/Alvo
   for (const s of activeSlots) {
     if (!s.slot.coneId) continue;
     const cRule = coneRules[String(s.slot.coneId)];
@@ -315,12 +447,12 @@ export function evaluateTeam({
     if (Array.isArray(cRule.targetEffects) && carrySlotObj) {
       cRule.targetEffects.forEach((ef) => {
         const val = ef.values?.[rankIdx] ?? ef.values?.[0] ?? 0;
-        addBuff(carrySlotObj, ef.stat, val, label);
+        addTeamBuff(carrySlotObj, ef.stat, val, label);
       });
     }
   }
 
-  // 4. Aplica efeitos de Relíquias 4p e Ornamentos 2p de equipe/alvo
+  // 5. Efeitos de Relíquias 4p / Ornamentos 2p de Equipe/Alvo
   for (const s of activeSlots) {
     const is4p = s.slot.relic1Id && (!s.slot.relic2Id || s.slot.relic2Id === s.slot.relic1Id);
     if (is4p) {
@@ -335,7 +467,7 @@ export function evaluateTeam({
         }
         if (rRule.target4p && carrySlotObj) {
           Object.entries(rRule.target4p).forEach(([stat, val]) => {
-            addBuff(carrySlotObj, stat, val, `${rSet?.name || '4p'} (4p)`);
+            addTeamBuff(carrySlotObj, stat, val, `${rSet?.name || '4p'} (4p)`);
           });
         }
       }
@@ -352,14 +484,14 @@ export function evaluateTeam({
         }
         if (pRule.target2p && s.index !== 0 && slotData[0]?.char) {
           Object.entries(pRule.target2p).forEach(([stat, val]) => {
-            addBuff(slotData[0], stat, val, `${pSet?.name || 'Lushaka'} (Slot 1)`);
+            addTeamBuff(slotData[0], stat, val, `${pSet?.name || 'Lushaka'} (Slot 1)`);
           });
         }
       }
     }
   }
 
-  // 5. Repasses Dinâmicos de Personagens
+  // 6. Repasses Dinâmicos de Personagens + Passivas Solo
   const teamIds = new Set(activeSlots.map((s) => s.char.id));
   const eruditionCount = activeSlots.filter((s) => s.char.path === 'Mage').length;
   const nihilityCount = activeSlots.filter((s) => s.char.path === 'Warlock').length;
@@ -374,16 +506,16 @@ export function evaluateTeam({
     // Sunday (1313)
     if (id === '1313' && carrySlotObj && carrySlotObj !== s) {
       const sharedCd = s.build.critDmg * 0.3 + 12;
-      addBuff(carrySlotObj, 'critDmg', sharedCd, name);
-      addBuff(carrySlotObj, 'critRate', 20, name);
-      addBuff(carrySlotObj, 'dmgBonus', 30, name);
-      if (e >= 1) addBuff(carrySlotObj, 'defShred', 16, `${name} E1`);
+      addTeamBuff(carrySlotObj, 'critDmg', sharedCd, name);
+      addTeamBuff(carrySlotObj, 'critRate', 20, name);
+      addTeamBuff(carrySlotObj, 'dmgBonus', 30, name);
+      if (e >= 1) addTeamBuff(carrySlotObj, 'defIgnore', 16, `${name} E1`);
     }
 
     // Sparkle (1306)
     if (id === '1306' && carrySlotObj) {
       const sharedCd = s.build.critDmg * 0.24 + 45;
-      addBuff(carrySlotObj, 'critDmg', sharedCd, name);
+      addTeamBuff(carrySlotObj, 'critDmg', sharedCd, name);
       applyToTeam('atkPct', 15, name);
       applyToTeam('dmgBonus', 18, name);
     }
@@ -393,7 +525,7 @@ export function evaluateTeam({
       const sharedCd = s.build.critDmg * 0.16 + 20;
       applyToTeam('critDmg', sharedCd, name);
       applyToTeam('atkPct', 55, name);
-      if (carrySlotObj && carrySlotObj !== s) addBuff(carrySlotObj, 'dmgBonus', 66, `${name} Perícia`);
+      if (carrySlotObj && carrySlotObj !== s) addTeamBuff(carrySlotObj, 'dmgBonus', 66, `${name} Perícia`);
     }
 
     // Robin (1309)
@@ -407,20 +539,20 @@ export function evaluateTeam({
     // Ruan Mei (1303)
     if (id === '1303') {
       activeSlots.forEach((t) => {
-        if (t !== s) addBuff(t, 'spdPct', 10, name);
+        if (t !== s) addTeamBuff(t, 'spdPct', 10, name);
       });
       applyToTeam('resPen', 25, name);
       applyToTeam('breakEffect', 20, name);
       const dmg = Math.min(36, Math.max(0, Math.floor((s.build.breakEffect - 120) / 10) * 6));
       if (dmg > 0) applyToTeam('dmgBonus', dmg, name);
-      if (e >= 1) applyToTeam('defShred', 20, `${name} E1`);
+      if (e >= 1) applyToTeam('defIgnore', 20, `${name} E1`);
     }
 
     // Cerydra (1412)
     if (id === '1412' && carrySlotObj && carrySlotObj !== s) {
-      addBuff(carrySlotObj, 'atkFlat', s.build.atk * 0.24, name);
-      addBuff(carrySlotObj, 'spdFlat', 20, name);
-      addBuff(s, 'spdFlat', 20, name);
+      addTeamBuff(carrySlotObj, 'atkFlat', s.build.atk * 0.24, name);
+      addTeamBuff(carrySlotObj, 'spdFlat', 20, name);
+      addSoloBuff(s, 'spdFlat', 20, name);
     }
 
     // Desbravadora (Recordação - 8008)
@@ -428,17 +560,17 @@ export function evaluateTeam({
       const sharedCd = s.build.critDmg * 0.12 + 24;
       applyToTeam('critDmg', sharedCd, 'Mem');
       if (carrySlotObj && carrySlotObj !== s) {
-        addBuff(carrySlotObj, 'trueDmg', 30, 'Mem (Dano Verdadeiro)');
-        if (e >= 1) addBuff(carrySlotObj, 'critRate', 10, 'RMC E1');
+        addTeamBuff(carrySlotObj, 'trueDmg', 30, 'Mem');
+        if (e >= 1) addTeamBuff(carrySlotObj, 'critRate', 10, 'Desbravadora (Recordação) E1');
       }
     }
 
     // Desbravadora (Harmonia - 8006)
     if (id === '8006') {
-      applyToTeam('breakEffect', 30, 'HMC Suprema');
+      applyToTeam('breakEffect', 30, 'Desbravadora (Harmonia)');
       if (e >= 4) {
         activeSlots.forEach((t) => {
-          if (t !== s) addBuff(t, 'breakEffect', s.build.breakEffect * 0.15, 'HMC E4');
+          if (t !== s) addTeamBuff(t, 'breakEffect', s.build.breakEffect * 0.15, 'Desbravadora (Harmonia) E4');
         });
       }
     }
@@ -478,7 +610,7 @@ export function evaluateTeam({
       applyToTeam('hpFlat', s.build.hp * 0.06, `${name} Matriz`);
     }
 
-    // Pela (1106) / Loba Prateada (1006)
+    // Pela (1106) / Loba Prateada (1006) / Jiaoqiu (1218)
     if (id === '1106') applyToTeam('defShred', 40, `${name} Suprema`);
     if (id === '1006') applyToTeam('defShred', 45, `${name} Suprema`);
     if (id === '1218') applyToTeam('vuln', 35, `${name} Assado`);
@@ -489,45 +621,64 @@ export function evaluateTeam({
       applyToTeam('vuln', 50, `${name} Suprema`);
     }
 
-    // Mydei (1404) — Conversão própria de PV em Chance de CRIT
-    if (id === '1404') {
-      const extraCr = Math.min(48, Math.max(0, Math.floor((s.combat.hp - 4000) / 100) * 1.2));
-      if (extraCr > 0) addBuff(s, 'critRate', extraCr, 'Mydei (PV → CRIT)');
+    // Castorice (1407) — Redução de RES no campo
+    if (id === '1407') {
+      applyToTeam('resShred', 20, `${name} Campo`);
     }
 
-    // Anaxa (1405) — Regra de Erudição (1 vs 2+)
-    if (id === '1405') {
-      if (eruditionCount === 1) {
-        addBuff(s, 'critDmg', 140, 'Anaxa (1 Erudição)');
-      } else if (eruditionCount >= 2) {
-        applyToTeam('dmgBonus', 50, 'Anaxa (2+ Erudição)');
-      }
-    }
-
-    // A Herta (1401) — Regra de Erudição (2+)
-    if (id === '1401' && eruditionCount >= 2) {
-      applyToTeam('critDmg', 80, 'A Herta (2+ Erudição)');
-    }
-
-    // Acheron (1308) — Regra de Inexistência
+    // Acheron (1308) — Redução de RES na Suprema + Regra de Inexistência
     if (id === '1308') {
+      addSoloBuff(s, 'resPen', 20, `${name} Suprema`);
+      addSoloBuff(s, 'dmgBonus', 90, `${name} Rastro`);
       const otherNihility = nihilityCount - 1;
       const needed = e >= 2 ? 1 : 2;
       if (otherNihility < needed) {
         s.warnings.push(`Acheron precisa de ${needed} aliado(s) de Inexistência (atual: ${otherNihility})`);
       }
     }
-  }
 
-  // Verifica overcap de Chance de CRIT (>100%)
-  for (const s of activeSlots) {
-    if (s.combat.critRate > 100.5) {
-      s.warnings.push(`Taxa CRIT em ${s.combat.critRate.toFixed(0)}% (+${(s.combat.critRate - 100).toFixed(0)}% desperdiçado)`);
+    // Mydei (1404) — Conversão própria de PV em Chance de CRIT
+    if (id === '1404') {
+      const soloCr = Math.min(48, Math.max(0, Math.floor((s.solo.hp - 4000) / 100) * 1.2));
+      if (soloCr > 0) applyStatToBucket(s, s.solo, 'critRate', soloCr);
+      const combatCr = Math.min(48, Math.max(0, Math.floor((s.combat.hp - 4000) / 100) * 1.2));
+      if (combatCr > 0) {
+        applyStatToBucket(s, s.combat, 'critRate', combatCr);
+        s.buffSources.push(`Mydei (PV → Chance de CRIT): +${round1(combatCr)}%`);
+      }
+      if (e >= 2) addSoloBuff(s, 'defIgnore', 15, `${name} E2`);
+    }
+
+    // Anaxa (1405) — Regra de Erudição (1 vs 2+)
+    if (id === '1405') {
+      if (eruditionCount === 1) {
+        addSoloBuff(s, 'critDmg', 140, 'Anaxa (1 Erudição)');
+      } else if (eruditionCount >= 2) {
+        applyToTeam('dmgBonus', 50, 'Anaxa (2+ Erudição)');
+      }
+      addSoloBuff(s, 'defIgnore', 28, 'Anaxa (Fraquezas)');
+    }
+
+    // A Herta (1401) — Regra de Erudição (2+)
+    if (id === '1401' && eruditionCount >= 2) {
+      applyToTeam('critDmg', 80, 'A Herta (2+ Erudição)');
     }
   }
 
-  // 6. Vínculos & Interações Especiais
-  // 6a. Bloco Rosa: Odes da Cyrene
+  // 7. Calcula camadas efetivas para cada slot + alertas de overcap
+  for (const s of activeSlots) {
+    s.soloLayers = computeEffectiveLayers(s.solo, s.primaryStat, enemy);
+    s.layers = computeEffectiveLayers(s.combat, s.primaryStat, enemy);
+
+    if (s.combat.critRate > 100.5) {
+      s.warnings.push(`Chance de CRIT em ${s.combat.critRate.toFixed(1)}% (+${(s.combat.critRate - 100).toFixed(1)} p.p. desperdiçado)`);
+    }
+    if (s.layers.defOverflow) {
+      s.warnings.push(`Redução + Ignorar DEF passou de 100% (${round1(s.combat.defShred + s.combat.defIgnore)}%)`);
+    }
+  }
+
+  // 8. Vínculos & Interações Especiais
   if (teamIds.has('1415')) {
     const otherHeirs = chrysosSlots.filter((s) => s.char.id !== '1415');
     otherHeirs.forEach((h) => {
@@ -542,7 +693,6 @@ export function evaluateTeam({
     });
   }
 
-  // 6b. Parcerias & Arquétipos
   if (teamIds.has('1014') && teamIds.has('1509')) {
     synergies.push({
       badge: 'Fate • Dupla',
@@ -578,7 +728,7 @@ export function evaluateTeam({
       badge: 'DoT',
       color: '#c86be5',
       title: 'Núcleo de Detonação de DoT',
-      text: 'Kafka detona os efeitos contínuos ativos e concede +100% de ATQ a cada aliado com 75%+ de Acerto de Efeito.'
+      text: 'Kafka detona os efeitos contínuos ativos e concede +100% de ATQ a cada aliado com 75%+ de Taxa de Acerto de Efeito.'
     });
   }
 
@@ -593,36 +743,78 @@ export function evaluateTeam({
     });
   }
 
-  // 7. Cálculo de Valor de Ação (AV) & Timeline do Ciclo 0 (150 AV)
+  // 9. Cálculo de Valor de Ação (AV), Avanços e Speed Tuning (Ciclo 0 = 150 AV | Ciclo 1 = 250 AV)
+  let teamDddAdvance = 0;
+  for (const s of activeSlots) {
+    if (s.slot.advancePreset === 'ddd1') teamDddAdvance = Math.max(teamDddAdvance, 0.16);
+    if (s.slot.advancePreset === 'ddd5') teamDddAdvance = Math.max(teamDddAdvance, 0.24);
+  }
+
   const timeline = [];
   for (const s of activeSlots) {
     const spd = Math.max(1, s.combat.spd || 100);
-    const avPerTurn = 10000 / spd;
-    s.av = Number(avPerTurn.toFixed(1));
-    s.actionsCycle0 = Math.floor(150 / avPerTurn);
-    s.actionsCycle1 = Math.floor(250 / avPerTurn);
+    const baseAv = 10000 / spd;
+    s.av = round2(baseAv);
 
-    for (let turn = 1; turn <= 3; turn++) {
-      const timeAv = avPerTurn * turn;
-      if (timeAv <= 150.05) {
+    const preset = s.slot.advancePreset || 'none';
+    const firstTurnFactor = preset === 'vonwacq' ? 0.6 : 1.0;
+    const eagleBonus = preset === 'eagle' ? 0.25 : 0;
+
+    let currentAv = baseAv * firstTurnFactor;
+    let c0Count = 0;
+    let c1Count = 0;
+
+    for (let turn = 1; turn <= 5; turn++) {
+      if (currentAv <= 150.05) {
+        c0Count++;
         timeline.push({
           slotIndex: s.index,
           char: s.char,
           turn,
-          av: Number(timeAv.toFixed(1)),
-          spd
+          av: round1(currentAv),
+          spd: round1(spd),
+          tag: turn === 1 && preset === 'vonwacq' ? 'Vonwacq' : turn === 2 && eagleBonus ? 'Águia' : ''
         });
       }
+      if (currentAv <= 250.05) c1Count++;
+
+      // Próximo turno considera 1 proc de Águia/DDD a partir do 2º turno
+      const adv = (turn === 1 ? teamDddAdvance : 0) + (turn === 1 ? eagleBonus : 0);
+      currentAv += baseAv * Math.max(0.2, 1 - adv);
     }
+
+    s.actionsCycle0 = c0Count;
+    s.actionsCycle1 = c1Count;
   }
   timeline.sort((a, b) => a.av - b.av || a.slotIndex - b.slotIndex);
 
+  // Diagnóstico automático de Speed Tuning (-1 VEL)
+  if (carrySlotObj) {
+    const advSupport = activeSlots.find(
+      (s) => s !== carrySlotObj && (s.char.id === '1313' || s.char.id === '1101')
+    );
+    if (advSupport) {
+      const diff = round2(carrySlotObj.combat.spd - advSupport.combat.spd);
+      if (diff < 0 && advSupport.combat.spd < 155) {
+        speedNotes.push(
+          `Speed Tuning: ${advSupport.char.displayName} (${advSupport.combat.spd} VEL) está ${Math.abs(diff)} VEL à frente de ${carrySlotObj.char.displayName} (${carrySlotObj.combat.spd} VEL) — ajuste -1 VEL quebrado.`
+        );
+      } else if (diff > 0 && diff <= 3) {
+        speedNotes.push(
+          `Speed Tuning ideal (-1 VEL): ${carrySlotObj.char.displayName} (${carrySlotObj.combat.spd}) age logo antes de ${advSupport.char.displayName} (${advSupport.combat.spd}).`
+        );
+      }
+    }
+  }
+
   return {
+    enemy,
     slots: slotData,
     carry: carrySlotObj,
     conflicts,
     synergies,
     cyreneOdes,
-    timeline
+    timeline,
+    speedNotes
   };
 }

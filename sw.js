@@ -1,4 +1,4 @@
-const CACHE_NAME = 'honkai-deck-v4';
+const CACHE_NAME = 'honkai-deck-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -9,9 +9,12 @@ const STATIC_ASSETS = [
   './js/data-loader.js',
   './js/relics-view.js',
   './js/cones-view.js',
+  './js/roster-view.js',
   './data/manifest.json',
   './data/relic_rules.json',
   './data/cone_rules.json',
+  './data/signature_cones.json',
+  './data/character_rules.json',
   './assets/icon.svg'
 ];
 
@@ -31,7 +34,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first para arquivos do próprio app
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 

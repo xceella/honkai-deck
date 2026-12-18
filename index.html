@@ -35,7 +35,7 @@
   <!-- Barra Superior Fixa -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="#relics" class="brand" data-tab-link="relics">
+      <a href="#roster" class="brand" data-tab-link="roster">
         <img src="./assets/icon.svg" alt="" class="brand-mark" width="28" height="28" />
         <div class="brand-text">
           <span class="brand-title">Honkai Deck</span>
@@ -223,7 +223,6 @@
           </div>
         </div>
 
-        <!-- Caminhos sempre visíveis na tela principal -->
         <div class="path-filter-bar" id="cone-path-filters" role="group" aria-label="Filtrar por Caminho"></div>
       </div>
 
@@ -235,15 +234,87 @@
       </div>
     </section>
 
-    <!-- Aba 2: Elenco (Etapa 4) -->
+    <!-- Aba 2: Elenco -->
     <section id="view-roster" class="tab-view" aria-labelledby="roster-heading">
-      <div class="placeholder-card glass-panel">
-        <div class="section-eyebrow">ETAPA 4 DO ROADMAP</div>
+      <div class="section-header">
         <h1 id="roster-heading" class="section-title">Elenco</h1>
         <p class="section-subtitle">
-          Catálogo completo de personagens com retratos oficiais, filtros por Elemento/Caminho/Posse, Eidolons e Perfis de Estilo da sua conta.
+          Personagens com atributos base Nv. 80, Cone Assinatura, Eidolons (E0–E6), habilidades e perfis de build da sua conta.
         </p>
-        <div class="roadmap-pill">Próximo passo após validar Cones de Luz</div>
+      </div>
+
+      <div class="catalog-toolbar catalog-toolbar-stacked glass-panel">
+        <div class="toolbar-row">
+          <label class="search-box search-box-wide" aria-label="Buscar personagens">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.6-3.6" />
+            </svg>
+            <input type="search" id="roster-search-input" placeholder="Buscar personagem, elemento, caminho ou facção (ex: Chrysos, Mydei)..." autocomplete="off" />
+          </label>
+
+          <div class="toolbar-right toolbar-right-compact">
+            <span class="toolbar-counter" id="roster-result-count">0 personagens</span>
+
+            <div class="filter-popover-wrap">
+              <button class="btn-chip" id="btn-roster-filters" type="button" aria-expanded="false" aria-controls="roster-filter-panel">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M3 6h18M6 12h12M10 18h4" />
+                </svg>
+                <span>Filtros</span>
+                <span class="seg-count" id="roster-filter-badge" hidden>0</span>
+              </button>
+
+              <div class="filter-panel glass-panel" id="roster-filter-panel" hidden>
+                <div class="filter-group">
+                  <div class="filter-group-label">Raridade</div>
+                  <div class="filter-options-row">
+                    <button class="filter-opt is-active" data-roster-rarity="all" type="button">Todos <span class="opt-count" id="count-roster-all">0</span></button>
+                    <button class="filter-opt" data-roster-rarity="5" type="button"><span class="star-5">5★</span> <span class="opt-count" id="count-roster-5">0</span></button>
+                    <button class="filter-opt" data-roster-rarity="4" type="button"><span class="star-4">4★</span> <span class="opt-count" id="count-roster-4">0</span></button>
+                  </div>
+                </div>
+
+                <div class="filter-group">
+                  <div class="filter-group-label">Posse na conta</div>
+                  <div class="filter-options-row">
+                    <button class="filter-opt is-active" data-roster-owned="all" type="button">Todos</button>
+                    <button class="filter-opt" data-roster-owned="owned" type="button">Minha conta <span class="opt-count" id="count-roster-owned">0</span></button>
+                    <button class="filter-opt" data-roster-owned="missing" type="button">Ainda não possuo</button>
+                  </div>
+                </div>
+
+                <div class="filter-group">
+                  <div class="filter-group-label">Ordenar por</div>
+                  <div class="filter-options-row">
+                    <button class="filter-opt is-active" data-roster-sort="newest" type="button">Mais recentes</button>
+                    <button class="filter-opt" data-roster-sort="owned" type="button">Minha conta primeiro</button>
+                    <button class="filter-opt" data-roster-sort="rarity" type="button">Raridade</button>
+                    <button class="filter-opt" data-roster-sort="name" type="button">Nome (A–Z)</button>
+                  </div>
+                </div>
+
+                <div class="filter-panel-footer">
+                  <button class="btn-link" id="btn-roster-filters-reset" type="button">Limpar filtros</button>
+                  <button class="btn-chip is-active" id="btn-roster-filters-close" type="button">Concluir</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Elementos sempre visíveis -->
+        <div class="path-filter-bar" id="roster-element-filters" role="group" aria-label="Filtrar por Elemento"></div>
+
+        <!-- Caminhos sempre visíveis -->
+        <div class="path-filter-bar" id="roster-path-filters" role="group" aria-label="Filtrar por Caminho"></div>
+      </div>
+
+      <div id="roster-active-chips" class="active-filters-bar" hidden></div>
+      <div id="roster-status" class="status-banner" hidden></div>
+      <div id="roster-grid" class="roster-grid" aria-live="polite"></div>
+      <div id="roster-load-more-wrap" class="load-more-wrap" hidden>
+        <button class="btn-chip" id="btn-roster-load-more" type="button">Carregar mais personagens</button>
       </div>
     </section>
 
@@ -253,9 +324,9 @@
         <div class="section-eyebrow">ETAPA 5 DO ROADMAP</div>
         <h1 id="planner-heading" class="section-title">Planejador — Bancada de Times</h1>
         <p class="section-subtitle">
-          O coração matemático do Honkai Deck: 4 cards lado a lado com atributos vivos, repasse dinâmico em tempo real, Vínculos &amp; Interações (Cyrene, Aha, duplas), cálculo de Valor de Ação (AV) e sincronização com o Google Drive.
+          O coração matemático do Honkai Deck: 4 cards lado a lado com atributos vivos, repasse dinâmico em tempo real, alertas de Cones/Relíquias que não acumulam, Vínculos &amp; Interações (Cyrene, Aha, duplas), cálculo de Valor de Ação (AV) e sincronização com o Google Drive.
         </p>
-        <div class="roadmap-pill">Etapa final integrando Relíquias, Cones e Elenco</div>
+        <div class="roadmap-pill">Próximo passo após validar o Elenco</div>
       </div>
     </section>
   </main>
@@ -325,7 +396,7 @@
       </div>
       <div class="modal-body">
         <p class="muted">
-          Aqui ficarão suas metas personalizadas de tiros, Eidolons e prioridades de farm — sempre recolhidas neste botão para manter a interface limpa. Conectaremos ao seu Elenco na Etapa 4.
+          Aqui ficarão suas metas personalizadas de tiros, Eidolons e prioridades de farm — sempre recolhidas neste botão para manter a interface limpa.
         </p>
       </div>
     </div>

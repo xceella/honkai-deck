@@ -1,0 +1,80 @@
+{
+  "version": "1.0.0",
+  "characters": {
+    "1402": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Recordação", "Escala com VEL", "Memoduende"],
+      "engineNote": "Aglaea converte alta VEL em ATQ e frequência de turnos com a Alfaiate. Recebe Ode exclusiva da Cyrene quando escaladas juntas."
+    },
+    "1403": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["PEN de RES em Equipe", "Vulnerabilidade", "Ataque Extra"],
+      "engineNote": "Tribbie entrega PEN de RES de Todos os Tipos e Vulnerabilidade global. Em E1 adiciona Dano Verdadeiro sobre o alvo principal."
+    },
+    "1404": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Escala com PV", "Consome PV", "CRIT via PV"],
+      "engineNote": "Mydei escala 100% com PV Máximo e converte PV acima de 4.000 em até +48% de Chance de CRIT em combate (8.000 PV). Recebe Ode da Cyrene."
+    },
+    "1405": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Implante de Fraqueza", "Regra de Erudição (1 vs 2+)"],
+      "engineNote": "Anaxa alterna seu rastro principal conforme a equipe: 1 Erudição ganha +140% Dano CRIT próprio; 2+ Erudição concede +50% de Dano para todo o time."
+    },
+    "1406": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Vulnerabilidade", "Registro de Dano", "Alta VEL"],
+      "engineNote": "Cipher registra parte do dano causado pela equipe para detonar na Suprema e aplica vulnerabilidade passiva."
+    },
+    "1407": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Recordação", "Escala com PV", "Drenagem de PV em Equipe"],
+      "engineNote": "Castorice carrega seu Memoduende a partir da variação de PV de toda a equipe e ignora RES com o campo ativo."
+    },
+    "1408": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Hypercarry", "Gatilho de Buff Alvo Único", "Transformação"],
+      "engineNote": "Phainon acumula cargas ao receber habilidades de aliados, entrando em estado solo de altíssimo multiplicador. Recebe Ode da Cyrene."
+    },
+    "1409": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Recordação", "Aumento de PV Máximo", "Alta VEL"],
+      "engineNote": "Hyacine eleva o PV Máximo de toda a equipe e acelera ciclos de cura/dano com Ica, sinergia direta com escaladores de PV."
+    },
+    "1410": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["DoT", "Redução de DEF", "Vulnerabilidade"],
+      "engineNote": "Hysilens amplifica equipes de Dano Contínuo e contribui com debuffs multiplicativos na camada de defesa/vulnerabilidade."
+    },
+    "1412": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Suporte", "Herdeiro de Chrysos"],
+      "engineNote": "Cerydra integra o ciclo dos Herdeiros de Chrysos com sinergias dedicadas de amplificação de turno e dano."
+    },
+    "1413": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Recordação", "Sinergia de Recordação"],
+      "engineNote": "Noite Eterna escala conforme a quantidade de aliados da Recordação na bancada."
+    },
+    "1414": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Preservação", "Escudo", "Herdeiro de Chrysos"],
+      "engineNote": "Dan Heng • Permansor Terrae protege a equipe e interage com a facção dos Herdeiros de Chrysos."
+    },
+    "1415": {
+      "factions": ["Herdeiro de Chrysos"],
+      "tags": ["Recordação", "Odes Exclusivas (Rosa)", "Vínculo Chrysos"],
+      "engineNote": "Cyrene ativa Odes exclusivas para cada Herdeiro de Chrysos presente na bancada. O bloco rosa de Odes aparece automaticamente no Planejador quando ela está no time."
+    },
+    "1313": {
+      "factions": [],
+      "tags": ["Avanço 100%", "Repasse de Dano CRIT", "+20% Chance CRIT", "Energia"],
+      "engineNote": "Sunday repassa 30% do seu próprio Dano CRIT + 12% ao aliado alvo, concede +20% de Chance de CRIT e avança aliado + invocação em 100%."
+    },
+    "1308": {
+      "factions": [],
+      "tags": ["Regra de Inexistência (1 vs 2)", "PEN de RES", "Sem Energia"],
+      "engineNote": "Acheron recebe multiplicador de dano independente conforme o número de aliados de Inexistência na bancada (reduzido em E2)."
+    }
+  }
+}

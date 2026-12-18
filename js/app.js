@@ -7,6 +7,7 @@ import {
 } from './data-loader.js';
 import { createRelicsController } from './relics-view.js';
 import { createConesController } from './cones-view.js';
+import { createRosterController } from './roster-view.js';
 
 let account = loadAccountData();
 
@@ -65,6 +66,14 @@ const conesController = createConesController({
   openDrawer
 });
 
+const rosterController = createRosterController({
+  getAccount: () => account,
+  persistAccount,
+  openDrawer,
+  getConeById: (id) => conesController.getConeById(id),
+  openConeById: (id) => conesController.openConeById(id)
+});
+
 function switchTab(tabName) {
   const valid = ['planner', 'roster', 'cones', 'relics'].includes(tabName) ? tabName : 'relics';
   document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -77,9 +86,8 @@ function switchTab(tabName) {
     history.replaceState(null, '', `#${valid}`);
   }
 
-  if (valid === 'cones') {
-    conesController.load();
-  }
+  if (valid === 'cones') conesController.load();
+  if (valid === 'roster') rosterController.load();
 }
 
 function setupModals() {
@@ -111,9 +119,8 @@ function setupModals() {
     clearCatalogCache();
     syncModal.hidden = true;
     await relicsController.load({ forceRefresh: true });
-    if (conesController.isLoaded()) {
-      await conesController.load({ forceRefresh: true });
-    }
+    if (conesController.isLoaded()) await conesController.load({ forceRefresh: true });
+    if (rosterController.isLoaded()) await rosterController.load({ forceRefresh: true });
   });
 
   document.getElementById('btn-export-account')?.addEventListener('click', () => {
@@ -136,6 +143,7 @@ function setupModals() {
       persistAccount();
       relicsController.render();
       if (conesController.isLoaded()) conesController.render();
+      if (rosterController.isLoaded()) rosterController.render();
       syncModal.hidden = true;
     } catch (err) {
       alert(`Arquivo JSON inválido: ${err.message}`);

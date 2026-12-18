@@ -64,8 +64,8 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
 
   let activeRarity = 'all';
   let activePath = 'all';
-  let ownedFilter = 'all'; // 'all' | 'owned'
-  let sortMode = 'rarity'; // 'rarity' | 'newest' | 'name'
+  let ownedFilter = 'all';
+  let sortMode = 'rarity';
   let searchQuery = '';
 
   let currentFiltered = [];
@@ -469,7 +469,6 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
     syncFilterUI();
   }
 
-  // Eventos de UI
   pathFiltersEl.addEventListener('click', (e) => {
     const pOpt = e.target.closest('[data-cone-path]');
     if (!pOpt) return;
@@ -648,5 +647,15 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
     return loadPromise;
   }
 
-  return { load, render, isLoaded: () => loaded };
+  async function getConeById(coneId) {
+    if (!loaded) await load();
+    return allCones.find((c) => c.id === String(coneId)) || null;
+  }
+
+  async function openConeById(coneId) {
+    if (!loaded) await load();
+    showConeDrawer(coneId);
+  }
+
+  return { load, render, isLoaded: () => loaded, getConeById, openConeById };
 }

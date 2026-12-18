@@ -1,0 +1,949 @@
+import {
+  fetchCatalogJson,
+  getAssetUrl,
+  loadLocalJson,
+  readCompactCache,
+  writeCompactCache
+} from './data-loader.js';
+
+const PAGE_SIZE = 32;
+
+const TRAILBLAZER_PATHS = {
+  '8001': 'Desbravador',
+  '8002': 'Desbravadora',
+  '8003': 'Desbravador',
+  '8004': 'Desbravadora',
+  '8005': 'Desbravador',
+  '8006': 'Desbravadora',
+  '8007': 'Desbravador',
+  '8008': 'Desbravadora',
+  '8009': 'Desbravador',
+  '8010': 'Desbravadora'
+};
+
+function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function normalizeText(str = '') {
+  return String(str)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function highlightNumbers(text = '') {
+  const safe = escapeHtml(text).replace(/\\n|\n/g, '<br>');
+  return safe.replace(/(\d+(?:[.,]\d+)?%?)/g, '<span class="hl-num">$1</span>');
+}
+
+function formatSkillDesc(template = '', params = [], levelIndex = 0) {
+  const safe = escapeHtml(template).replace(/\\n|\n/g, '<br>');
+  const row = Array.isArray(params?.[levelIndex])
+    ? params[levelIndex]
+    : Array.isArray(params?.[params.length - 1])
+      ? params[params.length - 1]
+      : [];
+
+  return safe.replace(/#(\d+)\[(i|f\d+)\](%?)/g, (_match, idxStr, fmt, pct) => {
+    const rawVal = row[Number(idxStr) - 1];
+    if (typeof rawVal !== 'number') return _match;
+
+    const scaled = pct === '%' ? rawVal * 100 : rawVal;
+    let formatted;
+    if (fmt === 'i') {
+      formatted = String(Math.round(scaled));
+    } else {
+      const decimals = Number(fmt.slice(1)) || 1;
+      formatted = Number(scaled.toFixed(decimals)).toString().replace('.', ',');
+    }
+    return `<span class="hl-num">${formatted}${pct}</span>`;
+  });
+}
+
+function computeCharLevel80Stats(promoEntry) {
+  const values = promoEntry?.values;
+  if (!Array.isArray(values) || !values.length) {
+    return { hp: 0, atk: 0, def: 0, spd: 0 };
+  }
+  const maxAsc = values[values.length - 1];
+  const calc = (stat) => (stat ? Math.floor((stat.base || 0) + (stat.step || 0) * 79) : 0);
+  const spd = maxAsc.spd ? Math.round((maxAsc.spd.base || 0) + (maxAsc.spd.step || 0) * 79) : 0;
+  return {
+    hp: calc(maxAsc.hp),
+    atk: calc(maxAsc.atk),
+    def: calc(maxAsc.def),
+    spd
+  };
+}
+
+function resolveDisplayName(charObj, pathName) {
+  const raw = String(charObj.name || '');
+  if (raw.includes('{NICKNAME}')) {
+    const id = String(charObj.id);
+    const base = TRAILBLAZER_PATHS[id] || (Number(id) % 2 === 0 ? 'Desbravadora' : 'Desbravador');
+    return pathName ? `${base} (${pathName.replace(/^A\s+/i, '')})` : base;
+  }
+  return raw;
+}
+
+export function createRosterController({
+  getAccount,
+  persistAccount,
+  openDrawer,
+  getConeById,
+  openConeById
+}) {
+  let allChars = [];
+  let elementsMap = new Map();
+  let pathsMap = new Map();
+  let signatureCones = {};
+  let charRules = {};
+
+  // Dados detalhados carregados sob demanda (apenas ao abrir a gaveta)
+  let ranksCache = null;
+  let ranksPromise = null;
+  let skillsCache = null;
+  let skillsPromise = null;
+
+  let loaded = false;
+  let loadPromise = null;
+
+  let activeElement = 'all';
+  let activePath = 'all';
+  let activeRarity = 'all';
+  let ownedFilter = 'all'; // 'all' | 'owned' | 'missing'
+  let sortMode = 'newest'; // 'newest' | 'owned' | 'rarity' | 'name'
+  let searchQuery = '';
+
+  let currentFiltered = [];
+  let renderedCount = 0;
+  let searchDebounce = null;
+
+  const gridEl = document.getElementById('roster-grid');
+  const statusEl = document.getElementById('roster-status');
+  const elementFiltersEl = document.getElementById('roster-element-filters');
+  const pathFiltersEl = document.getElementById('roster-path-filters');
+  const searchInput = document.getElementById('roster-search-input');
+  const resultCountEl = document.getElementById('roster-result-count');
+  const loadMoreWrap = document.getElementById('roster-load-more-wrap');
+  const loadMoreBtn = document.getElementById('btn-roster-load-more');
+
+  const filterBtn = document.getElementById('btn-roster-filters');
+  const filterPanel = document.getElementById('roster-filter-panel');
+  const filterBadge = document.getElementById('roster-filter-badge');
+  const activeChipsEl = document.getElementById('roster-active-chips');
+
+  const countAllEl = document.getElementById('count-roster-all');
+  const count5El = document.getElementById('count-roster-5');
+  const count4El = document.getElementById('count-roster-4');
+  const countOwnedEl = document.getElementById('count-roster-owned');
+
+  function setStatus(message = '', isError = false, showRetry = false) {
+    if (!message) {
+      statusEl.hidden = true;
+      statusEl.innerHTML = '';
+      return;
+    }
+    statusEl.hidden = false;
+    statusEl.classList.toggle('is-error', isError);
+    statusEl.innerHTML = `
+      <span>${escapeHtml(message)}</span>
+      ${showRetry ? '<button class="btn-chip" id="btn-retry-roster" type="button">Tentar novamente</button>' : ''}
+    `;
+    statusEl.querySelector('#btn-retry-roster')?.addEventListener('click', () => {
+      load({ forceRefresh: true });
+    });
+  }
+
+  function renderSkeletons() {
+    gridEl.innerHTML = Array.from({ length: 8 }, () => '<div class="skeleton-card skeleton-char"></div>').join('');
+  }
+
+  function getOwnedChar(charId) {
+    const account = getAccount();
+    return account?.characters?.[String(charId)] || null;
+  }
+
+  function setOwnedChar(charId, data) {
+    const account = getAccount();
+    if (!account.characters || typeof account.characters !== 'object') account.characters = {};
+    if (!data || !data.owned) {
+      delete account.characters[String(charId)];
+    } else {
+      account.characters[String(charId)] = {
+        owned: true,
+        eidolon: Math.min(6, Math.max(0, Number(data.eidolon) || 0)),
+        level: Math.min(80, Math.max(1, Number(data.level) || 80)),
+        styleProfile: String(data.styleProfile || '').trim()
+      };
+    }
+    persistAccount();
+    render();
+  }
+
+  function ensureRanksLoaded() {
+    if (ranksCache) return Promise.resolve(ranksCache);
+    if (!ranksPromise) {
+      ranksPromise = fetchCatalogJson('index_new/pt/character_ranks.json')
+        .then((data) => {
+          ranksCache = data || {};
+          return ranksCache;
+        })
+        .catch(() => ({}))
+        .finally(() => {
+          ranksPromise = null;
+        });
+    }
+    return ranksPromise;
+  }
+
+  function ensureSkillsLoaded() {
+    if (skillsCache) return Promise.resolve(skillsCache);
+    if (!skillsPromise) {
+      skillsPromise = fetchCatalogJson('index_new/pt/character_skills.json')
+        .then((data) => {
+          skillsCache = data || {};
+          return skillsCache;
+        })
+        .catch(() => ({}))
+        .finally(() => {
+          skillsPromise = null;
+        });
+    }
+    return skillsPromise;
+  }
+
+  function buildQuickFilterBars() {
+    const usedEls = new Set(allChars.map((c) => c.element));
+    const orderedEls = [...elementsMap.values()].filter((e) => usedEls.has(e.id));
+
+    elementFiltersEl.innerHTML = [
+      `<button class="filter-opt ${activeElement === 'all' ? 'is-active' : ''}" data-roster-element="all" type="button">Todos os Elementos</button>`,
+      ...orderedEls.map(
+        (el) => `
+          <button class="filter-opt ${activeElement === el.id ? 'is-active' : ''}" data-roster-element="${escapeHtml(el.id)}" type="button">
+            ${el.icon ? `<img src="${getAssetUrl(el.icon)}" data-fallback="${getAssetUrl(el.icon, true)}" alt="" loading="lazy" />` : ''}
+            <span>${escapeHtml(el.name)}</span>
+          </button>
+        `
+      )
+    ].join('');
+
+    const usedPaths = new Set(allChars.map((c) => c.path));
+    const orderedPaths = [...pathsMap.values()].filter((p) => usedPaths.has(p.id));
+
+    pathFiltersEl.innerHTML = [
+      `<button class="filter-opt ${activePath === 'all' ? 'is-active' : ''}" data-roster-path="all" type="button">Todos os Caminhos</button>`,
+      ...orderedPaths.map(
+        (p) => `
+          <button class="filter-opt ${activePath === p.id ? 'is-active' : ''}" data-roster-path="${escapeHtml(p.id)}" type="button">
+            ${p.icon ? `<img src="${getAssetUrl(p.icon)}" data-fallback="${getAssetUrl(p.icon, true)}" alt="" loading="lazy" />` : ''}
+            <span>${escapeHtml(p.name)}</span>
+          </button>
+        `
+      )
+    ].join('');
+
+    [elementFiltersEl, pathFiltersEl].forEach((bar) => {
+      bar.querySelectorAll('img[data-fallback]').forEach((img) => {
+        img.addEventListener(
+          'error',
+          () => {
+            if (img.dataset.fallback && img.src !== img.dataset.fallback) img.src = img.dataset.fallback;
+          },
+          { once: true }
+        );
+      });
+    });
+  }
+
+  function syncFilterUI() {
+    elementFiltersEl.querySelectorAll('[data-roster-element]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.rosterElement === activeElement);
+    });
+    pathFiltersEl.querySelectorAll('[data-roster-path]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.rosterPath === activePath);
+    });
+    filterPanel.querySelectorAll('[data-roster-rarity]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.rosterRarity === activeRarity);
+    });
+    filterPanel.querySelectorAll('[data-roster-owned]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.rosterOwned === ownedFilter);
+    });
+    filterPanel.querySelectorAll('[data-roster-sort]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.rosterSort === sortMode);
+    });
+
+    const chips = [];
+    if (activeRarity !== 'all') chips.push({ key: 'rarity', label: `Raridade: ${activeRarity}★` });
+    if (ownedFilter === 'owned') chips.push({ key: 'owned', label: 'Apenas minha conta' });
+    if (ownedFilter === 'missing') chips.push({ key: 'owned', label: 'Ainda não possuo' });
+    if (sortMode !== 'newest') {
+      const labels = {
+        owned: 'Ordem: Minha conta',
+        rarity: 'Ordem: Raridade',
+        name: 'Ordem: A–Z'
+      };
+      chips.push({ key: 'sort', label: labels[sortMode] || sortMode });
+    }
+
+    filterBadge.hidden = chips.length === 0;
+    filterBadge.textContent = String(chips.length);
+    filterBtn.classList.toggle('is-active', chips.length > 0 || !filterPanel.hidden);
+
+    if (!chips.length) {
+      activeChipsEl.hidden = true;
+      activeChipsEl.innerHTML = '';
+    } else {
+      activeChipsEl.hidden = false;
+      activeChipsEl.innerHTML = chips
+        .map((c) => `<button class="active-chip" data-clear-roster-chip="${c.key}" type="button">${escapeHtml(c.label)} &times;</button>`)
+        .join('');
+    }
+  }
+
+  function buildCharCardHtml(char, ownedChars) {
+    const elObj = elementsMap.get(char.element);
+    const pathObj = pathsMap.get(char.path);
+    const owned = ownedChars[char.id];
+    const rule = charRules[char.id];
+    const isChrysos = rule?.factions?.includes('Herdeiro de Chrysos');
+    const hasSig = Boolean(signatureCones[char.id]);
+    const stars = '★'.repeat(char.rarity);
+
+    const artPrimary = getAssetUrl(char.preview || char.icon);
+    const artFallback = getAssetUrl(char.icon, true);
+
+    return `
+      <button class="char-card rarity-${char.rarity} ${owned?.owned ? 'is-owned' : ''}" type="button" data-char-id="${char.id}">
+        <div class="char-art-wrap">
+          <img class="char-art" src="${artPrimary}" data-fallback="${artFallback}" alt="${escapeHtml(char.displayName)}" loading="lazy" decoding="async" />
+          <div class="char-art-scrim"></div>
+
+          <div class="char-top-badges">
+            <span class="char-icon-badge" title="${escapeHtml(elObj?.name || char.element)}">
+              ${elObj?.icon ? `<img src="${getAssetUrl(elObj.icon)}" alt="" loading="lazy" decoding="async" />` : ''}
+            </span>
+            <span class="char-icon-badge" title="${escapeHtml(pathObj?.name || char.path)}">
+              ${pathObj?.icon ? `<img src="${getAssetUrl(pathObj.icon)}" alt="" loading="lazy" decoding="async" />` : ''}
+            </span>
+          </div>
+
+          <div class="char-top-right">
+            ${
+              owned?.owned
+                ? `<span class="badge-eidolon">E${owned.eidolon}</span>`
+                : `<span class="char-stars star-${char.rarity}">${stars}</span>`
+            }
+          </div>
+
+          <div class="char-bottom-overlay">
+            <div class="char-meta-tags">
+              ${isChrysos ? '<span class="tag-chrysos">Chrysos</span>' : ''}
+              ${owned?.styleProfile ? `<span class="tag-profile">${escapeHtml(owned.styleProfile)}</span>` : ''}
+            </div>
+            <h2 class="char-name">${escapeHtml(char.displayName)}</h2>
+            <div class="char-subline">
+              <span>${escapeHtml((pathObj?.name || char.path).replace(/^A\s+/i, ''))}</span>
+              <span class="char-spd">VEL <strong>${char.stats80.spd}</strong></span>
+            </div>
+          </div>
+        </div>
+        ${hasSig ? '<span class="char-sig-dot" title="Possui Cone Assinatura mapeado"></span>' : ''}
+      </button>
+    `;
+  }
+
+  function appendNextChunk() {
+    const ownedChars = getAccount()?.characters || {};
+    const slice = currentFiltered.slice(renderedCount, renderedCount + PAGE_SIZE);
+    if (!slice.length) {
+      loadMoreWrap.hidden = true;
+      return;
+    }
+
+    const fragmentHtml = slice.map((c) => buildCharCardHtml(c, ownedChars)).join('');
+    gridEl.insertAdjacentHTML('beforeend', fragmentHtml);
+    renderedCount += slice.length;
+
+    gridEl.querySelectorAll('img[data-fallback]:not([data-bound])').forEach((img) => {
+      img.dataset.bound = '1';
+      img.addEventListener(
+        'error',
+        () => {
+          if (img.dataset.fallback && img.src !== img.dataset.fallback) img.src = img.dataset.fallback;
+        },
+        { once: true }
+      );
+    });
+
+    const remaining = currentFiltered.length - renderedCount;
+    if (remaining > 0) {
+      loadMoreWrap.hidden = false;
+      loadMoreBtn.textContent = `Carregar mais personagens (${remaining} restantes)`;
+    } else {
+      loadMoreWrap.hidden = true;
+    }
+  }
+
+  function render() {
+    syncFilterUI();
+    if (!loaded) return;
+
+    const ownedChars = getAccount()?.characters || {};
+    const ownedCount = Object.values(ownedChars).filter((c) => c?.owned).length;
+    countAllEl.textContent = allChars.length;
+    count5El.textContent = allChars.filter((c) => c.rarity === 5).length;
+    count4El.textContent = allChars.filter((c) => c.rarity === 4).length;
+    countOwnedEl.textContent = ownedCount;
+
+    const query = normalizeText(searchQuery.trim());
+    currentFiltered = allChars
+      .filter((c) => activeElement === 'all' || c.element === activeElement)
+      .filter((c) => activePath === 'all' || c.path === activePath)
+      .filter((c) => activeRarity === 'all' || c.rarity === Number(activeRarity))
+      .filter((c) => {
+        const isOwned = Boolean(ownedChars[c.id]?.owned);
+        if (ownedFilter === 'owned') return isOwned;
+        if (ownedFilter === 'missing') return !isOwned;
+        return true;
+      })
+      .filter((c) => !query || c.searchable.includes(query))
+      .sort((a, b) => {
+        if (sortMode === 'name') return a.displayName.localeCompare(b.displayName, 'pt-BR');
+        if (sortMode === 'owned') {
+          const aOwned = ownedChars[a.id]?.owned ? 1 : 0;
+          const bOwned = ownedChars[b.id]?.owned ? 1 : 0;
+          if (bOwned !== aOwned) return bOwned - aOwned;
+          if (b.rarity !== a.rarity) return b.rarity - a.rarity;
+          return b.sortKey - a.sortKey;
+        }
+        if (sortMode === 'rarity') {
+          if (b.rarity !== a.rarity) return b.rarity - a.rarity;
+          return b.sortKey - a.sortKey;
+        }
+        return b.sortKey - a.sortKey;
+      });
+
+    resultCountEl.textContent = `${currentFiltered.length} ${currentFiltered.length === 1 ? 'personagem' : 'personagens'}`;
+    gridEl.innerHTML = '';
+    renderedCount = 0;
+
+    if (!currentFiltered.length) {
+      loadMoreWrap.hidden = true;
+      setStatus(
+        ownedFilter === 'owned' && ownedCount === 0
+          ? 'Você ainda não marcou nenhum personagem na sua conta. Clique em qualquer personagem para registrar seu Eidolon.'
+          : 'Nenhum personagem encontrado com os filtros atuais.'
+      );
+      return;
+    }
+
+    setStatus('');
+    appendNextChunk();
+  }
+
+  async function showCharDrawer(charId) {
+    const char = allChars.find((c) => c.id === String(charId));
+    if (!char) return;
+
+    const elObj = elementsMap.get(char.element);
+    const pathObj = pathsMap.get(char.path);
+    const rule = charRules[char.id];
+    const sigConeId = signatureCones[char.id] || null;
+    const sigCone = sigConeId && typeof getConeById === 'function' ? await getConeById(sigConeId) : null;
+
+    let selectedEidolonTab = 1;
+    let skillsExpanded = false;
+    let ranksData = ranksCache;
+    let skillsData = skillsCache;
+
+    const renderBody = () => {
+      const currentOwned = getOwnedChar(char.id);
+      const isOwned = Boolean(currentOwned?.owned);
+      const ownedEidolon = currentOwned?.eidolon ?? 0;
+      const ownedProfile = currentOwned?.styleProfile || '';
+
+      const ownedCones = getAccount()?.cones || {};
+      const sigOwned = sigConeId ? ownedCones[sigConeId] : null;
+
+      // Bloco Cone Assinatura
+      const sigHtml = sigCone
+        ? `
+          <div>
+            <h3 class="drawer-section-title">Cone Assinatura</h3>
+            <button class="sig-cone-card" id="btn-open-sig-cone" type="button">
+              <img src="${getAssetUrl(sigCone.icon)}" alt="${escapeHtml(sigCone.name)}" onerror="this.src='${getAssetUrl(sigCone.icon, true)}'" />
+              <div class="sig-cone-info">
+                <div class="sig-cone-top">
+                  <span class="badge-brain">Assinatura</span>
+                  ${
+                    sigOwned?.owned
+                      ? `<span class="badge-vault has-items">Você possui • S${sigOwned.superimpose}</span>`
+                      : '<span class="badge-vault">Não possui</span>'
+                  }
+                </div>
+                <strong class="sig-cone-name">${escapeHtml(sigCone.name)}</strong>
+                <span class="sig-cone-cta">Ver detalhes S1–S5 →</span>
+              </div>
+            </button>
+          </div>
+        `
+        : '';
+
+      // Bloco Eidolons (E1-E6)
+      let eidolonsHtml = `
+        <div class="drawer-box">
+          <p class="muted" style="margin:0;">Carregando Eidolons...</p>
+        </div>
+      `;
+      if (ranksData) {
+        const charRanks = (char.ranks || [])
+          .map((rid) => ranksData[rid])
+          .filter(Boolean)
+          .sort((a, b) => (a.rank || 0) - (b.rank || 0));
+
+        const activeRankObj = charRanks.find((r) => r.rank === selectedEidolonTab) || charRanks[0];
+
+        if (charRanks.length) {
+          eidolonsHtml = `
+            <div class="drawer-box">
+              <div class="eidolon-tabs" role="tablist">
+                ${charRanks
+                  .map((r) => {
+                    const unlocked = isOwned && r.rank <= ownedEidolon;
+                    return `
+                      <button class="e-tab ${r.rank === activeRankObj.rank ? 'is-active' : ''} ${unlocked ? 'is-unlocked' : ''}" data-e-tab="${r.rank}" type="button" title="${escapeHtml(r.name)}">
+                        ${r.icon ? `<img src="${getAssetUrl(r.icon)}" alt="" loading="lazy" />` : ''}
+                        <span>E${r.rank}</span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+              <div class="eidolon-detail">
+                <div class="eidolon-detail-head">
+                  <h4 class="cone-passive-title" style="margin:0;">E${activeRankObj.rank} • ${escapeHtml(activeRankObj.name)}</h4>
+                  ${isOwned && activeRankObj.rank <= ownedEidolon ? '<span class="badge-vault has-items">Desbloqueado</span>' : ''}
+                </div>
+                <p class="cone-passive-desc" style="margin-top:8px;">${highlightNumbers(activeRankObj.desc || '')}</p>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // Bloco Habilidades (expansível sob demanda)
+      let skillsHtml = `
+        <div class="drawer-box">
+          <div class="ownership-row">
+            <span class="muted" style="margin:0;">ATQ Básico, Perícia, Suprema, Talento e Técnica</span>
+            <button class="btn-chip" id="btn-toggle-skills" type="button">
+              ${skillsExpanded ? 'Ocultar habilidades' : 'Ver habilidades'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (skillsExpanded) {
+        if (!skillsData) {
+          skillsHtml = `
+            <div class="drawer-box">
+              <p class="muted" style="margin:0;">Carregando habilidades...</p>
+            </div>
+          `;
+        } else {
+          const seenTypes = new Set();
+          const skillEntries = (char.skills || [])
+            .map((sid) => skillsData[sid])
+            .filter((sk) => {
+              if (!sk || !sk.name || !sk.desc) return false;
+              const key = `${sk.type_text || sk.type}_${sk.name}`;
+              if (seenTypes.has(key)) return false;
+              seenTypes.add(key);
+              return true;
+            });
+
+          skillsHtml = `
+            <div class="drawer-box skills-list-box">
+              <div class="ownership-row" style="margin-bottom:10px;">
+                <span class="muted" style="margin:0;">Valores exibidos no nível máximo padrão</span>
+                <button class="btn-chip" id="btn-toggle-skills" type="button">Ocultar</button>
+              </div>
+              ${skillEntries
+                .map((sk) => {
+                  const targetIdx = sk.type === 'Normal' ? Math.min(5, (sk.params?.length || 1) - 1) : Math.min(9, (sk.params?.length || 1) - 1);
+                  return `
+                    <div class="skill-item">
+                      <div class="skill-item-head">
+                        ${sk.icon ? `<img src="${getAssetUrl(sk.icon)}" alt="" loading="lazy" />` : ''}
+                        <div>
+                          <span class="piece-slot-label">${escapeHtml(sk.type_text || sk.type || 'Habilidade')}</span>
+                          <strong class="skill-item-name">${escapeHtml(sk.name)}</strong>
+                        </div>
+                      </div>
+                      <p class="cone-passive-desc" style="margin-top:6px;">${formatSkillDesc(sk.desc, sk.params, targetIdx)}</p>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        }
+      }
+
+      // Bloco Regras / Facção do Motor
+      const ruleHtml = rule
+        ? `
+          <div class="drawer-box">
+            <div class="rule-chip-list">
+              ${(rule.factions || []).map((f) => `<span class="rule-chip rule-chip-gold">${escapeHtml(f)}</span>`).join('')}
+              ${(rule.tags || []).map((t) => `<span class="rule-chip">${escapeHtml(t)}</span>`).join('')}
+            </div>
+            <p class="rule-note">${escapeHtml(rule.engineNote || '')}</p>
+          </div>
+        `
+        : '';
+
+      const eButtons = [0, 1, 2, 3, 4, 5, 6]
+        .map(
+          (e) =>
+            `<button class="s-btn ${ownedEidolon === e ? 'is-active' : ''}" data-set-e="${e}" type="button">E${e}</button>`
+        )
+        .join('');
+
+      const bodyHtml = `
+        <div class="char-drawer-hero">
+          <img class="char-drawer-art" src="${getAssetUrl(char.preview || char.icon)}" alt="${escapeHtml(char.displayName)}" onerror="this.src='${getAssetUrl(char.icon, true)}'" />
+          <div class="char-stats-grid">
+            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${char.stats80.hp}</strong></div>
+            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${char.stats80.atk}</strong></div>
+            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${char.stats80.def}</strong></div>
+            <div class="stat-pill"><span>VEL Base</span><strong>${char.stats80.spd}</strong></div>
+            <div class="stat-pill"><span>Energia</span><strong>${char.maxSp || '—'}</strong></div>
+            <div class="stat-pill"><span>Elemento</span><strong style="font-size:0.86rem;">${escapeHtml(elObj?.name || char.element)}</strong></div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="drawer-section-title">Na Sua Conta</h3>
+          <div class="drawer-box ownership-box">
+            <div class="ownership-row">
+              <button class="btn-chip ${isOwned ? 'is-active' : ''}" id="btn-toggle-char-owned" type="button">
+                ${isOwned ? '✓ Possuo na conta' : '+ Marcar na minha conta'}
+              </button>
+              ${isOwned ? `<span class="badge-vault has-items">Nv. 80 • E${ownedEidolon}</span>` : ''}
+            </div>
+            ${
+              isOwned
+                ? `
+                  <div>
+                    <div class="filter-group-label" style="margin-bottom:6px;">Eidolon</div>
+                    <div class="superimpose-tabs" style="margin-bottom:0;">${eButtons}</div>
+                  </div>
+                  <input type="text" class="ownership-note-input" id="input-char-profile" value="${escapeHtml(ownedProfile)}" placeholder="Perfil de estilo (ex: Mydei Lento, Suporte 160 VEL, Hypercarry)..." />
+                `
+                : '<p class="muted" style="margin:0;">Marque para registrar seu Eidolon (E0–E6) e definir um perfil de build para a Bancada.</p>'
+            }
+          </div>
+        </div>
+
+        ${sigHtml}
+
+        ${ruleHtml ? `<div><h3 class="drawer-section-title">Papel &amp; Sinergias no Motor</h3>${ruleHtml}</div>` : ''}
+
+        <div>
+          <h3 class="drawer-section-title">Eidolons (E1–E6)</h3>
+          ${eidolonsHtml}
+        </div>
+
+        <div>
+          <h3 class="drawer-section-title">Habilidades do Kit</h3>
+          ${skillsHtml}
+        </div>
+      `;
+
+      openDrawer({
+        icon: getAssetUrl(char.icon),
+        iconFallback: getAssetUrl(char.icon, true),
+        eyebrow: `${'★'.repeat(char.rarity)} • ${elObj?.name || char.element} • ${pathObj?.name || char.path}`,
+        title: char.displayName,
+        bodyHtml,
+        onMounted: (bodyEl) => {
+          bodyEl.querySelector('#btn-toggle-char-owned')?.addEventListener('click', () => {
+            if (isOwned) {
+              setOwnedChar(char.id, null);
+            } else {
+              setOwnedChar(char.id, { owned: true, eidolon: 0, level: 80, styleProfile: '' });
+            }
+            renderBody();
+          });
+
+          bodyEl.querySelectorAll('[data-set-e]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const nextE = Number(btn.dataset.setE);
+              setOwnedChar(char.id, { ...currentOwned, owned: true, eidolon: nextE });
+              renderBody();
+            });
+          });
+
+          bodyEl.querySelector('#input-char-profile')?.addEventListener('change', (e) => {
+            setOwnedChar(char.id, { ...currentOwned, owned: true, styleProfile: e.target.value });
+          });
+
+          bodyEl.querySelector('#btn-open-sig-cone')?.addEventListener('click', () => {
+            if (sigConeId && typeof openConeById === 'function') {
+              openConeById(sigConeId);
+            }
+          });
+
+          bodyEl.querySelectorAll('[data-e-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              selectedEidolonTab = Number(btn.dataset.eTab);
+              renderBody();
+            });
+          });
+
+          bodyEl.querySelector('#btn-toggle-skills')?.addEventListener('click', async () => {
+            skillsExpanded = !skillsExpanded;
+            renderBody();
+            if (skillsExpanded && !skillsData) {
+              skillsData = await ensureSkillsLoaded();
+              renderBody();
+            }
+          });
+        }
+      });
+    };
+
+    renderBody();
+
+    // Carrega Eidolons em segundo plano se ainda não estiverem em memória
+    if (!ranksData) {
+      ranksData = await ensureRanksLoaded();
+      renderBody();
+    }
+  }
+
+  function closeFilterPanel() {
+    filterPanel.hidden = true;
+    filterBtn.setAttribute('aria-expanded', 'false');
+    syncFilterUI();
+  }
+
+  // Eventos de UI
+  elementFiltersEl.addEventListener('click', (e) => {
+    const opt = e.target.closest('[data-roster-element]');
+    if (!opt) return;
+    activeElement = opt.dataset.rosterElement;
+    render();
+  });
+
+  pathFiltersEl.addEventListener('click', (e) => {
+    const opt = e.target.closest('[data-roster-path]');
+    if (!opt) return;
+    activePath = opt.dataset.rosterPath;
+    render();
+  });
+
+  filterBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const willOpen = filterPanel.hidden;
+    filterPanel.hidden = !willOpen;
+    filterBtn.setAttribute('aria-expanded', String(willOpen));
+    syncFilterUI();
+  });
+
+  filterPanel.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rOpt = e.target.closest('[data-roster-rarity]');
+    if (rOpt) {
+      activeRarity = rOpt.dataset.rosterRarity;
+      render();
+      return;
+    }
+    const oOpt = e.target.closest('[data-roster-owned]');
+    if (oOpt) {
+      ownedFilter = oOpt.dataset.rosterOwned;
+      render();
+      return;
+    }
+    const sOpt = e.target.closest('[data-roster-sort]');
+    if (sOpt) {
+      sortMode = sOpt.dataset.rosterSort;
+      render();
+    }
+  });
+
+  document.getElementById('btn-roster-filters-reset')?.addEventListener('click', () => {
+    activeRarity = 'all';
+    ownedFilter = 'all';
+    sortMode = 'newest';
+    render();
+  });
+
+  document.getElementById('btn-roster-filters-close')?.addEventListener('click', closeFilterPanel);
+
+  activeChipsEl.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-clear-roster-chip]');
+    if (!chip) return;
+    const key = chip.dataset.clearRosterChip;
+    if (key === 'rarity') activeRarity = 'all';
+    if (key === 'owned') ownedFilter = 'all';
+    if (key === 'sort') sortMode = 'newest';
+    render();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!filterPanel.hidden && !filterPanel.contains(e.target) && !filterBtn.contains(e.target)) {
+      closeFilterPanel();
+    }
+  });
+
+  searchInput.addEventListener('input', (e) => {
+    clearTimeout(searchDebounce);
+    const val = e.target.value;
+    searchDebounce = setTimeout(() => {
+      searchQuery = val;
+      render();
+    }, 120);
+  });
+
+  loadMoreBtn.addEventListener('click', appendNextChunk);
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && !loadMoreWrap.hidden) {
+          appendNextChunk();
+        }
+      },
+      { rootMargin: '260px' }
+    );
+    observer.observe(loadMoreWrap);
+  }
+
+  gridEl.addEventListener('click', (e) => {
+    const card = e.target.closest('.char-card');
+    if (card) showCharDrawer(card.dataset.charId);
+  });
+
+  function hydrateFromCompact(compact) {
+    elementsMap = new Map(compact.elements.map((e) => [e.id, e]));
+    pathsMap = new Map(compact.paths.map((p) => [p.id, p]));
+    allChars = compact.characters.map((c) => {
+      const elName = elementsMap.get(c.element)?.name || c.element || '';
+      const pathName = pathsMap.get(c.path)?.name || c.path || '';
+      const rule = charRules[c.id];
+      const extraTags = rule ? [...(rule.factions || []), ...(rule.tags || [])] : [];
+      const displayName = resolveDisplayName(c, pathName);
+      // Desbravadores (8001+) ficam ordenados depois dos limitados mais recentes no modo "newest"
+      const numericId = Number(c.id);
+      const sortKey = numericId >= 8000 ? 900 + (numericId - 8000) : numericId;
+
+      return {
+        ...c,
+        displayName,
+        sortKey,
+        searchable: normalizeText([displayName, c.name, elName, pathName, ...extraTags].join(' '))
+      };
+    });
+    loaded = true;
+    buildQuickFilterBars();
+    render();
+  }
+
+  async function load({ forceRefresh = false } = {}) {
+    if (loaded && !forceRefresh) {
+      render();
+      return { totalChars: allChars.length };
+    }
+    if (loadPromise && !forceRefresh) return loadPromise;
+
+    loadPromise = (async () => {
+      const localPromises = Promise.all([
+        loadLocalJson('./data/signature_cones.json').catch(() => ({ byCharacter: {} })),
+        loadLocalJson('./data/character_rules.json').catch(() => ({ characters: {} }))
+      ]);
+
+      if (!forceRefresh) {
+        const cached = readCompactCache('roster');
+        if (cached && Array.isArray(cached.characters) && cached.characters.length) {
+          const [sigObj, rulesObj] = await localPromises;
+          signatureCones = sigObj.byCharacter || {};
+          charRules = rulesObj.characters || {};
+          hydrateFromCompact(cached);
+          return { totalChars: allChars.length };
+        }
+      }
+
+      renderSkeletons();
+      setStatus('Carregando catálogo do Elenco...');
+      try {
+        const [charsObj, promosObj, elementsObj, pathsObj, [sigObj, rulesObj]] = await Promise.all([
+          fetchCatalogJson('index_new/pt/characters.json'),
+          fetchCatalogJson('index_new/pt/character_promotions.json'),
+          fetchCatalogJson('index_new/pt/elements.json'),
+          fetchCatalogJson('index_new/pt/paths.json'),
+          localPromises
+        ]);
+
+        signatureCones = sigObj.byCharacter || {};
+        charRules = rulesObj.characters || {};
+
+        const elements = Object.values(elementsObj || {})
+          .filter((e) => e && e.id)
+          .map((e) => ({
+            id: e.id,
+            name: e.name || e.id,
+            color: e.color || '#ffffff',
+            icon: e.icon || ''
+          }));
+
+        const paths = Object.values(pathsObj || {})
+          .filter((p) => p && p.id)
+          .map((p) => ({
+            id: p.id,
+            name: p.name || p.text || p.id,
+            icon: p.icon || ''
+          }));
+
+        const characters = Object.values(charsObj || {})
+          .filter((c) => c && c.id && c.name)
+          .map((c) => ({
+            id: String(c.id),
+            name: c.name,
+            rarity: Number(c.rarity) || 4,
+            element: c.element || '',
+            path: c.path || '',
+            maxSp: Number(c.max_sp) || 0,
+            icon: c.icon || '',
+            preview: c.preview || '',
+            ranks: Array.isArray(c.ranks) ? c.ranks : [],
+            skills: Array.isArray(c.skills) ? c.skills : [],
+            stats80: computeCharLevel80Stats(promosObj?.[c.id])
+          }));
+
+        const compact = { elements, paths, characters };
+        writeCompactCache('roster', compact);
+        hydrateFromCompact(compact);
+        return { totalChars: allChars.length };
+      } catch (err) {
+        gridEl.innerHTML = '';
+        setStatus(`Não foi possível carregar o Elenco agora (${err.message}).`, true, true);
+        return { totalChars: 0 };
+      } finally {
+        loadPromise = null;
+      }
+    })();
+
+    return loadPromise;
+  }
+
+  return { load, render, isLoaded: () => loaded };
+}

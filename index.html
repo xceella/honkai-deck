@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Honkai Deck — Catálogo &amp; Simulador HSR</title>
+  <meta name="description" content="Honkai Deck — Simulador de times, catálogo oficial e gestão de conta para Honkai: Star Rail." />
+  <meta name="theme-color" content="#070b18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Honkai Deck" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Fundo Cósmico: Nebulosas + Campo de Estrelas -->
+  <div class="cosmic-bg" aria-hidden="true">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+    <div class="nebula nebula-4"></div>
+    <canvas id="starfield-canvas"></canvas>
+    <div class="cosmic-vignette"></div>
+  </div>
+
+  <!-- Barra Superior Fixa -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#relics" class="brand" data-tab-link="relics">
+        <img src="./assets/icon.svg" alt="" class="brand-mark" width="28" height="28" />
+        <div class="brand-text">
+          <span class="brand-title">Honkai Deck</span>
+          <span class="brand-sub" id="app-version-label">v4.7</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-tab" data-tab="planner" type="button">
+          <span>Planejador</span>
+        </button>
+        <button class="nav-tab" data-tab="roster" type="button">
+          <span>Elenco</span>
+        </button>
+        <button class="nav-tab" data-tab="cones" type="button">
+          <span>Cones</span>
+        </button>
+        <button class="nav-tab is-active" data-tab="relics" type="button">
+          <span>Relíquias e Ornamentos</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn-ghost" id="btn-open-goals" type="button" title="Metas da Conta">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 3l2.4 5.2L20 9l-4.2 3.9L17 19l-5-2.8L7 19l1.2-6.1L4 9l5.6-.8L12 3z" />
+          </svg>
+          <span class="action-label">Metas</span>
+        </button>
+
+        <button class="btn-sync" id="btn-open-sync" type="button" title="Sincronizar e gerenciar dados da conta">
+          <span class="status-dot" id="sync-status-dot"></span>
+          <span class="action-label" id="sync-status-text">Local</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="app-main">
+    <!-- Aba 4: Relíquias e Ornamentos (Fase 1 Ativa) -->
+    <section id="view-relics" class="tab-view is-active" aria-labelledby="relics-heading">
+      <div class="section-header">
+        <div class="section-eyebrow">ACERVO OFICIAL • STARRAILRES PT-BR</div>
+        <h1 id="relics-heading" class="section-title">Relíquias e Ornamentos</h1>
+        <p class="section-subtitle">
+          Catálogo completo com efeitos oficiais de 2p/4p, regras executáveis do motor e contagem das peças no seu cofre.
+        </p>
+      </div>
+
+      <!-- Barra de Controles (Estilo Star Rail Station refinado) -->
+      <div class="catalog-toolbar glass-panel">
+        <div class="segmented-control" role="tablist" aria-label="Tipo de equipamento">
+          <button class="seg-btn is-active" id="filter-cavern" data-relic-type="cavern" role="tab" aria-selected="true" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z" />
+            </svg>
+            <span>Relíquias <small>(4p)</small></span>
+            <span class="seg-count" id="count-cavern">0</span>
+          </button>
+          <button class="seg-btn" id="filter-planar" data-relic-type="planar" role="tab" aria-selected="false" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="7" />
+              <ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-24 12 12)" />
+            </svg>
+            <span>Ornamentos <small>(2p)</small></span>
+            <span class="seg-count" id="count-planar">0</span>
+          </button>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="search-box" aria-label="Buscar relíquias ou efeitos">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.6-3.6" />
+            </svg>
+            <input type="search" id="relic-search-input" placeholder="Buscar conjunto, peça ou efeito (ex: VEL, CRIT, Quebra)..." autocomplete="off" />
+          </label>
+
+          <button class="btn-chip" id="btn-sort-relics" type="button" title="Alternar ordenação">
+            <span id="sort-relics-label">Mais recentes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Estado de Carregamento / Erro -->
+      <div id="relics-status" class="status-banner" hidden></div>
+
+      <!-- Grade 2 Colunas -->
+      <div id="relics-grid" class="relics-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Aba 3: Cones (Próxima etapa) -->
+    <section id="view-cones" class="tab-view" aria-labelledby="cones-heading">
+      <div class="placeholder-card glass-panel">
+        <div class="section-eyebrow">ETAPA 3 DO ROADMAP</div>
+        <h1 id="cones-heading" class="section-title">Cones de Luz</h1>
+        <p class="section-subtitle">
+          Próxima aba a ser construída: grade horizontal compacta com filtros de Raridade e Caminho, escalonamento S1–S5, efeitos sem porcentagem e controle de quem equipa cada cone.
+        </p>
+        <div class="roadmap-pill">Próximo passo após validar Relíquias e Ornamentos</div>
+      </div>
+    </section>
+
+    <!-- Aba 2: Elenco (Etapa 4) -->
+    <section id="view-roster" class="tab-view" aria-labelledby="roster-heading">
+      <div class="placeholder-card glass-panel">
+        <div class="section-eyebrow">ETAPA 4 DO ROADMAP</div>
+        <h1 id="roster-heading" class="section-title">Elenco</h1>
+        <p class="section-subtitle">
+          Catálogo completo de personagens em PT-BR com retratos oficiais, filtros por Elemento/Caminho/Posse, Eidolons e Perfis de Estilo da sua conta.
+        </p>
+        <div class="roadmap-pill">Construído logo após Cones de Luz</div>
+      </div>
+    </section>
+
+    <!-- Aba 1: Planejador / Bancada (Etapa 5) -->
+    <section id="view-planner" class="tab-view" aria-labelledby="planner-heading">
+      <div class="placeholder-card glass-panel">
+        <div class="section-eyebrow">ETAPA 5 DO ROADMAP</div>
+        <h1 id="planner-heading" class="section-title">Planejador — Bancada de Times</h1>
+        <p class="section-subtitle">
+          O coração matemático do Honkai Deck: 4 cards lado a lado com atributos vivos, repasse dinâmico em tempo real, Vínculos &amp; Interações (Cyrene, Aha, duplas), cálculo de Valor de Ação (AV) e sincronização com o Google Drive.
+        </p>
+        <div class="roadmap-pill">Etapa final integrando Relíquias, Cones e Elenco</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Gaveta Lateral: Detalhes do Conjunto de Relíquia/Ornamento -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="relic-drawer" class="side-drawer glass-panel" aria-hidden="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <img id="drawer-set-icon" src="" alt="" class="drawer-set-icon" />
+        <div>
+          <span id="drawer-set-type" class="drawer-eyebrow">Conjunto de Relíquias</span>
+          <h2 id="drawer-title" class="drawer-title">Nome do Conjunto</h2>
+        </div>
+      </div>
+      <button class="icon-close" id="btn-close-drawer" type="button" aria-label="Fechar detalhes">&times;</button>
+    </div>
+
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Modal: Sincronizar / Dados da Conta -->
+  <div id="modal-sync" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <div>
+          <div class="drawer-eyebrow">CONTA &amp; BIBLIOTECA</div>
+          <h2 id="sync-modal-title" class="modal-title">Dados &amp; Sincronização</h2>
+        </div>
+        <button class="icon-close" data-close-modal="modal-sync" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-row">
+          <div>
+            <strong>Catálogo Oficial (StarRailRes)</strong>
+            <p class="muted" id="sync-catalog-meta">Carregando metadados...</p>
+          </div>
+          <button class="btn-chip" id="btn-refresh-catalog" type="button">Atualizar cache</button>
+        </div>
+
+        <div class="info-row">
+          <div>
+            <strong>Sua Conta (my_account.json)</strong>
+            <p class="muted" id="sync-account-meta">Salvo localmente neste navegador. Integração com Google Drive entra na Etapa 5.</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn-chip" id="btn-export-account" type="button">Exportar JSON</button>
+            <label class="btn-chip btn-file">
+              Importar JSON
+              <input type="file" id="input-import-account" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Metas (Opcional) -->
+  <div id="modal-goals" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="goals-modal-title">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <div>
+          <div class="drawer-eyebrow">ESPAÇO OPCIONAL</div>
+          <h2 id="goals-modal-title" class="modal-title">Metas da Conta</h2>
+        </div>
+        <button class="icon-close" data-close-modal="modal-goals" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">
+          Aqui ficarão suas metas personalizadas de tiros, Eidolons e prioridades de farm — sempre recolhidas neste botão para manter a interface limpa. Conectaremos ao seu Elenco na Etapa 4.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

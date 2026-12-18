@@ -1,0 +1,20 @@
+{
+  "name": "Honkai Deck",
+  "short_name": "Honkai Deck",
+  "description": "Catálogo oficial, gestão de conta e simulador matemático de equipes para Honkai: Star Rail.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060914",
+  "theme_color": "#070b18",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

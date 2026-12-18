@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "sets": {
+    "110": {
+      "tags": ["Avanço de Ação -25% AV", "Pós-Suprema"],
+      "engineNote": "Águia da Linha do Crepúsculo: avança a ação do usuário em 25% após usar a Perícia Suprema. Entra diretamente no cálculo de Valor de Ação (AV) da Bancada."
+    },
+    "122": {
+      "tags": ["Buff Alvo Único", "Dano CRIT acumulável", "Suporte"],
+      "engineNote": "Eremitão/Sacerdos: concede Dano CRIT acumulável (até 2 acúmulos) ao usar Perícia/Suprema em um aliado. Acumula entre suportes diferentes na Bancada."
+    },
+    "124": {
+      "tags": ["Condicional de VEL", "Chance de CRIT em combate"],
+      "engineNote": "Poetisa: aplica redução de VEL base e concede +20% ou +32% de Chance de CRIT em combate conforme a VEL pré-batalha (<110 ou <95)."
+    },
+    "308": {
+      "tags": ["Avanço Inicial -40% AV", "Requer VEL ≥ 120"],
+      "engineNote": "Vonwacq: ativa avanço inicial de 40% na 1ª ação se VEL ≥ 120. Essencial para a linha do tempo de Ciclo 0 (150 AV)."
+    },
+    "314": {
+      "tags": ["Regra de Caminho", "+12% Chance CRIT"],
+      "engineNote": "Izumo: verifica automaticamente se existe outro aliado do mesmo Caminho na Bancada para liberar +12% de Chance de CRIT em combate."
+    },
+    "317": {
+      "tags": ["Buff Posicional (Slot 1)", "+12% ATQ"],
+      "engineNote": "Lushaka: concede +12% de ATQ ao aliado posicionado no 1º slot da equipe (caso não seja o próprio portador). Empilha quando vários suportes usam Lushaka."
+    }
+  }
+}

@@ -28,6 +28,24 @@ const TRAILBLAZER_PATHS = {
   '8010': 'Desbravadora'
 };
 
+// Mapeamento de palavras-chave nas Odes da Cyrene para identificar o retrato do Herdeiro
+const ODE_TARGET_HINTS = [
+  { charId: '1415', shortName: 'Cyrene',        keywords: ['ego', 'cyrene', 'todas as vidas'] },
+  { charId: '1404', shortName: 'Mydei',         keywords: ['conflito', 'mydei'] },
+  { charId: '1408', shortName: 'Phainon',       keywords: ['portador do mundo', 'phainon', 'mundo'] },
+  { charId: '1407', shortName: 'Castorice',     keywords: ['vida e a morte', 'morte', 'castorice'] },
+  { charId: '1405', shortName: 'Anaxa',         keywords: ['razao', 'anaxa'] },
+  { charId: '1406', shortName: 'Cipher',        keywords: ['trapaca', 'enganacao', 'cipher'] },
+  { charId: '1402', shortName: 'Aglaea',        keywords: ['romance', 'aglaea'] },
+  { charId: '1409', shortName: 'Hyacine',       keywords: ['ceu', 'hyacine'] },
+  { charId: '1403', shortName: 'Tribbie',       keywords: ['passagem', 'tribbie'] },
+  { charId: '1410', shortName: 'Hysilens',      keywords: ['oceano', 'hysilens'] },
+  { charId: '1412', shortName: 'Cerydra',       keywords: ['lei', 'cerydra'] },
+  { charId: '1414', shortName: 'Dan Heng • PT', keywords: ['terra', 'permansor terrae'] },
+  { charId: '1413', shortName: 'Noite Eterna',  keywords: ['tempo', 'noite eterna', 'evernight'] },
+  { charId: '8007', shortName: 'Desbravador',   keywords: ['criacao', 'desbravador', 'desbravadora', 'genese'] }
+];
+
 function normalizeText(str = '') {
   return String(str)
     .toLowerCase()
@@ -37,14 +55,45 @@ function normalizeText(str = '') {
 
 function shortSkillLabel(typeText = '', type = '') {
   const t = normalizeText(typeText || type);
+  if (t.includes('memoduende') || t.includes('memoespirito')) {
+    if (t.includes('pericia')) return 'Memo Per.';
+    if (t.includes('talento')) return 'Memo Tal.';
+    return 'Memo';
+  }
   if (t.includes('basico') || t === 'normal') return 'Básico';
   if (t.includes('suprema') || t === 'ultra') return 'Suprema';
   if (t.includes('pericia') || t === 'bpskill') return 'Perícia';
   if (t.includes('talento') || t === 'talent') return 'Talento';
   if (t.includes('tecnica') || t === 'maze') return 'Técnica';
   if (t.includes('euforia')) return 'Euforia';
-  if (t.includes('memoduende') || t.includes('memoespirito')) return 'Memo';
   return (typeText || type || 'Kit').slice(0, 8);
+}
+
+function resolveOdeMeta(odeSkill, allChars, charId) {
+  const cleanName = cleanGameMarkup(odeSkill.name || '', charId);
+  const cleanDesc = cleanGameMarkup(odeSkill.desc || '', charId);
+  const haystack = normalizeText(`${cleanName} ${cleanDesc}`);
+
+  for (const hint of ODE_TARGET_HINTS) {
+    if (hint.keywords.some((kw) => haystack.includes(kw))) {
+      const targetChar = allChars.find((c) => c.id === hint.charId) || null;
+      return {
+        targetChar,
+        shortName: hint.shortName,
+        fullName: targetChar?.displayName || hint.shortName,
+        portrait: targetChar?.icon || odeSkill.icon || '',
+        preview: targetChar?.preview || targetChar?.icon || odeSkill.icon || ''
+      };
+    }
+  }
+
+  return {
+    targetChar: null,
+    shortName: cleanName.replace(/^Ode\s+(?:à|ao|a|aos|às)\s+/i, '').slice(0, 12),
+    fullName: cleanName,
+    portrait: odeSkill.icon || '',
+    preview: odeSkill.icon || ''
+  };
 }
 
 function computeCharLevel80Stats(promoEntry) {
@@ -285,7 +334,7 @@ export function createRosterController({
     if (!groupKey || !charGroups[groupKey]) return '';
     const g = charGroups[groupKey];
     const text = compact ? g.badge || g.label : g.label;
-    return `<span class="tag-group" style="--grp-color: ${escapeHtml(g.color || '#d9b872')};">${escapeHtml(text)}</span>`;
+    return `<span class="tag-group" style="--grp-color: ${escapeHtml(g.color || '#f472b6')};">${escapeHtml(text)}</span>`;
   }
 
   function buildCharCardHtml(char, ownedChars) {
@@ -523,7 +572,6 @@ export function createRosterController({
             return true;
           });
 
-        // Agrupa Odes (ex.: Cyrene) em uma única aba "Odes" com seletor interno para não poluir
         const odeEntries = rawEntries.filter((sk) => /^ode\b/i.test(cleanGameMarkup(sk.name, char.id).trim()));
         const shouldGroupOdes = odeEntries.length >= 3;
 
@@ -533,7 +581,7 @@ export function createRosterController({
               {
                 isOdeGroup: true,
                 name: 'Odes',
-                type_text: 'Odes do Memoespírito',
+                type_text: 'Esta Ode, a Todas as Vidas',
                 icon: odeEntries[0]?.icon || '',
                 odes: odeEntries
               }
@@ -544,31 +592,70 @@ export function createRosterController({
           if (selectedSkillIdx >= displayTabs.length) selectedSkillIdx = 0;
           const activeTab = displayTabs[selectedSkillIdx];
 
-          let activeSkill = activeTab;
-          let odeSelectorHtml = '';
+          let detailSectionHtml = '';
 
           if (activeTab.isOdeGroup) {
             if (selectedOdeIdx >= activeTab.odes.length) selectedOdeIdx = 0;
-            activeSkill = activeTab.odes[selectedOdeIdx];
-            odeSelectorHtml = `
-              <div class="ode-picker-row">
-                <label class="ode-picker-label" for="select-char-ode">Ode (${activeTab.odes.length})</label>
-                <select class="ode-select" id="select-char-ode">
-                  ${activeTab.odes
-                    .map(
-                      (ode, oIdx) =>
-                        `<option value="${oIdx}" ${oIdx === selectedOdeIdx ? 'selected' : ''}>${escapeHtml(cleanGameMarkup(ode.name, char.id))}</option>`
-                    )
-                    .join('')}
-                </select>
+            const activeOde = activeTab.odes[selectedOdeIdx];
+            const activeMeta = resolveOdeMeta(activeOde, allChars, char.id);
+            const targetIdx = Math.min(9, (activeOde.params?.length || 1) - 1);
+
+            const portraitsHtml = activeTab.odes
+              .map((ode, oIdx) => {
+                const meta = resolveOdeMeta(ode, allChars, char.id);
+                const isSelected = oIdx === selectedOdeIdx;
+                return `
+                  <button class="ode-portrait-btn ${isSelected ? 'is-active' : ''}" data-select-ode="${oIdx}" type="button" title="${escapeHtml(meta.fullName + ' • ' + cleanGameMarkup(ode.name, char.id))}">
+                    <span class="ode-portrait-frame">
+                      <img src="${getAssetUrl(meta.portrait)}" data-fallback="${getAssetUrl(meta.portrait, true)}" alt="${escapeHtml(meta.shortName)}" loading="lazy" />
+                    </span>
+                    <span class="ode-portrait-name">${escapeHtml(meta.shortName)}</span>
+                  </button>
+                `;
+              })
+              .join('');
+
+            detailSectionHtml = `
+              <div class="ode-stage">
+                <div class="ode-stage-head">
+                  <span class="ode-stage-eyebrow">✦ Esta Ode, a Todas as Vidas</span>
+                  <span class="ode-stage-count">${activeTab.odes.length} Herdeiros</span>
+                </div>
+
+                <div class="ode-gallery-grid" role="tablist" aria-label="Selecionar Herdeiro de Chrysos">
+                  ${portraitsHtml}
+                </div>
+
+                <div class="ode-scroll-card">
+                  <div class="ode-scroll-hero">
+                    <img class="ode-scroll-avatar" src="${getAssetUrl(activeMeta.preview)}" data-fallback="${getAssetUrl(activeMeta.portrait, true)}" alt="${escapeHtml(activeMeta.fullName)}" />
+                    <div>
+                      <span class="ode-scroll-char">${escapeHtml(activeMeta.fullName)}</span>
+                      <h4 class="ode-scroll-title">✦ ${escapeHtml(cleanGameMarkup(activeOde.name, char.id))} ✦</h4>
+                    </div>
+                  </div>
+                  <p class="cone-passive-desc ode-scroll-desc">${formatParameterizedDesc(activeOde.desc, activeOde.params, targetIdx, char.id)}</p>
+                </div>
+              </div>
+            `;
+          } else {
+            const targetIdx =
+              activeTab.type === 'Normal'
+                ? Math.min(5, (activeTab.params?.length || 1) - 1)
+                : Math.min(9, (activeTab.params?.length || 1) - 1);
+
+            detailSectionHtml = `
+              <div class="eidolon-detail">
+                <div class="eidolon-detail-head">
+                  <div>
+                    <span class="piece-slot-label">${escapeHtml(cleanGameMarkup(activeTab.type_text || activeTab.type || 'Habilidade', char.id))}</span>
+                    <h4 class="cone-passive-title" style="margin:2px 0 0;">${escapeHtml(cleanGameMarkup(activeTab.name, char.id))}</h4>
+                  </div>
+                </div>
+                <p class="cone-passive-desc" style="margin-top:8px;">${formatParameterizedDesc(activeTab.desc, activeTab.params, targetIdx, char.id)}</p>
               </div>
             `;
           }
-
-          const targetIdx =
-            activeSkill.type === 'Normal'
-              ? Math.min(5, (activeSkill.params?.length || 1) - 1)
-              : Math.min(9, (activeSkill.params?.length || 1) - 1);
 
           skillsHtml = `
             <div class="drawer-box">
@@ -584,16 +671,7 @@ export function createRosterController({
                   )
                   .join('')}
               </div>
-              ${odeSelectorHtml}
-              <div class="eidolon-detail">
-                <div class="eidolon-detail-head">
-                  <div>
-                    <span class="piece-slot-label">${escapeHtml(cleanGameMarkup(activeSkill.type_text || activeSkill.type || 'Habilidade', char.id))}</span>
-                    <h4 class="cone-passive-title" style="margin:2px 0 0;">${escapeHtml(cleanGameMarkup(activeSkill.name, char.id))}</h4>
-                  </div>
-                </div>
-                <p class="cone-passive-desc" style="margin-top:8px;">${formatParameterizedDesc(activeSkill.desc, activeSkill.params, targetIdx, char.id)}</p>
-              </div>
+              ${detailSectionHtml}
             </div>
           `;
         }
@@ -741,9 +819,11 @@ export function createRosterController({
             });
           });
 
-          bodyEl.querySelector('#select-char-ode')?.addEventListener('change', (e) => {
-            selectedOdeIdx = Number(e.target.value) || 0;
-            renderBody();
+          bodyEl.querySelectorAll('[data-select-ode]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              selectedOdeIdx = Number(btn.dataset.selectOde) || 0;
+              renderBody();
+            });
           });
 
           bodyEl.querySelectorAll('[data-e-tab]').forEach((btn) => {

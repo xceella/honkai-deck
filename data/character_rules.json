@@ -1,7 +1,7 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "groups": {
-    "chrysos": { "label": "Herdeiro de Chrysos", "badge": "Chrysos", "color": "#e8be6b" },
+    "chrysos": { "label": "Herdeiro de Chrysos", "badge": "Chrysos", "color": "#f472b6" },
     "collab":  { "label": "Parceria • Fate",     "badge": "Fate",    "color": "#f87171" }
   },
   "characters": {

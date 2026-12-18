@@ -527,7 +527,6 @@ export function createRosterController({
         `
         : '';
 
-      // Bloco Função, Subtipos & Escalonamento (100% dos 94 personagens)
       const hasRule = Boolean(rule);
       const ruleHtml = hasRule
         ? `
@@ -773,19 +772,7 @@ export function createRosterController({
         )
         .join('');
 
-      const bodyHtml = `
-        <div class="char-drawer-hero">
-          <img class="char-drawer-art" src="${getAssetUrl(char.preview || char.icon)}" data-fallback="${getAssetUrl(char.icon, true)}" alt="${escapeHtml(char.displayName)}" />
-          <div class="char-stats-grid">
-            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${char.stats80.hp}</strong></div>
-            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${char.stats80.atk}</strong></div>
-            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${char.stats80.def}</strong></div>
-            <div class="stat-pill"><span>VEL Base</span><strong>${char.stats80.spd}</strong></div>
-            <div class="stat-pill"><span>Energia</span><strong>${char.maxSp || '—'}</strong></div>
-            <div class="stat-pill"><span>Elemento</span><strong style="font-size:0.86rem;">${escapeHtml(elObj?.name || char.element)}</strong></div>
-          </div>
-        </div>
-
+      const accountBoxHtml = `
         <div>
           <h3 class="drawer-section-title">Na Sua Conta</h3>
           <div class="drawer-box ownership-box">
@@ -808,6 +795,20 @@ export function createRosterController({
             }
           </div>
         </div>
+      `;
+
+      const bodyHtml = `
+        <div class="char-drawer-hero">
+          <img class="char-drawer-art" src="${getAssetUrl(char.preview || char.icon)}" data-fallback="${getAssetUrl(char.icon, true)}" alt="${escapeHtml(char.displayName)}" />
+          <div class="char-stats-grid">
+            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${char.stats80.hp}</strong></div>
+            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${char.stats80.atk}</strong></div>
+            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${char.stats80.def}</strong></div>
+            <div class="stat-pill"><span>VEL Base</span><strong>${char.stats80.spd}</strong></div>
+            <div class="stat-pill"><span>Energia</span><strong>${char.maxSp || '—'}</strong></div>
+            <div class="stat-pill"><span>Elemento</span><strong style="font-size:0.86rem;">${escapeHtml(elObj?.name || char.element)}</strong></div>
+          </div>
+        </div>
 
         ${sigHtml}
 
@@ -824,6 +825,8 @@ export function createRosterController({
           <h3 class="drawer-section-title">Eidolons (E1–E6)</h3>
           ${eidolonsHtml}
         </div>
+
+        ${accountBoxHtml}
       `;
 
       openDrawer({

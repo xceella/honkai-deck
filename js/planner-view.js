@@ -30,6 +30,16 @@ const ADVANCE_OPTIONS = [
   { id: 'ddd5', label: 'Dança! S5 (24% time)' }
 ];
 
+const STAT_ROWS_META = [
+  { key: 'hp', label: 'PV', suffix: '', step: '1' },
+  { key: 'atk', label: 'ATQ', suffix: '', step: '1' },
+  { key: 'def', label: 'DEF', suffix: '', step: '1' },
+  { key: 'spd', label: 'VEL', suffix: '', step: '0.1' },
+  { key: 'critRate', label: 'Chance de CRIT', suffix: '%', step: '0.1' },
+  { key: 'critDmg', label: 'Dano CRIT', suffix: '%', step: '0.1' },
+  { key: 'breakEffect', label: 'Efeito de Quebra', suffix: '%', step: '0.1' }
+];
+
 function normalizeText(str = '') {
   return String(str)
     .toLowerCase()
@@ -80,6 +90,9 @@ export function createPlannerController({
 
   let activeTeamId = null;
   let pinnedBaseline = null;
+  let floatingSlotIdx = null; // null = janela flutuante fechada
+  let focusedStatKey = 'hp';
+  let lastEvalResult = null;
 
   const teamBarEl = document.getElementById('planner-team-bar');
   const conflictsEl = document.getElementById('planner-conflicts');
@@ -87,6 +100,8 @@ export function createPlannerController({
   const interactionsEl = document.getElementById('planner-interactions');
   const summaryEl = document.getElementById('planner-summary');
   const statusEl = document.getElementById('planner-status');
+  const floatWinEl = document.getElementById('planner-stats-float');
+  const hoverTipEl = document.getElementById('planner-stat-tooltip');
 
   function setStatus(message = '', isError = false) {
     if (!statusEl) return;
@@ -123,6 +138,195 @@ export function createPlannerController({
   function saveAndRender() {
     persistAccount();
     render();
+  }
+
+  function hideHoverTooltip() {
+    if (!hoverTipEl) return;
+    hoverTipEl.hidden = true;
+    hoverTipEl.innerHTML = '';
+  }
+
+  function showHoverTooltip(slotIdx, statKey, clientX, clientY) {
+    if (!hoverTipEl || !lastEvalResult) return;
+    const s = lastEvalResult.slots[slotIdx];
+    if (!s || !s.char) return;
+    const meta = STAT_ROWS_META.find((m) => m.key === statKey);
+    if (!meta) return;
+
+    const sources = s.statSources?.[statKey] || [];
+    const buildVal = s.build[statKey];
+    const combatVal = s.combat[statKey];
+
+    hoverTipEl.innerHTML = `
+      <div class="tip-head">
+        <strong>${escapeHtml(s.char.displayName)} • ${escapeHtml(meta.label)}</strong>
+        <span>${fmtNum(buildVal)}${meta.suffix} → ${fmtNum(combatVal)}${meta.suffix}</span>
+      </div>
+      ${
+        sources.length
+          ? `<ul class="tip-list">${sources
+              .map(
+                (src) => `
+                  <li>
+                    <span class="tip-scope is-${escapeHtml(src.scope)}">${escapeHtml(src.scope)}</span>
+                    <span><strong>${escapeHtml(src.source)}</strong>: ${escapeHtml(src.effect)}</span>
+                  </li>
+                `
+              )
+              .join('')}</ul>`
+          : '<div class="tip-empty">Sem bônus adicionais ativos além da ficha.</div>'
+      }
+    `;
+    hoverTipEl.hidden = false;
+
+    const pad = 14;
+    const rect = hoverTipEl.getBoundingClientRect();
+    let left = (clientX || window.innerWidth / 2) + 14;
+    let top = (clientY || window.innerHeight / 2) + 14;
+
+    if (left + rect.width > window.innerWidth - pad) {
+      left = Math.max(pad, (clientX || window.innerWidth / 2) - rect.width - 14);
+    }
+    if (top + rect.height > window.innerHeight - pad) {
+      top = Math.max(pad, window.innerHeight - rect.height - pad);
+    }
+
+    hoverTipEl.style.left = `${left}px`;
+    hoverTipEl.style.top = `${top}px`;
+  }
+
+  // =========================================================
+  // Janela Flutuante de Stats & Origem dos Buffs
+  // =========================================================
+  function renderFloatingStatsWindow(evalResult) {
+    if (!floatWinEl) return;
+    if (floatingSlotIdx === null) {
+      floatWinEl.hidden = true;
+      floatWinEl.innerHTML = '';
+      return;
+    }
+
+    const s = evalResult.slots[floatingSlotIdx];
+    if (!s || !s.char) {
+      floatingSlotIdx = null;
+      floatWinEl.hidden = true;
+      floatWinEl.innerHTML = '';
+      return;
+    }
+
+    const activeSources = s.statSources?.[focusedStatKey] || [];
+    const focusedMeta = STAT_ROWS_META.find((m) => m.key === focusedStatKey) || STAT_ROWS_META[0];
+
+    floatWinEl.hidden = false;
+    floatWinEl.innerHTML = `
+      <div class="float-win-header">
+        <div class="float-win-title-group">
+          <img src="${getAssetUrl(s.char.icon)}" data-fallback="${getAssetUrl(s.char.icon, true)}" alt="" />
+          <div>
+            <span class="drawer-eyebrow">JANELA FLUTUANTE • ATRIBUTOS EM COMBATE</span>
+            <h3 class="float-win-title">${escapeHtml(s.char.displayName)} <small>E${s.slot.eidolon}</small></h3>
+          </div>
+        </div>
+        <div class="float-slot-switch">
+          ${evalResult.slots
+            .filter((sl) => sl.char)
+            .map(
+              (sl) => `
+                <button class="float-slot-btn ${sl.index === s.index ? 'is-active' : ''}" data-float-slot="${sl.index}" type="button">
+                  ${escapeHtml(sl.char.displayName.split(' ')[0])}
+                </button>
+              `
+            )
+            .join('')}
+          <button class="icon-close" id="btn-close-float-stats" type="button" aria-label="Fechar janela flutuante">&times;</button>
+        </div>
+      </div>
+
+      <div class="float-win-body">
+        <div class="float-stats-table">
+          <div class="p-stats-head">
+            <span>Atributo (passe/toque p/ origem)</span>
+            <span>Ficha → Combate</span>
+          </div>
+          ${STAT_ROWS_META.map((m) => {
+            const bVal = s.build[m.key];
+            const cVal = s.combat[m.key];
+            const srcCount = (s.statSources?.[m.key] || []).length;
+            const hasGain = Number((cVal - bVal).toFixed(1)) > 0.05;
+            const isOvercap = m.key === 'critRate' && cVal > 100.5 && s.char.id !== '1409';
+            const isSelected = focusedStatKey === m.key;
+
+            return `
+              <div
+                class="float-stat-row ${isSelected ? 'is-selected' : ''}"
+                data-float-stat-row="${m.key}"
+                data-slot="${s.index}"
+              >
+                <button class="float-stat-name" data-focus-stat="${m.key}" type="button">
+                  <span>${escapeHtml(m.label)}</span>
+                  ${srcCount ? `<span class="stat-src-count">${srcCount}</span>` : ''}
+                </button>
+                <div class="p-stat-values">
+                  <input
+                    type="number"
+                    class="p-stat-input"
+                    data-slot="${s.index}"
+                    data-stat="${m.key}"
+                    value="${bVal}"
+                    step="${m.step}"
+                    aria-label="${m.label} na ficha"
+                  />
+                  <span class="p-stat-arrow">→</span>
+                  <strong class="p-stat-combat ${hasGain ? 'has-gain' : ''} ${isOvercap ? 'is-overcap' : ''}">
+                    ${Math.round(cVal * 10) / 10}${m.suffix}
+                  </strong>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="float-sources-panel">
+          <div class="float-sources-head">
+            <strong>Origem • ${escapeHtml(focusedMeta.label)}</strong>
+            <span>${activeSources.length} ${activeSources.length === 1 ? 'fonte' : 'fontes'}</span>
+          </div>
+          ${
+            activeSources.length
+              ? `<ul class="float-source-list">${activeSources
+                  .map(
+                    (src) => `
+                      <li>
+                        <span class="tip-scope is-${escapeHtml(src.scope)}">${escapeHtml(src.scope)}</span>
+                        <div>
+                          <strong>${escapeHtml(src.source)}</strong>
+                          <span>${escapeHtml(src.effect)}</span>
+                        </div>
+                      </li>
+                    `
+                  )
+                  .join('')}</ul>`
+              : '<p class="muted" style="margin:0;font-size:0.8rem;">Nenhum buff adicional registrado para este atributo.</p>'
+          }
+
+          ${
+            s.statSources?.other?.length
+              ? `
+                <details class="float-other-layers" open>
+                  <summary>Camadas de dano &amp; debuffs (${s.statSources.other.length})</summary>
+                  <ul>
+                    ${s.statSources.other
+                      .map((o) => `<li><strong>${escapeHtml(o.source)}:</strong> ${escapeHtml(o.effect)}</li>`)
+                      .join('')}
+                  </ul>
+                </details>
+              `
+              : ''
+          }
+        </div>
+      </div>
+    `;
+    bindImageFallbacks(floatWinEl);
   }
 
   // =========================================================
@@ -526,32 +730,6 @@ export function createPlannerController({
     }
   }
 
-  function renderStatRow(slotIdx, key, label, buildVal, combatVal, suffix = '') {
-    const diff = Number((combatVal - buildVal).toFixed(1));
-    const hasGain = diff > 0.05;
-    const isOvercap = key === 'critRate' && combatVal > 100.5;
-    return `
-      <div class="p-stat-row">
-        <span class="p-stat-label">${label}</span>
-        <div class="p-stat-values">
-          <input
-            type="number"
-            class="p-stat-input"
-            data-slot="${slotIdx}"
-            data-stat="${key}"
-            value="${buildVal}"
-            step="${key === 'spd' || key === 'critRate' || key === 'critDmg' || key === 'breakEffect' ? '0.1' : '1'}"
-            aria-label="${label} na ficha"
-          />
-          <span class="p-stat-arrow">→</span>
-          <strong class="p-stat-combat ${hasGain ? 'has-gain' : ''} ${isOvercap ? 'is-overcap' : ''}">
-            ${Math.round(combatVal * 10) / 10}${suffix}
-          </strong>
-        </div>
-      </div>
-    `;
-  }
-
   function renderBench(evalResult) {
     benchEl.innerHTML = evalResult.slots
       .map((s) => {
@@ -581,6 +759,8 @@ export function createPlannerController({
             ? `${relic1.name} (4p)`
             : `${relic1.name} (2p)`;
 
+        const isFloatOpen = floatingSlotIdx === s.index;
+
         return `
           <article class="planner-card ${s.isCarry ? 'is-carry' : ''} ${s.warnings.length ? 'has-warning' : ''}" data-slot-card="${s.index}">
             <div class="p-card-hero">
@@ -593,7 +773,7 @@ export function createPlannerController({
                   ${pathObj?.icon ? `<span class="char-icon-badge"><img src="${getAssetUrl(pathObj.icon)}" alt="" /></span>` : ''}
                 </div>
                 <div class="p-hero-controls">
-                  <button class="p-icon-btn ${s.isCarry ? 'is-carry-active' : ''}" data-set-carry="${s.index}" type="button" title="Definir como Carry Alvo (recebe buffs de alvo único)">
+                  <button class="p-icon-btn ${s.isCarry ? 'is-carry-active' : ''}" data-set-carry="${s.index}" type="button" title="Definir como Carry Alvo">
                     ${s.isCarry ? '★ Carry' : '☆ Alvo'}
                   </button>
                   <button class="p-icon-btn" data-open-char-picker="${s.index}" type="button" title="Trocar personagem">↻</button>
@@ -674,18 +854,17 @@ export function createPlannerController({
                 : ''
             }
 
-            <div class="p-stats-box">
-              <div class="p-stats-head">
-                <span>Atributo</span>
-                <span>Ficha → Em Combate</span>
+            <!-- Resumo Compacto + Acionador da Janela Flutuante -->
+            <div class="p-compact-stats">
+              <div class="p-mini-pills">
+                <span class="p-mini-pill" data-hover-slot="${s.index}" data-hover-stat="hp">PV <strong>${fmtNum(s.combat.hp)}</strong></span>
+                <span class="p-mini-pill" data-hover-slot="${s.index}" data-hover-stat="spd">VEL <strong>${fmtNum(s.combat.spd)}</strong></span>
+                <span class="p-mini-pill" data-hover-slot="${s.index}" data-hover-stat="critRate">CRIT <strong>${Math.round(s.combat.critRate)}%/${Math.round(s.combat.critDmg)}%</strong></span>
               </div>
-              ${renderStatRow(s.index, 'hp', 'PV', s.build.hp, s.combat.hp)}
-              ${renderStatRow(s.index, 'atk', 'ATQ', s.build.atk, s.combat.atk)}
-              ${renderStatRow(s.index, 'def', 'DEF', s.build.def, s.combat.def)}
-              ${renderStatRow(s.index, 'spd', 'VEL', s.build.spd, s.combat.spd)}
-              ${renderStatRow(s.index, 'critRate', 'Chance de CRIT', s.build.critRate, s.combat.critRate, '%')}
-              ${renderStatRow(s.index, 'critDmg', 'Dano CRIT', s.build.critDmg, s.combat.critDmg, '%')}
-              ${renderStatRow(s.index, 'breakEffect', 'Efeito de Quebra', s.build.breakEffect, s.combat.breakEffect, '%')}
+              <button class="p-open-float-btn ${isFloatOpen ? 'is-open' : ''}" data-open-float-stats="${s.index}" type="button">
+                <span>Stats em Combate (Janela)</span>
+                <span class="p-src-badge">${s.buffSources.length}</span>
+              </button>
             </div>
 
             <div class="p-card-footer">
@@ -694,14 +873,6 @@ export function createPlannerController({
                 <span>Ciclo 0: <strong>${s.actionsCycle0}×</strong></span>
                 <span>2 Ciclos: <strong>${s.actionsCycle1}×</strong></span>
               </div>
-              ${
-                s.buffSources.length
-                  ? `<details class="p-buff-details">
-                      <summary>Fontes em combate (${s.buffSources.length})</summary>
-                      <ul>${s.buffSources.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
-                    </details>`
-                  : ''
-              }
             </div>
           </article>
         `;
@@ -891,8 +1062,6 @@ export function createPlannerController({
     bindImageFallbacks(summaryEl);
   }
 
-  let lastEvalResult = null;
-
   function render() {
     if (!loaded) return;
     const teams = ensureTeams();
@@ -914,6 +1083,7 @@ export function createPlannerController({
     renderBench(lastEvalResult);
     renderInteractions(lastEvalResult);
     renderSummary(lastEvalResult);
+    renderFloatingStatsWindow(lastEvalResult);
   }
 
   // =========================================================
@@ -949,6 +1119,7 @@ export function createPlannerController({
       const team = getActiveTeam();
       team.slots = [createEmptySlot(), createEmptySlot(), createEmptySlot(), createEmptySlot()];
       team.carrySlot = 0;
+      floatingSlotIdx = null;
       saveAndRender();
       return;
     }
@@ -958,6 +1129,7 @@ export function createPlannerController({
       if (account.teams.length <= 1) return;
       account.teams = account.teams.filter((t) => t.id !== activeTeamId);
       activeTeamId = account.teams[0].id;
+      floatingSlotIdx = null;
       saveAndRender();
       return;
     }
@@ -1026,6 +1198,15 @@ export function createPlannerController({
       return;
     }
 
+    const floatBtn = e.target.closest('[data-open-float-stats]');
+    if (floatBtn) {
+      const idx = Number(floatBtn.dataset.openFloatStats);
+      floatingSlotIdx = floatingSlotIdx === idx ? null : idx;
+      if (lastEvalResult) renderFloatingStatsWindow(lastEvalResult);
+      renderBench(lastEvalResult);
+      return;
+    }
+
     const carryBtn = e.target.closest('[data-set-carry]');
     if (carryBtn) {
       const team = getActiveTeam();
@@ -1036,10 +1217,22 @@ export function createPlannerController({
 
     const clearBtn = e.target.closest('[data-clear-slot]');
     if (clearBtn) {
+      const idx = Number(clearBtn.dataset.clearSlot);
       const team = getActiveTeam();
-      team.slots[Number(clearBtn.dataset.clearSlot)] = createEmptySlot();
+      team.slots[idx] = createEmptySlot();
+      if (floatingSlotIdx === idx) floatingSlotIdx = null;
       saveAndRender();
     }
+  });
+
+  benchEl?.addEventListener('mouseover', (e) => {
+    const pill = e.target.closest('[data-hover-stat]');
+    if (!pill) return;
+    showHoverTooltip(Number(pill.dataset.hoverSlot), pill.dataset.hoverStat, e.clientX, e.clientY);
+  });
+
+  benchEl?.addEventListener('mouseout', (e) => {
+    if (e.target.closest('[data-hover-stat]')) hideHoverTooltip();
   });
 
   benchEl?.addEventListener('change', (e) => {
@@ -1063,16 +1256,67 @@ export function createPlannerController({
       const idx = Number(e.target.dataset.slotAdvance);
       team.slots[idx].advancePreset = e.target.value || 'none';
       saveAndRender();
+    }
+  });
+
+  floatWinEl?.addEventListener('click', (e) => {
+    if (e.target.closest('#btn-close-float-stats')) {
+      floatingSlotIdx = null;
+      floatWinEl.hidden = true;
+      floatWinEl.innerHTML = '';
+      if (lastEvalResult) renderBench(lastEvalResult);
       return;
     }
 
-    if (e.target.matches('.p-stat-input')) {
-      const idx = Number(e.target.dataset.slot);
-      const statKey = e.target.dataset.stat;
-      const raw = e.target.value.trim();
-      if (!team.slots[idx].stats) team.slots[idx].stats = {};
-      team.slots[idx].stats[statKey] = raw === '' ? null : Number(raw);
-      saveAndRender();
+    const slotBtn = e.target.closest('[data-float-slot]');
+    if (slotBtn) {
+      floatingSlotIdx = Number(slotBtn.dataset.floatSlot);
+      if (lastEvalResult) {
+        renderFloatingStatsWindow(lastEvalResult);
+        renderBench(lastEvalResult);
+      }
+      return;
+    }
+
+    const focusBtn = e.target.closest('[data-focus-stat]');
+    if (focusBtn) {
+      focusedStatKey = focusBtn.dataset.focusStat;
+      if (lastEvalResult) renderFloatingStatsWindow(lastEvalResult);
+    }
+  });
+
+  floatWinEl?.addEventListener('mouseover', (e) => {
+    const row = e.target.closest('[data-float-stat-row]');
+    if (!row) return;
+    const key = row.dataset.floatStatRow;
+    if (key && key !== focusedStatKey) {
+      focusedStatKey = key;
+      if (lastEvalResult) renderFloatingStatsWindow(lastEvalResult);
+    }
+    showHoverTooltip(Number(row.dataset.slot), key, e.clientX, e.clientY);
+  });
+
+  floatWinEl?.addEventListener('mouseout', (e) => {
+    if (e.target.closest('[data-float-stat-row]')) hideHoverTooltip();
+  });
+
+  floatWinEl?.addEventListener('change', (e) => {
+    if (!e.target.matches('.p-stat-input')) return;
+    const team = getActiveTeam();
+    const idx = Number(e.target.dataset.slot);
+    const statKey = e.target.dataset.stat;
+    const raw = e.target.value.trim();
+    if (!team.slots[idx].stats) team.slots[idx].stats = {};
+    team.slots[idx].stats[statKey] = raw === '' ? null : Number(raw);
+    saveAndRender();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && floatingSlotIdx !== null) {
+      floatingSlotIdx = null;
+      floatWinEl.hidden = true;
+      hideHoverTooltip();
+      if (lastEvalResult) renderBench(lastEvalResult);
     }
   });
 

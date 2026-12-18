@@ -1,6 +1,7 @@
-// Motor matemático v2.1 do Planejador (Bancada de Times)
+// Motor matemático v2.2 do Planejador (Bancada de Times)
 // Separa Ficha / Combate Solo / Combate com Time, calcula Camadas Multiplicativas (Inimigo Nv. 80-98),
-// teto de 100% DEF (Redução + Ignorar separados), PEN/Redução de RES, AV com decimais e avanços de ação.
+// teto de 100% DEF (Redução + Ignorar separados), PEN/Redução de RES, AV com decimais, avanços de ação
+// e rastreamento estruturado de fontes por atributo (statSources).
 
 export const CYRENE_ODES_SUMMARY = {
   '1402': {
@@ -55,6 +56,19 @@ export const CYRENE_ODES_SUMMARY = {
     title: 'Ode à Criação',
     effect: 'Desbravadora (Recordação) e Mem ganham ATQ (22% dos PV de Demiurgo) e Chance de CRIT. Básico Aprimorado concede turno extra à Demiurgo.'
   }
+};
+
+const STAT_BUCKET_KEY = {
+  hpPct: 'hp',
+  hpTotalPct: 'hp',
+  hpFlat: 'hp',
+  atkPct: 'atk',
+  atkFlat: 'atk',
+  spdPct: 'spd',
+  spdFlat: 'spd',
+  critRate: 'critRate',
+  critDmg: 'critDmg',
+  breakEffect: 'breakEffect'
 };
 
 export function createEmptySlot() {
@@ -239,6 +253,19 @@ function createLayerBucket(build) {
   };
 }
 
+function createStatSources() {
+  return {
+    hp: [],
+    atk: [],
+    def: [],
+    spd: [],
+    critRate: [],
+    critDmg: [],
+    breakEffect: [],
+    other: []
+  };
+}
+
 function round1(n) {
   return Math.round((Number(n) || 0) * 10) / 10;
 }
@@ -305,7 +332,6 @@ export function evaluateTeam({
     broken: Boolean(team.enemy?.broken)
   };
 
-  // 1. Prepara base (Ficha) e buckets de Combate Solo e Combate com Time
   const slotData = team.slots.map((slot, idx) => {
     const char = slot.charId ? charsMap.get(String(slot.charId)) || null : null;
     const cone = slot.coneId ? conesMap.get(String(slot.coneId)) || null : null;
@@ -341,6 +367,7 @@ export function evaluateTeam({
       combat: createLayerBucket(build),
       soloSources: [],
       buffSources: [],
+      statSources: createStatSources(),
       warnings: []
     };
   });
@@ -360,7 +387,6 @@ export function evaluateTeam({
     } else if (stat === 'hpPct') {
       bucket.hp += Math.round((target.base.hp || target.build.hp * 0.5) * (value / 100));
     } else if (stat === 'hpTotalPct') {
-      // Para buffs que multiplicam o PV atual/ficha (ex.: Vingança do Mydei +50% PV Máx.)
       bucket.hp += Math.round(bucket.hp * (value / 100));
     } else if (stat === 'hpFlat') {
       bucket.hp += Math.round(value);
@@ -379,7 +405,7 @@ export function evaluateTeam({
     }
   };
 
-  const formatSourceLine = (sourceLabel, stat, value) => {
+  const formatEffectText = (stat, value) => {
     const cleanVal = Number(value).toFixed(1).replace('.0', '');
     const map = {
       atkPct: `+${cleanVal}% ATQ`,
@@ -400,22 +426,34 @@ export function evaluateTeam({
       vuln: `+${cleanVal}% Vulnerabilidade`,
       trueDmg: `+${cleanVal}% Dano Verdadeiro`
     };
-    return `${sourceLabel}: ${map[stat] || value}`;
+    return map[stat] || String(value);
+  };
+
+  const recordStatSource = (target, stat, value, sourceLabel, scope = 'time') => {
+    const effectText = formatEffectText(stat, value);
+    const bucketKey = STAT_BUCKET_KEY[stat] || 'other';
+    target.statSources[bucketKey].push({
+      source: sourceLabel,
+      effect: effectText,
+      scope
+    });
+    const line = `${sourceLabel}: ${effectText}`;
+    target.buffSources.push(line);
+    return line;
   };
 
   const addSoloBuff = (target, stat, value, sourceLabel) => {
     if (!target || !target.char || !value) return;
     applyStatToBucket(target, target.solo, stat, value);
     applyStatToBucket(target, target.combat, stat, value);
-    const line = formatSourceLine(sourceLabel, stat, value);
+    const line = recordStatSource(target, stat, value, sourceLabel, 'próprio');
     target.soloSources.push(line);
-    target.buffSources.push(line);
   };
 
   const addTeamBuff = (target, stat, value, sourceLabel) => {
     if (!target || !target.char || !value) return;
     applyStatToBucket(target, target.combat, stat, value);
-    target.buffSources.push(formatSourceLine(sourceLabel, stat, value));
+    recordStatSource(target, stat, value, sourceLabel, 'equipe');
   };
 
   const applyToTeam = (stat, value, sourceLabel) => {
@@ -426,7 +464,6 @@ export function evaluateTeam({
 
   // 2. Passivas Próprias de Relíquias 4p / Ornamentos 2p / Cones (Combate Solo)
   for (const s of activeSlots) {
-    // Cone próprio (ex.: Mydei S1 +60% Dano)
     if (s.slot.coneId) {
       const cRule = coneRules[String(s.slot.coneId)];
       if (cRule?.selfEffects) {
@@ -566,7 +603,7 @@ export function evaluateTeam({
     }
   }
 
-  // 5. Efeitos de Relíquias 4p / Ornamentos 2p de Equipe/Alvo (inclui Amphoreus +8% VEL antes de checar Cyrene 180+)
+  // 5. Efeitos de Relíquias 4p / Ornamentos 2p de Equipe/Alvo
   for (const s of activeSlots) {
     const is4p = s.slot.relic1Id && (!s.slot.relic2Id || s.slot.relic2Id === s.slot.relic1Id);
     if (is4p) {
@@ -614,13 +651,11 @@ export function evaluateTeam({
   const chrysosSlots = activeSlots.filter((s) => s.rule?.group === 'chrysos');
   const hasCyrene = teamIds.has('1415');
 
-  // Passo 6A: Buffs de Equipe (Hyacine PV, Cyrene, Tribbie, Suportes) antes de cálculos dependentes de PV/VEL
   for (const s of activeSlots) {
     const id = s.char.id;
     const e = Number(s.slot.eidolon) || 0;
     const name = s.char.displayName;
 
-    // Hyacine (1409)
     if (id === '1409') {
       addSoloBuff(s, 'critRate', 100, `${name} Rastro`);
       if (s.combat.spd > 200) {
@@ -633,7 +668,6 @@ export function evaluateTeam({
       }
     }
 
-    // Cyrene (1415)
     if (id === '1415') {
       addSoloBuff(s, 'critRate', 50, `${name} Suprema`);
       addSoloBuff(s, 'hpPct', 24, `${name} Demiurgo`);
@@ -643,13 +677,11 @@ export function evaluateTeam({
       }
       applyToTeam('trueDmg', 24, `${name} Zona`);
       if (e >= 2) {
-        // E2: +6% Dano Verdadeiro por aliado diferente que recebeu Ode (máx. +24%)
         const odeTargets = Math.min(4, Math.max(1, chrysosSlots.length));
         applyToTeam('trueDmg', odeTargets * 6, `${name} E2 (${odeTargets} Odes)`);
       }
     }
 
-    // Tribbie (1403)
     if (id === '1403') {
       applyToTeam('resPen', 24, `${name} Perícia`);
       applyToTeam('vuln', 30, `${name} Suprema`);
@@ -659,7 +691,6 @@ export function evaluateTeam({
       }
     }
 
-    // Sunday (1313)
     if (id === '1313' && carrySlotObj && carrySlotObj !== s) {
       const sharedCd = s.build.critDmg * 0.3 + 12;
       addTeamBuff(carrySlotObj, 'critDmg', sharedCd, name);
@@ -668,7 +699,6 @@ export function evaluateTeam({
       if (e >= 1) addTeamBuff(carrySlotObj, 'defIgnore', 16, `${name} E1`);
     }
 
-    // Sparkle (1306)
     if (id === '1306' && carrySlotObj) {
       const sharedCd = s.build.critDmg * 0.24 + 45;
       addTeamBuff(carrySlotObj, 'critDmg', sharedCd, name);
@@ -676,7 +706,6 @@ export function evaluateTeam({
       applyToTeam('dmgBonus', 18, name);
     }
 
-    // Bronya (1101)
     if (id === '1101') {
       const sharedCd = s.build.critDmg * 0.16 + 20;
       applyToTeam('critDmg', sharedCd, name);
@@ -684,7 +713,6 @@ export function evaluateTeam({
       if (carrySlotObj && carrySlotObj !== s) addTeamBuff(carrySlotObj, 'dmgBonus', 66, `${name} Perícia`);
     }
 
-    // Robin (1309)
     if (id === '1309') {
       const sharedAtk = s.build.atk * 0.228 + 200;
       applyToTeam('atkFlat', sharedAtk, `${name} Concerto`);
@@ -692,7 +720,6 @@ export function evaluateTeam({
       if (e >= 1) applyToTeam('resPen', 24, `${name} E1`);
     }
 
-    // Ruan Mei (1303)
     if (id === '1303') {
       activeSlots.forEach((t) => {
         if (t !== s) addTeamBuff(t, 'spdPct', 10, name);
@@ -704,14 +731,12 @@ export function evaluateTeam({
       if (e >= 1) applyToTeam('defIgnore', 20, `${name} E1`);
     }
 
-    // Cerydra (1412)
     if (id === '1412' && carrySlotObj && carrySlotObj !== s) {
       addTeamBuff(carrySlotObj, 'atkFlat', s.build.atk * 0.24, name);
       addTeamBuff(carrySlotObj, 'spdFlat', 20, name);
       addSoloBuff(s, 'spdFlat', 20, name);
     }
 
-    // Desbravadora (Recordação - 8008)
     if (id === '8008') {
       const sharedCd = s.build.critDmg * 0.12 + 24;
       applyToTeam('critDmg', sharedCd, 'Mem');
@@ -721,7 +746,6 @@ export function evaluateTeam({
       }
     }
 
-    // Desbravadora (Harmonia - 8006)
     if (id === '8006') {
       applyToTeam('breakEffect', 30, 'Desbravadora (Harmonia)');
       if (e >= 4) {
@@ -731,40 +755,24 @@ export function evaluateTeam({
       }
     }
 
-    // Cipher (1406)
-    if (id === '1406') {
-      applyToTeam('vuln', 40, `${name} Aura`);
-    }
-
-    // A Dália (1321)
+    if (id === '1406') applyToTeam('vuln', 40, `${name} Aura`);
     if (id === '1321') {
       applyToTeam('breakEffect', s.build.breakEffect * 0.24 + 50, name);
       applyToTeam('defShred', 18, name);
     }
-
-    // Fu Xuan (1208)
     if (id === '1208') {
       applyToTeam('critRate', 12, `${name} Matriz`);
       applyToTeam('hpFlat', s.build.hp * 0.06, `${name} Matriz`);
     }
-
-    // Pela (1106) / Loba Prateada (1006) / Jiaoqiu (1218)
     if (id === '1106') applyToTeam('defShred', 40, `${name} Suprema`);
     if (id === '1006') applyToTeam('defShred', 45, `${name} Suprema`);
     if (id === '1218') applyToTeam('vuln', 35, `${name} Assado`);
-
-    // Mortenax Blade (1507)
     if (id === '1507') {
       applyToTeam('defShred', 30, `${name} Suprema`);
       applyToTeam('vuln', 50, `${name} Suprema`);
     }
+    if (id === '1407') applyToTeam('resShred', 20, `${name} Campo`);
 
-    // Castorice (1407)
-    if (id === '1407') {
-      applyToTeam('resShred', 20, `${name} Campo`);
-    }
-
-    // Acheron (1308)
     if (id === '1308') {
       addSoloBuff(s, 'resPen', 20, `${name} Suprema`);
       addSoloBuff(s, 'dmgBonus', 90, `${name} Rastro`);
@@ -775,7 +783,6 @@ export function evaluateTeam({
       }
     }
 
-    // Anaxa (1405)
     if (id === '1405') {
       if (eruditionCount === 1) {
         addSoloBuff(s, 'critDmg', 140, 'Anaxa (1 Erudição)');
@@ -785,27 +792,20 @@ export function evaluateTeam({
       addSoloBuff(s, 'defIgnore', 28, 'Anaxa (Fraquezas)');
     }
 
-    // A Herta (1401)
     if (id === '1401' && eruditionCount >= 2) {
       applyToTeam('critDmg', 80, 'A Herta (2+ Erudição)');
     }
   }
 
-  // Passo 6B: Cálculos dependentes do PV total em combate (Mydei Vingança + Tribbie Zona)
   for (const s of activeSlots) {
     const id = s.char.id;
     const e = Number(s.slot.eidolon) || 0;
     const name = s.char.displayName;
 
-    // Mydei (1404) — Vingança (+50% PV Máximo total) + PV → Chance de CRIT (+48% em 8.000 PV) + Ode ao Conflito
     if (id === '1404') {
-      // Conversão de entrada (baseada no PV antes de Vingança)
       const soloCr = Math.min(48, Math.max(0, Math.floor((s.build.hp - 4000) / 100) * 1.2));
       if (soloCr > 0) addSoloBuff(s, 'critRate', soloCr, 'Mydei (PV → Chance de CRIT)');
-
-      // Estado Vingança: +50% PV Máximo em combate
       addSoloBuff(s, 'hpTotalPct', 50, 'Mydei (Vingança)');
-
       if (e >= 2) addSoloBuff(s, 'defIgnore', 15, `${name} E2`);
       if (hasCyrene) {
         addTeamBuff(s, 'critDmg', 200, 'Ode ao Conflito (Deicida)');
@@ -813,7 +813,6 @@ export function evaluateTeam({
     }
   }
 
-  // Tribbie (1403) — Zona: ganha +9% da soma dos PV Máximos dos aliados em combate
   const tribbieSlot = activeSlots.find((s) => s.char.id === '1403');
   if (tribbieSlot) {
     const sumAlliesHp = activeSlots.reduce((acc, s) => acc + s.combat.hp, 0);
@@ -821,7 +820,6 @@ export function evaluateTeam({
     if (bonusHp > 0) addTeamBuff(tribbieSlot, 'hpFlat', bonusHp, 'Tribbie (Zona +9% PV Time)');
   }
 
-  // 7. Calcula camadas efetivas para cada slot + alertas de overcap
   for (const s of activeSlots) {
     s.soloLayers = computeEffectiveLayers(s.solo, s.primaryStat, enemy);
     s.layers = computeEffectiveLayers(s.combat, s.primaryStat, enemy);
@@ -834,7 +832,6 @@ export function evaluateTeam({
     }
   }
 
-  // 8. Vínculos & Interações Especiais
   if (hasCyrene) {
     const otherHeirs = chrysosSlots.filter((s) => s.char.id !== '1415');
     otherHeirs.forEach((h) => {
@@ -899,7 +896,6 @@ export function evaluateTeam({
     });
   }
 
-  // 9. Cálculo de Valor de Ação (AV), Avanços e Speed Tuning (Ciclo 0 = 150 AV | Ciclo 1 = 250 AV)
   let teamDddAdvance = 0;
   for (const s of activeSlots) {
     if (s.slot.advancePreset === 'ddd1') teamDddAdvance = Math.max(teamDddAdvance, 0.16);
@@ -943,7 +939,6 @@ export function evaluateTeam({
   }
   timeline.sort((a, b) => a.av - b.av || a.slotIndex - b.slotIndex);
 
-  // Diagnóstico automático de Speed Tuning
   if (carrySlotObj) {
     const advSupport = activeSlots.find(
       (s) => s !== carrySlotObj && (s.char.id === '1313' || s.char.id === '1101')

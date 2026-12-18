@@ -6,7 +6,7 @@ import {
   writeCompactCache
 } from './data-loader.js';
 
-const PAGE_SIZE = 32;
+const PAGE_SIZE = 35;
 
 const TRAILBLAZER_PATHS = {
   '8001': 'Desbravador',
@@ -65,6 +65,18 @@ function formatSkillDesc(template = '', params = [], levelIndex = 0) {
   });
 }
 
+function shortSkillLabel(typeText = '', type = '') {
+  const t = normalizeText(typeText || type);
+  if (t.includes('basico') || t === 'normal') return 'Básico';
+  if (t.includes('suprema') || t === 'ultra') return 'Suprema';
+  if (t.includes('pericia') || t === 'bpskill') return 'Perícia';
+  if (t.includes('talento') || t === 'talent') return 'Talento';
+  if (t.includes('tecnica') || t === 'maze') return 'Técnica';
+  if (t.includes('euforia')) return 'Euforia';
+  if (t.includes('memoduende')) return 'Memo';
+  return (typeText || type || 'Kit').slice(0, 8);
+}
+
 function computeCharLevel80Stats(promoEntry) {
   const values = promoEntry?.values;
   if (!Array.isArray(values) || !values.length) {
@@ -117,7 +129,7 @@ export function createRosterController({
   let activePath = 'all';
   let activeRarity = 'all';
   let ownedFilter = 'all'; // 'all' | 'owned' | 'missing'
-  let sortMode = 'newest'; // 'newest' | 'owned' | 'rarity' | 'name'
+  let sortMode = 'name'; // Padrão: A–Z
   let searchQuery = '';
 
   let currentFiltered = [];
@@ -161,7 +173,7 @@ export function createRosterController({
   }
 
   function renderSkeletons() {
-    gridEl.innerHTML = Array.from({ length: 8 }, () => '<div class="skeleton-card skeleton-char"></div>').join('');
+    gridEl.innerHTML = Array.from({ length: 10 }, () => '<div class="skeleton-card skeleton-char"></div>').join('');
   }
 
   function getOwnedChar(charId) {
@@ -223,7 +235,7 @@ export function createRosterController({
     const orderedEls = [...elementsMap.values()].filter((e) => usedEls.has(e.id));
 
     elementFiltersEl.innerHTML = [
-      `<button class="filter-opt ${activeElement === 'all' ? 'is-active' : ''}" data-roster-element="all" type="button">Todos os Elementos</button>`,
+      `<button class="filter-opt ${activeElement === 'all' ? 'is-active' : ''}" data-roster-element="all" type="button">Todos</button>`,
       ...orderedEls.map(
         (el) => `
           <button class="filter-opt ${activeElement === el.id ? 'is-active' : ''}" data-roster-element="${escapeHtml(el.id)}" type="button">
@@ -238,7 +250,7 @@ export function createRosterController({
     const orderedPaths = [...pathsMap.values()].filter((p) => usedPaths.has(p.id));
 
     pathFiltersEl.innerHTML = [
-      `<button class="filter-opt ${activePath === 'all' ? 'is-active' : ''}" data-roster-path="all" type="button">Todos os Caminhos</button>`,
+      `<button class="filter-opt ${activePath === 'all' ? 'is-active' : ''}" data-roster-path="all" type="button">Todos</button>`,
       ...orderedPaths.map(
         (p) => `
           <button class="filter-opt ${activePath === p.id ? 'is-active' : ''}" data-roster-path="${escapeHtml(p.id)}" type="button">
@@ -283,11 +295,11 @@ export function createRosterController({
     if (activeRarity !== 'all') chips.push({ key: 'rarity', label: `Raridade: ${activeRarity}★` });
     if (ownedFilter === 'owned') chips.push({ key: 'owned', label: 'Apenas minha conta' });
     if (ownedFilter === 'missing') chips.push({ key: 'owned', label: 'Ainda não possuo' });
-    if (sortMode !== 'newest') {
+    if (sortMode !== 'name') {
       const labels = {
+        newest: 'Ordem: Mais recentes',
         owned: 'Ordem: Minha conta',
-        rarity: 'Ordem: Raridade',
-        name: 'Ordem: A–Z'
+        rarity: 'Ordem: Raridade'
       };
       chips.push({ key: 'sort', label: labels[sortMode] || sortMode });
     }
@@ -420,12 +432,11 @@ export function createRosterController({
           const aOwned = ownedChars[a.id]?.owned ? 1 : 0;
           const bOwned = ownedChars[b.id]?.owned ? 1 : 0;
           if (bOwned !== aOwned) return bOwned - aOwned;
-          if (b.rarity !== a.rarity) return b.rarity - a.rarity;
-          return b.sortKey - a.sortKey;
+          return a.displayName.localeCompare(b.displayName, 'pt-BR');
         }
         if (sortMode === 'rarity') {
           if (b.rarity !== a.rarity) return b.rarity - a.rarity;
-          return b.sortKey - a.sortKey;
+          return a.displayName.localeCompare(b.displayName, 'pt-BR');
         }
         return b.sortKey - a.sortKey;
       });
@@ -459,7 +470,7 @@ export function createRosterController({
     const sigCone = sigConeId && typeof getConeById === 'function' ? await getConeById(sigConeId) : null;
 
     let selectedEidolonTab = 1;
-    let skillsExpanded = false;
+    let selectedSkillIdx = 0;
     let ranksData = ranksCache;
     let skillsData = skillsCache;
 
@@ -495,6 +506,61 @@ export function createRosterController({
           </div>
         `
         : '';
+
+      // Bloco Habilidades do Kit (abas com ícones oficiais, no mesmo padrão dos Eidolons)
+      let skillsHtml = `
+        <div class="drawer-box">
+          <p class="muted" style="margin:0;">Carregando habilidades...</p>
+        </div>
+      `;
+
+      if (skillsData) {
+        const seenKeys = new Set();
+        const skillEntries = (char.skills || [])
+          .map((sid) => skillsData[sid])
+          .filter((sk) => {
+            if (!sk || !sk.name || !sk.desc) return false;
+            const key = `${sk.type_text || sk.type}_${sk.name}`;
+            if (seenKeys.has(key)) return false;
+            seenKeys.add(key);
+            return true;
+          });
+
+        if (skillEntries.length) {
+          if (selectedSkillIdx >= skillEntries.length) selectedSkillIdx = 0;
+          const activeSkill = skillEntries[selectedSkillIdx];
+          const targetIdx =
+            activeSkill.type === 'Normal'
+              ? Math.min(5, (activeSkill.params?.length || 1) - 1)
+              : Math.min(9, (activeSkill.params?.length || 1) - 1);
+
+          skillsHtml = `
+            <div class="drawer-box">
+              <div class="skill-tabs" role="tablist">
+                ${skillEntries
+                  .map(
+                    (sk, idx) => `
+                      <button class="e-tab ${idx === selectedSkillIdx ? 'is-active' : ''}" data-skill-tab="${idx}" type="button" title="${escapeHtml(sk.type_text || sk.name)}">
+                        ${sk.icon ? `<img src="${getAssetUrl(sk.icon)}" alt="" loading="lazy" />` : ''}
+                        <span>${escapeHtml(shortSkillLabel(sk.type_text, sk.type))}</span>
+                      </button>
+                    `
+                  )
+                  .join('')}
+              </div>
+              <div class="eidolon-detail">
+                <div class="eidolon-detail-head">
+                  <div>
+                    <span class="piece-slot-label">${escapeHtml(activeSkill.type_text || activeSkill.type || 'Habilidade')}</span>
+                    <h4 class="cone-passive-title" style="margin:2px 0 0;">${escapeHtml(activeSkill.name)}</h4>
+                  </div>
+                </div>
+                <p class="cone-passive-desc" style="margin-top:8px;">${formatSkillDesc(activeSkill.desc, activeSkill.params, targetIdx)}</p>
+              </div>
+            </div>
+          `;
+        }
+      }
 
       // Bloco Eidolons (E1-E6)
       let eidolonsHtml = `
@@ -533,65 +599,6 @@ export function createRosterController({
                 </div>
                 <p class="cone-passive-desc" style="margin-top:8px;">${highlightNumbers(activeRankObj.desc || '')}</p>
               </div>
-            </div>
-          `;
-        }
-      }
-
-      // Bloco Habilidades (expansível sob demanda)
-      let skillsHtml = `
-        <div class="drawer-box">
-          <div class="ownership-row">
-            <span class="muted" style="margin:0;">ATQ Básico, Perícia, Suprema, Talento e Técnica</span>
-            <button class="btn-chip" id="btn-toggle-skills" type="button">
-              ${skillsExpanded ? 'Ocultar habilidades' : 'Ver habilidades'}
-            </button>
-          </div>
-        </div>
-      `;
-
-      if (skillsExpanded) {
-        if (!skillsData) {
-          skillsHtml = `
-            <div class="drawer-box">
-              <p class="muted" style="margin:0;">Carregando habilidades...</p>
-            </div>
-          `;
-        } else {
-          const seenTypes = new Set();
-          const skillEntries = (char.skills || [])
-            .map((sid) => skillsData[sid])
-            .filter((sk) => {
-              if (!sk || !sk.name || !sk.desc) return false;
-              const key = `${sk.type_text || sk.type}_${sk.name}`;
-              if (seenTypes.has(key)) return false;
-              seenTypes.add(key);
-              return true;
-            });
-
-          skillsHtml = `
-            <div class="drawer-box skills-list-box">
-              <div class="ownership-row" style="margin-bottom:10px;">
-                <span class="muted" style="margin:0;">Valores exibidos no nível máximo padrão</span>
-                <button class="btn-chip" id="btn-toggle-skills" type="button">Ocultar</button>
-              </div>
-              ${skillEntries
-                .map((sk) => {
-                  const targetIdx = sk.type === 'Normal' ? Math.min(5, (sk.params?.length || 1) - 1) : Math.min(9, (sk.params?.length || 1) - 1);
-                  return `
-                    <div class="skill-item">
-                      <div class="skill-item-head">
-                        ${sk.icon ? `<img src="${getAssetUrl(sk.icon)}" alt="" loading="lazy" />` : ''}
-                        <div>
-                          <span class="piece-slot-label">${escapeHtml(sk.type_text || sk.type || 'Habilidade')}</span>
-                          <strong class="skill-item-name">${escapeHtml(sk.name)}</strong>
-                        </div>
-                      </div>
-                      <p class="cone-passive-desc" style="margin-top:6px;">${formatSkillDesc(sk.desc, sk.params, targetIdx)}</p>
-                    </div>
-                  `;
-                })
-                .join('')}
             </div>
           `;
         }
@@ -658,13 +665,13 @@ export function createRosterController({
         ${ruleHtml ? `<div><h3 class="drawer-section-title">Papel &amp; Sinergias no Motor</h3>${ruleHtml}</div>` : ''}
 
         <div>
-          <h3 class="drawer-section-title">Eidolons (E1–E6)</h3>
-          ${eidolonsHtml}
+          <h3 class="drawer-section-title">Habilidades do Kit</h3>
+          ${skillsHtml}
         </div>
 
         <div>
-          <h3 class="drawer-section-title">Habilidades do Kit</h3>
-          ${skillsHtml}
+          <h3 class="drawer-section-title">Eidolons (E1–E6)</h3>
+          ${eidolonsHtml}
         </div>
       `;
 
@@ -702,20 +709,18 @@ export function createRosterController({
             }
           });
 
+          bodyEl.querySelectorAll('[data-skill-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              selectedSkillIdx = Number(btn.dataset.skillTab);
+              renderBody();
+            });
+          });
+
           bodyEl.querySelectorAll('[data-e-tab]').forEach((btn) => {
             btn.addEventListener('click', () => {
               selectedEidolonTab = Number(btn.dataset.eTab);
               renderBody();
             });
-          });
-
-          bodyEl.querySelector('#btn-toggle-skills')?.addEventListener('click', async () => {
-            skillsExpanded = !skillsExpanded;
-            renderBody();
-            if (skillsExpanded && !skillsData) {
-              skillsData = await ensureSkillsLoaded();
-              renderBody();
-            }
           });
         }
       });
@@ -723,9 +728,11 @@ export function createRosterController({
 
     renderBody();
 
-    // Carrega Eidolons em segundo plano se ainda não estiverem em memória
-    if (!ranksData) {
-      ranksData = await ensureRanksLoaded();
+    // Carrega habilidades e Eidolons em paralelo se ainda não estiverem em memória
+    if (!ranksData || !skillsData) {
+      const [r, s] = await Promise.all([ensureRanksLoaded(), ensureSkillsLoaded()]);
+      ranksData = r;
+      skillsData = s;
       renderBody();
     }
   }
@@ -783,7 +790,7 @@ export function createRosterController({
   document.getElementById('btn-roster-filters-reset')?.addEventListener('click', () => {
     activeRarity = 'all';
     ownedFilter = 'all';
-    sortMode = 'newest';
+    sortMode = 'name';
     render();
   });
 
@@ -795,7 +802,7 @@ export function createRosterController({
     const key = chip.dataset.clearRosterChip;
     if (key === 'rarity') activeRarity = 'all';
     if (key === 'owned') ownedFilter = 'all';
-    if (key === 'sort') sortMode = 'newest';
+    if (key === 'sort') sortMode = 'name';
     render();
   });
 
@@ -842,7 +849,6 @@ export function createRosterController({
       const rule = charRules[c.id];
       const extraTags = rule ? [...(rule.factions || []), ...(rule.tags || [])] : [];
       const displayName = resolveDisplayName(c, pathName);
-      // Desbravadores (8001+) ficam ordenados depois dos limitados mais recentes no modo "newest"
       const numericId = Number(c.id);
       const sortKey = numericId >= 8000 ? 900 + (numericId - 8000) : numericId;
 

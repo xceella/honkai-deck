@@ -1,6 +1,20 @@
 /* =========================================================
-   Estilos Enka-Style (Ícones Oficiais de Stats), Tooltips e Janela Flutuante
+   Estilos Enka-Style (Artes Quadradas 1:1, Ícones Oficiais, Tooltips e Janela Flutuante)
    ========================================================= */
+
+/* Artes dos personagens quadradas (1:1) sem cortar o rosto */
+.p-card-hero {
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 1 / 1;
+}
+
+.p-card-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
 
 .p-stat-row-interactive {
   padding: 3px 5px;
@@ -88,14 +102,14 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-/* Janela Flutuante de Detalhamento */
+/* Janela Flutuante Enxuta (Buffs, Debuffs & Camadas) */
 .planner-stats-float {
   position: fixed;
   left: 50%;
   bottom: 20px;
   transform: translateX(-50%);
-  width: min(880px, calc(100vw - 28px));
-  max-height: min(76vh, 660px);
+  width: min(760px, calc(100vw - 28px));
+  max-height: min(72vh, 600px);
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-md);
@@ -175,51 +189,12 @@
   color: var(--gold-bright);
 }
 
-.float-win-body {
+.float-win-body-compact {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 14px;
   padding: 14px 16px;
   overflow-y: auto;
-}
-
-.float-stats-table {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.float-stat-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: 9px;
-  background: rgba(6, 9, 20, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  transition: border-color 0.14s ease, background-color 0.14s ease;
-}
-
-.float-stat-row:hover,
-.float-stat-row.is-selected {
-  border-color: var(--border-gold-strong);
-  background: rgba(217, 184, 114, 0.1);
-}
-
-.float-stat-name {
-  appearance: none;
-  background: none;
-  border: none;
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  padding: 0;
 }
 
 .float-sources-panel {
@@ -229,7 +204,7 @@
   border: 1px solid rgba(255, 255, 255, 0.09);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   overflow-y: auto;
 }
 
@@ -241,6 +216,40 @@
   color: var(--gold-bright);
   padding-bottom: 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.float-stat-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.float-stat-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.float-stat-group:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.float-stat-group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--text-primary);
+}
+
+.float-stat-group-delta {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
 }
 
 .float-source-list {
@@ -256,7 +265,7 @@
   display: flex;
   align-items: flex-start;
   gap: 7px;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   line-height: 1.35;
 }
 
@@ -287,35 +296,6 @@
 .tip-scope.is-equipe {
   background: rgba(92, 225, 230, 0.18);
   color: var(--cyan);
-}
-
-.float-other-layers {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 8px;
-  font-size: 0.74rem;
-}
-
-.float-other-layers summary {
-  cursor: pointer;
-  color: var(--text-secondary);
-  font-weight: 600;
-}
-
-.float-other-layers ul {
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--text-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.float-other-layers li {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  line-height: 1.3;
 }
 
 /* Tooltip Flutuante de Hover / Toque */
@@ -385,7 +365,7 @@
 }
 
 @media (max-width: 760px) {
-  .float-win-body {
+  .float-win-body-compact {
     grid-template-columns: 1fr;
   }
 

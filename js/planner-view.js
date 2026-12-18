@@ -104,7 +104,6 @@ export function createPlannerController({
   let activeTeamId = null;
   let pinnedBaseline = null;
   let floatingSlotIdx = null;
-  let focusedStatKey = 'hp';
   let lastEvalResult = null;
 
   const teamBarEl = document.getElementById('planner-team-bar');
@@ -152,6 +151,17 @@ export function createPlannerController({
   function saveAndRender() {
     persistAccount();
     render();
+  }
+
+  function closeFloatingWindow() {
+    if (floatingSlotIdx === null) return;
+    floatingSlotIdx = null;
+    if (floatWinEl) {
+      floatWinEl.hidden = true;
+      floatWinEl.innerHTML = '';
+    }
+    hideHoverTooltip();
+    if (lastEvalResult) renderBench(lastEvalResult);
   }
 
   function hideHoverTooltip() {
@@ -235,7 +245,8 @@ export function createPlannerController({
   }
 
   // =========================================================
-  // Janela Flutuante Completa de Fontes & Camadas
+  // Janela Flutuante Enxuta: Apenas Camadas, Buffs & Debuffs
+  // (sem repetir a tabela de atributos que já está no card)
   // =========================================================
   function renderFloatingStatsWindow(evalResult) {
     if (!floatWinEl) return;
@@ -254,8 +265,13 @@ export function createPlannerController({
     }
 
     const rowsMeta = getStatRowsMeta(s.char.element);
-    const activeSources = s.statSources?.[focusedStatKey] || [];
-    const focusedMeta = rowsMeta.find((m) => m.key === focusedStatKey) || rowsMeta[0];
+    const otherLayers = s.statSources?.other || [];
+    const activeStatGroups = rowsMeta
+      .map((m) => ({
+        meta: m,
+        sources: s.statSources?.[m.key] || []
+      }))
+      .filter((g) => g.sources.length > 0);
 
     floatWinEl.hidden = false;
     floatWinEl.innerHTML = `
@@ -263,7 +279,7 @@ export function createPlannerController({
         <div class="float-win-title-group">
           <img src="${getAssetUrl(s.char.icon)}" data-fallback="${getAssetUrl(s.char.icon, true)}" alt="" />
           <div>
-            <span class="drawer-eyebrow">DETALHAMENTO EM COMBATE • FONTES &amp; CAMADAS</span>
+            <span class="drawer-eyebrow">CAMADAS DE DANO, BUFFS &amp; DEBUFFS ATIVOS</span>
             <h3 class="float-win-title">${escapeHtml(s.char.displayName)} <small>E${s.slot.eidolon}</small></h3>
           </div>
         </div>
@@ -282,95 +298,67 @@ export function createPlannerController({
         </div>
       </div>
 
-      <div class="float-win-body">
-        <div class="float-stats-table">
-          <div class="p-stats-head">
-            <span>Atributo (passe/toque p/ origem)</span>
-            <span>Ficha → Combate</span>
-          </div>
-          ${rowsMeta
-            .map((m) => {
-              const bVal = s.build[m.key];
-              const cVal = s.combat[m.key];
-              const srcCount = (s.statSources?.[m.key] || []).length;
-              const hasGain = Number((cVal - bVal).toFixed(1)) > 0.05;
-              const isOvercap = m.key === 'critRate' && cVal > 100.5 && s.char.id !== '1409';
-              const isSelected = focusedStatKey === m.key;
-
-              return `
-                <div
-                  class="float-stat-row ${isSelected ? 'is-selected' : ''}"
-                  data-float-stat-row="${m.key}"
-                  data-slot="${s.index}"
-                >
-                  <button class="float-stat-name" data-focus-stat="${m.key}" type="button">
-                    <img class="p-stat-icon" src="${getAssetUrl(m.icon)}" data-fallback="${getAssetUrl(m.icon, true)}" alt="" />
-                    <span>${escapeHtml(m.label)}</span>
-                    ${srcCount ? `<span class="stat-src-count">${srcCount}</span>` : ''}
-                  </button>
-                  <div class="p-stat-values">
-                    <input
-                      type="number"
-                      class="p-stat-input"
-                      data-slot="${s.index}"
-                      data-stat="${m.key}"
-                      value="${bVal}"
-                      step="${m.step}"
-                      aria-label="${m.label} na ficha"
-                    />
-                    <span class="p-stat-arrow">→</span>
-                    <strong class="p-stat-combat ${hasGain ? 'has-gain' : ''} ${isOvercap ? 'is-overcap' : ''}">
-                      ${Math.round(cVal * 10) / 10}${m.suffix}
-                    </strong>
-                  </div>
-                </div>
-              `;
-            })
-            .join('')}
-        </div>
-
+      <div class="float-win-body float-win-body-compact">
         <div class="float-sources-panel">
           <div class="float-sources-head">
-            <div class="tip-title-icon">
-              <img src="${getAssetUrl(focusedMeta.icon)}" data-fallback="${getAssetUrl(focusedMeta.icon, true)}" alt="" />
-              <strong>Origem • ${escapeHtml(focusedMeta.label)}</strong>
-            </div>
-            <span>${activeSources.length} ${activeSources.length === 1 ? 'fonte' : 'fontes'}</span>
+            <strong>Camadas de Dano &amp; Debuffs no Alvo</strong>
+            <span>${otherLayers.length} ${otherLayers.length === 1 ? 'efeito' : 'efeitos'}</span>
           </div>
           ${
-            activeSources.length
-              ? `<ul class="float-source-list">${activeSources
+            otherLayers.length
+              ? `<ul class="float-source-list">${otherLayers
                   .map(
-                    (src) => `
+                    (o) => `
                       <li>
-                        <span class="tip-scope is-${escapeHtml(src.scope)}">${escapeHtml(src.ownerName || src.scope)}</span>
+                        <span class="tip-scope is-${escapeHtml(o.scope)}">${escapeHtml(o.ownerName || o.scope)}</span>
                         <div>
-                          <strong>${escapeHtml(src.source)}</strong>
-                          <span>${escapeHtml(src.effect)}</span>
+                          <strong>${escapeHtml(o.source)}</strong>
+                          <span>${escapeHtml(o.effect)}</span>
                         </div>
                       </li>
                     `
                   )
                   .join('')}</ul>`
-              : '<p class="muted" style="margin:0;font-size:0.8rem;">Nenhum buff adicional registrado para este atributo.</p>'
+              : '<p class="muted" style="margin:0;font-size:0.8rem;">Nenhuma camada de dano ou debuff extra ativa.</p>'
           }
+        </div>
 
+        <div class="float-sources-panel">
+          <div class="float-sources-head">
+            <strong>Buffs de Atributos Recebidos</strong>
+            <span>${activeStatGroups.length} ${activeStatGroups.length === 1 ? 'atributo' : 'atributos'}</span>
+          </div>
           ${
-            s.statSources?.other?.length
-              ? `
-                <details class="float-other-layers" open>
-                  <summary>Camadas de dano &amp; debuffs (${s.statSources.other.length})</summary>
-                  <ul>
-                    ${s.statSources.other
-                      .map(
-                        (o) =>
-                          `<li><span class="tip-scope is-${escapeHtml(o.scope)}">${escapeHtml(o.ownerName || o.scope)}</span> <strong>${escapeHtml(o.source)}:</strong> ${escapeHtml(o.effect)}</li>`
-                      )
-                      .join('')}
-                  </ul>
-                </details>
-              `
-              : ''
+            activeStatGroups.length
+              ? `<div class="float-stat-groups">${activeStatGroups
+                  .map(
+                    ({ meta, sources }) => `
+                      <div class="float-stat-group">
+                        <div class="float-stat-group-title">
+                          <img class="p-stat-icon" src="${getAssetUrl(meta.icon)}" data-fallback="${getAssetUrl(meta.icon, true)}" alt="" />
+                          <strong>${escapeHtml(meta.label)}</strong>
+                          <span class="float-stat-group-delta">${fmtNum(s.build[meta.key])}${meta.suffix} → ${fmtNum(s.combat[meta.key])}${meta.suffix}</span>
+                        </div>
+                        <ul class="float-source-list">
+                          ${sources
+                            .map(
+                              (src) => `
+                                <li>
+                                  <span class="tip-scope is-${escapeHtml(src.scope)}">${escapeHtml(src.ownerName || src.scope)}</span>
+                                  <div>
+                                    <strong>${escapeHtml(src.source)}</strong>
+                                    <span>${escapeHtml(src.effect)}</span>
+                                  </div>
+                                </li>
+                              `
+                            )
+                            .join('')}
+                        </ul>
+                      </div>
+                    `
+                  )
+                  .join('')}</div>`
+              : '<p class="muted" style="margin:0;font-size:0.8rem;">Nenhum bônus de atributo ativo além da ficha.</p>'
           }
         </div>
       </div>
@@ -687,7 +675,7 @@ export function createPlannerController({
             )
             .join('')}
           <button class="team-pill team-pill-add" id="btn-planner-new-team" type="button">+ Novo time</button>
-          <button class="team-pill" id="btn-load-mydei-preset" type="button">⚡ Meu Time Mydei</button>
+          <button class="team-pill" id="btn-load-mydei-preset" type="button" title="Abrir ou restaurar seu time real de Mydei (sem duplicar abas)">⚡ Meu Time Mydei</button>
         </div>
 
         <div class="planner-team-actions">
@@ -941,7 +929,6 @@ export function createPlannerController({
                 : ''
             }
 
-            <!-- Tabela Completa de Atributos Estilo Enka com Ícones Oficiais do Jogo -->
             <div class="p-stats-box">
               <div class="p-stats-head">
                 <span>Atributo (passe p/ origem)</span>
@@ -957,7 +944,7 @@ export function createPlannerController({
                 <span>2 Ciclos: <strong>${s.actionsCycle1}×</strong></span>
               </div>
               <button class="p-open-float-btn ${isFloatOpen ? 'is-open' : ''}" data-open-float-stats="${s.index}" type="button">
-                <span>Fontes &amp; Camadas (Janela)</span>
+                <span>Buffs &amp; Debuffs</span>
                 <span class="p-src-badge">${s.buffSources.length}</span>
               </button>
             </div>
@@ -1199,6 +1186,14 @@ export function createPlannerController({
 
     if (e.target.closest('#btn-load-mydei-preset')) {
       const teams = ensureTeams();
+      const existing = teams.find(
+        (t) => String(t.id || '').startsWith('team_mydei_real_') || t.name === 'Mydei • Conta Real'
+      );
+      if (existing) {
+        activeTeamId = existing.id;
+        render();
+        return;
+      }
       const preset = createMydeiRealTeam();
       teams.push(preset);
       activeTeamId = preset.id;
@@ -1320,7 +1315,6 @@ export function createPlannerController({
       return;
     }
 
-    // No celular/toque: tocar no rótulo do stat mostra o tooltip ou abre na janela
     const statRow = e.target.closest('.p-stat-row-interactive');
     if (statRow && !e.target.closest('.p-stat-input')) {
       showStatTooltip(Number(statRow.dataset.hoverSlot), statRow.dataset.hoverStat, e.clientX, e.clientY);
@@ -1373,10 +1367,7 @@ export function createPlannerController({
 
   floatWinEl?.addEventListener('click', (e) => {
     if (e.target.closest('#btn-close-float-stats')) {
-      floatingSlotIdx = null;
-      floatWinEl.hidden = true;
-      floatWinEl.innerHTML = '';
-      if (lastEvalResult) renderBench(lastEvalResult);
+      closeFloatingWindow();
       return;
     }
     const slotBtn = e.target.closest('[data-float-slot]');
@@ -1386,49 +1377,21 @@ export function createPlannerController({
         renderFloatingStatsWindow(lastEvalResult);
         renderBench(lastEvalResult);
       }
-      return;
-    }
-    const focusBtn = e.target.closest('[data-focus-stat]');
-    if (focusBtn) {
-      focusedStatKey = focusBtn.dataset.focusStat;
-      if (lastEvalResult) renderFloatingStatsWindow(lastEvalResult);
     }
   });
 
-  floatWinEl?.addEventListener('mouseover', (e) => {
-    const row = e.target.closest('[data-float-stat-row]');
-    if (!row) return;
-    const key = row.dataset.floatStatRow;
-    if (key && key !== focusedStatKey) {
-      focusedStatKey = key;
-      if (lastEvalResult) renderFloatingStatsWindow(lastEvalResult);
-    }
-    showStatTooltip(Number(row.dataset.slot), key, e.clientX, e.clientY);
-  });
-
-  floatWinEl?.addEventListener('mouseout', (e) => {
-    if (e.target.closest('[data-float-stat-row]')) hideHoverTooltip();
-  });
-
-  floatWinEl?.addEventListener('change', (e) => {
-    if (!e.target.matches('.p-stat-input')) return;
-    const team = getActiveTeam();
-    const idx = Number(e.target.dataset.slot);
-    const statKey = e.target.dataset.stat;
-    const raw = e.target.value.trim();
-    if (!team.slots[idx].stats) team.slots[idx].stats = {};
-    team.slots[idx].stats[statKey] = raw === '' ? null : Number(raw);
-    saveAndRender();
+  // Fechar automaticamente a janela flutuante ao clicar fora dela
+  document.addEventListener('click', (e) => {
+    if (floatingSlotIdx === null) return;
+    if (e.target.closest('#planner-stats-float')) return;
+    if (e.target.closest('[data-open-float-stats]')) return;
+    closeFloatingWindow();
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       hideHoverTooltip();
-      if (floatingSlotIdx !== null) {
-        floatingSlotIdx = null;
-        floatWinEl.hidden = true;
-        if (lastEvalResult) renderBench(lastEvalResult);
-      }
+      closeFloatingWindow();
     }
   });
 

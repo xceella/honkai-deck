@@ -834,15 +834,10 @@ html, body {
 /* =========================================================
    Realce de Texto (Cores Oficiais de Elemento, Stats & %)
    ========================================================= */
-.hl-num {
+.hl-num, .hl-stat {
   color: #f6d379;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.hl-stat {
-  color: #7ce8ff;
-  font-weight: 700;
 }
 
 .hl-el-fire {
@@ -1506,6 +1501,56 @@ html, body {
 
 .e-tab.is-active img {
   opacity: 1;
+}
+
+.e-tab-ode {
+  border-color: rgba(244, 114, 182, 0.34);
+}
+
+.e-tab-ode.is-active {
+  background: rgba(244, 114, 182, 0.18);
+  border-color: rgba(244, 114, 182, 0.65);
+  color: #fbcfe8;
+}
+
+/* Seletor interno de Odes (Cyrene) */
+.ode-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(244, 114, 182, 0.08);
+  border: 1px solid rgba(244, 114, 182, 0.28);
+}
+
+.ode-picker-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f9a8d4;
+  white-space: nowrap;
+}
+
+.ode-select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(7, 11, 24, 0.9);
+  border: 1px solid rgba(244, 114, 182, 0.4);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.ode-select:focus {
+  border-color: #f472b6;
 }
 
 .eidolon-detail-head {

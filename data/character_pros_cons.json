@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "characters": {
     "1308": {
       "pros": [
@@ -19,7 +19,7 @@
       "pros": [
         "Escala 100% com PV Máximo, ficando extremamente resistente e convertendo PV acima de 4.000 em até +48% de Chance de CRIT em combate.",
         "Imune a controle de grupo em estado de Vingança e com mecânica de sobrevivência própria, reduzindo risco de morte.",
-        "Sinergia fortíssima com suportes de avanço de ação (Sunday) e buffers de PV Máximo (Hyacine) e Odes da Cyrene."
+        "Sinergia fortíssima com suportes de avanço de ação (Sunday), buffers de PV Máximo (Hyacine) e Odes da Cyrene."
       ],
       "cons": [
         "Consome muito PV próprio e exige um curandeiro consistente para manter o ciclo de carga acelerado.",
@@ -39,7 +39,7 @@
     },
     "1407": {
       "pros": [
-        "Dano explosivo em área com Memoduende e redução de RES global enquanto o campo está ativo.",
+        "Dano explosivo em área com Memoespírito e redução de RES global enquanto o campo está ativo.",
         "Escala com a variação de PV de toda a equipe, formando um núcleo muito coeso com Hyacine e Tribbie.",
         "Alta versatilidade em Memória do Caos, Pura Ficção e Sombra Apocalíptica."
       ],
@@ -61,7 +61,7 @@
     },
     "1415": {
       "pros": [
-        "Ativa Odes exclusivas para cada Herdeiro de Chrysos no time, multiplicando a sinergia da facção inteira.",
+        "Ativa Odes exclusivas para cada Herdeiro de Chrysos no time, multiplicando a sinergia do grupo inteiro.",
         "Entrega amplificação global forte e versatilidade para encaixar em vários arquétipos de Amphoreus."
       ],
       "cons": [
@@ -70,7 +70,7 @@
     },
     "1313": {
       "pros": [
-        "Avança em 100% tanto o aliado quanto sua invocação/Memoduende no mesmo turno.",
+        "Avança em 100% tanto o aliado quanto sua invocação/Memoespírito no mesmo turno.",
         "Repassa grande quantidade de Dano CRIT, concede +20% de Chance de CRIT e regenera Energia na Suprema.",
         "Com o Cone Assinatura, torna-se positivo em Pontos de Perícia e entrega mais +45% de Dano."
       ],

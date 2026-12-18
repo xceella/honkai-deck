@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=10" />
 </head>
 <body>
   <!-- Fundo Cósmico: Nebulosas + Campo de Estrelas -->
@@ -250,7 +250,7 @@
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.6-3.6" />
             </svg>
-            <input type="search" id="roster-search-input" placeholder="Buscar personagem, elemento, caminho ou facção (ex: Chrysos, Mydei)..." autocomplete="off" />
+            <input type="search" id="roster-search-input" placeholder="Buscar personagem, elemento, caminho ou parceria (ex: Chrysos, Fate, Mydei)..." autocomplete="off" />
           </label>
 
           <div class="toolbar-right toolbar-right-compact">
@@ -303,10 +303,7 @@
           </div>
         </div>
 
-        <!-- Elementos sempre visíveis -->
         <div class="path-filter-bar" id="roster-element-filters" role="group" aria-label="Filtrar por Elemento"></div>
-
-        <!-- Caminhos sempre visíveis (mesmo padrão da aba Cones) -->
         <div class="path-filter-bar" id="roster-path-filters" role="group" aria-label="Filtrar por Caminho"></div>
       </div>
 
@@ -402,6 +399,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=10"></script>
 </body>
 </html>

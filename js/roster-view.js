@@ -43,7 +43,7 @@ function shortSkillLabel(typeText = '', type = '') {
   if (t.includes('talento') || t === 'talent') return 'Talento';
   if (t.includes('tecnica') || t === 'maze') return 'Técnica';
   if (t.includes('euforia')) return 'Euforia';
-  if (t.includes('memoduende')) return 'Memo';
+  if (t.includes('memoduende') || t.includes('memoespirito')) return 'Memo';
   return (typeText || type || 'Kit').slice(0, 8);
 }
 
@@ -330,7 +330,6 @@ export function createRosterController({
             <h2 class="char-name">${escapeHtml(char.displayName)}</h2>
             <div class="char-subline">
               <span>${escapeHtml((pathObj?.name || char.path).replace(/^A\s+/i, ''))}</span>
-              <span class="char-spd">VEL <strong>${char.stats80.spd}</strong></span>
             </div>
           </div>
         </div>
@@ -465,12 +464,11 @@ export function createRosterController({
         `
         : '';
 
-      // Bloco Facção / Parceria & Sinergias
       const hasGroupOrRule = Boolean(rule && (rule.group || rule.tags?.length || rule.engineNote));
       const ruleHtml = hasGroupOrRule
         ? `
           <div>
-            <h3 class="drawer-section-title">Facção, Parceria &amp; Motor</h3>
+            <h3 class="drawer-section-title">Parceria &amp; Sinergias</h3>
             <div class="drawer-box">
               <div class="rule-chip-list">
                 ${renderGroupTag(rule.group, false)}
@@ -482,7 +480,6 @@ export function createRosterController({
         `
         : '';
 
-      // Bloco + PRÓS e - CONTRAS
       const prosConsHtml =
         prosCons && (prosCons.pros?.length || prosCons.cons?.length)
           ? `
@@ -506,7 +503,6 @@ export function createRosterController({
           `
           : '';
 
-      // Bloco Habilidades do Kit (filtrando MazeNormal)
       let skillsHtml = `
         <div class="drawer-box">
           <p class="muted" style="margin:0;">Carregando habilidades...</p>
@@ -540,7 +536,7 @@ export function createRosterController({
                 ${skillEntries
                   .map(
                     (sk, idx) => `
-                      <button class="e-tab ${idx === selectedSkillIdx ? 'is-active' : ''}" data-skill-tab="${idx}" type="button" title="${escapeHtml(sk.type_text || sk.name)}">
+                      <button class="e-tab ${idx === selectedSkillIdx ? 'is-active' : ''}" data-skill-tab="${idx}" type="button" title="${escapeHtml(cleanGameMarkup(sk.type_text || sk.name, char.id))}">
                         ${sk.icon ? `<img src="${getAssetUrl(sk.icon)}" data-fallback="${getAssetUrl(sk.icon, true)}" alt="" loading="lazy" />` : ''}
                         <span>${escapeHtml(shortSkillLabel(sk.type_text, sk.type))}</span>
                       </button>
@@ -551,7 +547,7 @@ export function createRosterController({
               <div class="eidolon-detail">
                 <div class="eidolon-detail-head">
                   <div>
-                    <span class="piece-slot-label">${escapeHtml(activeSkill.type_text || activeSkill.type || 'Habilidade')}</span>
+                    <span class="piece-slot-label">${escapeHtml(cleanGameMarkup(activeSkill.type_text || activeSkill.type || 'Habilidade', char.id))}</span>
                     <h4 class="cone-passive-title" style="margin:2px 0 0;">${escapeHtml(cleanGameMarkup(activeSkill.name, char.id))}</h4>
                   </div>
                 </div>
@@ -562,7 +558,6 @@ export function createRosterController({
         }
       }
 
-      // Bloco Eidolons (E1-E6)
       let eidolonsHtml = `
         <div class="drawer-box">
           <p class="muted" style="margin:0;">Carregando Eidolons...</p>

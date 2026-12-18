@@ -17,50 +17,45 @@ export function cleanGameMarkup(text = '', charId = '') {
     .replace(/\{F#([^}]*)\}/g, female ? '$1' : '')
     .replace(/\{M#([^}]*)\}/g, female ? '' : '$1')
     .replace(/\{NICKNAME\}/g, female ? 'Desbravadora' : 'Desbravador')
-    .replace(/<\/?(?:unbreak|color[^>]*|i|b|u)>/gi, '');
+    .replace(/<\/?(?:unbreak|color[^>]*|i|b|u)>/gi, '')
+    .replace(/\bMemoduendes?\b/gi, (m) => (m.endsWith('s') || m.endsWith('S') ? 'Memoespíritos' : 'Memoespírito'));
 }
 
-const ELEMENT_PATTERNS = [
-  { regex: /\b(Dano\s+de\s+Fogo|Fogo|Queimadura)\b/gi, cls: 'hl-el-fire' },
-  { regex: /\b(Dano\s+de\s+Gelo|Gelo|Congelamento)\b/gi, cls: 'hl-el-ice' },
-  { regex: /\b(Dano\s+de\s+Raio|Raio|Choque)\b/gi, cls: 'hl-el-lightning' },
-  { regex: /\b(Dano\s+de\s+Vento|Vento|Cisalhamento\s+de\s+Vento)\b/gi, cls: 'hl-el-wind' },
-  { regex: /\b(Dano\s+Físico|Físico|Sangramento)\b/gi, cls: 'hl-el-physical' },
-  { regex: /\b(Dano\s+Quântico|Quântico|Emaranhamento)\b/gi, cls: 'hl-el-quantum' },
-  { regex: /\b(Dano\s+Imaginário|Imaginário|Aprisionamento)\b/gi, cls: 'hl-el-imaginary' },
-  { regex: /\b(Dano\s+Verdadeiro|Dano\s+de\s+Euforia|Euforia)\b/gi, cls: 'hl-el-true' }
+// Ordem importa: elementos antes de stats para não quebrar "Dano de ..."
+const HIGHLIGHT_RULES = [
+  { regex: /\b(?:Dano\s+de\s+Fogo(?:\s+Adicional)?|Fogo|Queimadura)\b/gi, cls: 'hl-el-fire' },
+  { regex: /\b(?:Dano\s+de\s+Gelo(?:\s+Adicional)?|Gelo|Congelamento)\b/gi, cls: 'hl-el-ice' },
+  { regex: /\b(?:Dano\s+de\s+Raio(?:\s+Adicional)?|Raio|Choque)\b/gi, cls: 'hl-el-lightning' },
+  { regex: /\b(?:Dano\s+de\s+Vento(?:\s+Adicional)?|Vento|Cisalhamento\s+de\s+Vento)\b/gi, cls: 'hl-el-wind' },
+  { regex: /\b(?:Dano\s+Físico(?:\s+Adicional)?|Físico|Sangramento)\b/gi, cls: 'hl-el-physical' },
+  { regex: /\b(?:Dano\s+Quântico(?:\s+Adicional)?|Quântico|Emaranhamento)\b/gi, cls: 'hl-el-quantum' },
+  { regex: /\b(?:Dano\s+Imaginário(?:\s+Adicional)?|Imaginário|Aprisionamento)\b/gi, cls: 'hl-el-imaginary' },
+  { regex: /\b(?:Dano\s+Verdadeiro|Dano\s+de\s+Euforia|Euforia)\b/gi, cls: 'hl-el-true' },
+  {
+    regex:
+      /\b(?:PV\s+máximos?|PV\s+Máximos?|PV|ATQ|DEF|VEL|Chance\s+de\s+CRIT|Dano\s+CRIT|Efeito\s+de\s+Quebra|PEN\s+de\s+RES(?:\s+de\s+Todos\s+os\s+Tipos)?|RES(?:\s+de\s+Todos\s+os\s+Tipos|\s+a\s+Efeito)?|Taxa\s+de\s+Acerto\s+de\s+Efeito|Regeneração\s+de\s+Energia|Energia|Tenacidade|Super\s+Quebra|Pontos?\s+de\s+Perícia)\b/g,
+    cls: 'hl-stat'
+  },
+  { regex: /\d+(?:[.,]\d+)?%?/g, cls: 'hl-num' }
 ];
 
-const STAT_PATTERN =
-  /\b(PV\s+máximos?|PV|ATQ|DEF|VEL|Chance\s+de\s+CRIT|Dano\s+CRIT|Efeito\s+de\s+Quebra|PEN\s+de\s+RES(?:\s+de\s+Todos\s+os\s+Tipos)?|RES(?:\s+a\s+Efeito)?|Taxa\s+de\s+Acerto\s+de\s+Efeito|Regeneração\s+de\s+Energia|Energia|Tenacidade|Super\s+Quebra|Pontos?\s+de\s+Perícia)\b/g;
-
-function applyHighlights(safeHtml) {
-  // Protege tags HTML já existentes (como <br> ou <span class="hl-num">) para não casar dentro de atributos
-  const tokens = [];
-  let text = safeHtml.replace(/<[^>]+>/g, (tag) => {
-    const idx = tokens.push(tag) - 1;
-    return `\u0000${idx}\u0000`;
-  });
-
-  // 1. Números e porcentagens que ainda não estejam destacados
-  text = text.replace(/(\d+(?:[.,]\d+)?%?)/g, '<span class="hl-num">$1</span>');
-
-  // 2. Elementos na cor oficial
-  for (const { regex, cls } of ELEMENT_PATTERNS) {
-    text = text.replace(regex, (m) => `<span class="${cls}">${m}</span>`);
-  }
-
-  // 3. Atributos e termos-chave de combate (fora de spans já criados)
-  const parts = text.split(/(<span[^>]*>.*?<\/span>)/g);
-  text = parts
-    .map((part) => {
-      if (part.startsWith('<span')) return part;
-      return part.replace(STAT_PATTERN, '<span class="hl-stat">$1</span>');
+function applyRuleToPlainSegments(html, regex, cls) {
+  // Divide em tags existentes (<span ...>...</span> ou <br>) vs texto puro
+  const segments = html.split(/(<span[^>]*>.*?<\/span>|<br\s*\/?>)/gi);
+  return segments
+    .map((seg) => {
+      if (!seg || seg.startsWith('<')) return seg;
+      return seg.replace(regex, (match) => `<span class="${cls}">${match}</span>`);
     })
     .join('');
+}
 
-  // Restaura tags originais
-  return text.replace(/\u0000(\d+)\u0000/g, (_m, idx) => tokens[Number(idx)] || '');
+function applyHighlights(safeHtml) {
+  let out = safeHtml;
+  for (const rule of HIGHLIGHT_RULES) {
+    out = applyRuleToPlainSegments(out, rule.regex, rule.cls);
+  }
+  return out;
 }
 
 export function highlightGameText(text = '', charId = '') {

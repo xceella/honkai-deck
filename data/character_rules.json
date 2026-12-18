@@ -1,60 +1,23 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "groups": {
-    "chrysos":   { "label": "Herdeiro de Chrysos", "badge": "Chrysos",   "color": "#e8be6b" },
-    "collab":    { "label": "Parceria • Fate",     "badge": "Fate",      "color": "#f87171" },
-    "elation":   { "label": "Foliões / Aha",       "badge": "Aha",       "color": "#f472b6" },
-    "stellaron": { "label": "Caçadores de Stellaron", "badge": "Stellaron", "color": "#c084fc" },
-    "express":   { "label": "Expresso Astral",     "badge": "Expresso",  "color": "#60a5fa" },
-    "ipc":       { "label": "CPI (IPC)",           "badge": "CPI",       "color": "#fbbf24" },
-    "genius":    { "label": "Sociedade de Gênios", "badge": "Gênios",    "color": "#38bdf8" },
-    "galaxy":    { "label": "Patrulheiros da Galáxia", "badge": "Galáxia", "color": "#fb7185" },
-    "xianzhou":  { "label": "Aliança Xianzhou",    "badge": "Xianzhou",  "color": "#34d399" }
+    "chrysos": { "label": "Herdeiro de Chrysos", "badge": "Chrysos", "color": "#e8be6b" },
+    "collab":  { "label": "Parceria • Fate",     "badge": "Fate",    "color": "#f87171" }
   },
   "characters": {
-    "1001": { "group": "express" },
-    "1002": { "group": "express" },
-    "1003": { "group": "express" },
-    "1004": { "group": "express" },
-    "1005": { "group": "stellaron" },
-    "1006": { "group": "stellaron" },
-    "1013": { "group": "genius" },
-    "1014": { "group": "collab", "tags": ["Collab", "Escala de Energia"] },
-    "1015": { "group": "collab", "tags": ["Collab", "Consumo de SP"] },
-    "1112": { "group": "ipc" },
-    "1204": { "group": "xianzhou" },
-    "1205": { "group": "stellaron" },
-    "1208": { "group": "xianzhou" },
-    "1212": { "group": "xianzhou" },
-    "1213": { "group": "express" },
-    "1217": { "group": "xianzhou" },
-    "1218": { "group": "xianzhou" },
-    "1220": { "group": "xianzhou" },
-    "1222": { "group": "xianzhou" },
-    "1224": { "group": "express" },
-    "1225": { "group": "xianzhou" },
-    "1303": { "group": "genius" },
-    "1304": { "group": "ipc" },
-    "1305": { "group": "ipc" },
-    "1306": { "group": "elation" },
+    "1014": { "group": "collab", "tags": ["Parceria", "Escala de Energia"] },
+    "1015": { "group": "collab", "tags": ["Parceria", "Consumo de Pontos de Perícia"] },
     "1308": {
-      "group": "galaxy",
       "tags": ["Regra de Inexistência (1 vs 2)", "PEN de RES", "Sem Energia"],
       "engineNote": "Acheron recebe multiplicador de dano independente conforme o número de aliados de Inexistência na bancada (reduzido em E2)."
     },
-    "1310": { "group": "stellaron" },
     "1313": {
-      "group": "express",
-      "tags": ["Avanço 100%", "Repasse de Dano CRIT", "+20% Chance CRIT", "Energia"],
+      "tags": ["Avanço 100%", "Repasse de Dano CRIT", "+20% Chance de CRIT", "Energia"],
       "engineNote": "Sunday repassa 30% do seu próprio Dano CRIT + 12% ao aliado alvo, concede +20% de Chance de CRIT e avança aliado + invocação em 100%."
     },
-    "1314": { "group": "ipc" },
-    "1315": { "group": "galaxy" },
-    "1317": { "group": "galaxy" },
-    "1401": { "group": "genius" },
     "1402": {
       "group": "chrysos",
-      "tags": ["Recordação", "Escala com VEL", "Memoduende"],
+      "tags": ["Recordação", "Escala com VEL", "Memoespírito"],
       "engineNote": "Aglaea converte alta VEL em ATQ e frequência de turnos com a Alfaiate. Recebe Ode exclusiva da Cyrene quando escaladas juntas."
     },
     "1403": {
@@ -79,8 +42,8 @@
     },
     "1407": {
       "group": "chrysos",
-      "tags": ["Recordação", "Escala com PV", "Drenagem de PV em Equipe"],
-      "engineNote": "Castorice carrega seu Memoduende a partir da variação de PV de toda a equipe e ignora RES com o campo ativo."
+      "tags": ["Recordação", "Escala com PV", "Memoespírito"],
+      "engineNote": "Castorice carrega seu Memoespírito a partir da variação de PV de toda a equipe e reduz RES com o campo ativo."
     },
     "1408": {
       "group": "chrysos",
@@ -110,32 +73,14 @@
     "1414": {
       "group": "chrysos",
       "tags": ["Preservação", "Escudo"],
-      "engineNote": "Dan Heng • Permansor Terrae protege a equipe e interage com a facção dos Herdeiros de Chrysos."
+      "engineNote": "Dan Heng • Permansor Terrae protege a equipe e interage com os Herdeiros de Chrysos."
     },
     "1415": {
       "group": "chrysos",
       "tags": ["Recordação", "Odes Exclusivas", "Vínculo Chrysos"],
       "engineNote": "Cyrene ativa Odes exclusivas para cada Herdeiro de Chrysos presente na bancada. O bloco de Odes aparece automaticamente no Planejador quando ela está no time."
     },
-    "1501": { "group": "elation" },
-    "1502": { "group": "xianzhou" },
-    "1503": { "group": "ipc" },
-    "1506": { "group": "stellaron" },
-    "1507": { "group": "stellaron" },
-    "1508": { "group": "collab", "tags": ["Collab"] },
-    "1509": { "group": "collab", "tags": ["Collab"] },
-    "1510": { "group": "express" },
-    "1511": { "group": "elation" },
-    "1513": { "group": "ipc" },
-    "8001": { "group": "express" },
-    "8002": { "group": "express" },
-    "8003": { "group": "express" },
-    "8004": { "group": "express" },
-    "8005": { "group": "express" },
-    "8006": { "group": "express" },
-    "8007": { "group": "express" },
-    "8008": { "group": "express" },
-    "8009": { "group": "express" },
-    "8010": { "group": "express" }
+    "1508": { "group": "collab", "tags": ["Parceria"] },
+    "1509": { "group": "collab", "tags": ["Parceria"] }
   }
 }

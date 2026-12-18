@@ -24,13 +24,13 @@ const ELEMENT_CLASS_MAP = {
 };
 
 const ELEMENT_DMG_META = {
-  Physical: { label: 'Dano Físico', icon: 'icon/property/IconPhysicalAddedRatio.png' },
-  Fire: { label: 'Dano de Fogo', icon: 'icon/property/IconFireAddedRatio.png' },
-  Ice: { label: 'Dano de Gelo', icon: 'icon/property/IconIceAddedRatio.png' },
-  Thunder: { label: 'Dano de Raio', icon: 'icon/property/IconThunderAddedRatio.png' },
-  Wind: { label: 'Dano de Vento', icon: 'icon/property/IconWindAddedRatio.png' },
-  Quantum: { label: 'Dano Quântico', icon: 'icon/property/IconQuantumAddedRatio.png' },
-  Imaginary: { label: 'Dano Imaginário', icon: 'icon/property/IconImaginaryAddedRatio.png' }
+  Physical: { label: 'Dano Físico / Geral', icon: 'icon/property/IconPhysicalAddedRatio.png' },
+  Fire: { label: 'Dano Fogo / Geral', icon: 'icon/property/IconFireAddedRatio.png' },
+  Ice: { label: 'Dano Gelo / Geral', icon: 'icon/property/IconIceAddedRatio.png' },
+  Thunder: { label: 'Dano Raio / Geral', icon: 'icon/property/IconThunderAddedRatio.png' },
+  Wind: { label: 'Dano Vento / Geral', icon: 'icon/property/IconWindAddedRatio.png' },
+  Quantum: { label: 'Dano Quânt. / Geral', icon: 'icon/property/IconQuantumAddedRatio.png' },
+  Imaginary: { label: 'Dano Imag. / Geral', icon: 'icon/property/IconImaginaryAddedRatio.png' }
 };
 
 function getStatRowsMeta(element) {
@@ -207,6 +207,13 @@ export function createPlannerController({
     if (!meta) return;
 
     const sources = s.statSources?.[statKey] || [];
+    const extraNote =
+      statKey === 'critRate' && s.critCappedNatural
+        ? '<div class="tip-note">Teto de 100% atingido naturalmente (5% base + 100% do Rastro). Não invista em substatus de Chance de CRIT.</div>'
+        : statKey === 'critRate' && s.combat.critRate > 100.5 && !s.critCappedNatural
+          ? `<div class="tip-note is-warn">⚠ Acima do teto de 100% (+${(s.combat.critRate - (s.char.id === '1409' ? 105 : 100)).toFixed(1)} p.p. desperdiçado).</div>`
+          : '';
+
     hoverTipEl.innerHTML = `
       <div class="tip-head">
         <div class="tip-title-icon">
@@ -229,6 +236,7 @@ export function createPlannerController({
               .join('')}</ul>`
           : '<div class="tip-empty">Sem bônus adicionais ativos além da ficha.</div>'
       }
+      ${extraNote}
     `;
     hoverTipEl.hidden = false;
     bindImageFallbacks(hoverTipEl);
@@ -256,9 +264,6 @@ export function createPlannerController({
     positionTooltip(clientX, clientY);
   }
 
-  // =========================================================
-  // Janela Flutuante Enxuta: Apenas Camadas, Buffs & Debuffs
-  // =========================================================
   function renderFloatingStatsWindow(evalResult) {
     if (!floatWinEl) return;
     if (floatingSlotIdx === null) {
@@ -730,7 +735,7 @@ export function createPlannerController({
     `;
   }
 
-  function renderConflicts(conflicts, speedNotes) {
+  function renderConflicts(conflicts, buildWarnings, speedNotes) {
     const items = [];
     conflicts.forEach((c) => {
       items.push(`
@@ -739,6 +744,17 @@ export function createPlannerController({
           <div>
             <strong>${escapeHtml(c.label)}</strong>
             <p>${escapeHtml(c.message)}</p>
+          </div>
+        </div>
+      `);
+    });
+    buildWarnings.forEach((w) => {
+      items.push(`
+        <div class="conflict-alert">
+          <span class="conflict-icon" aria-hidden="true">⚠</span>
+          <div>
+            <strong>Aviso de Build • ${escapeHtml(w.charName)}</strong>
+            <p>${escapeHtml(w.message)}</p>
           </div>
         </div>
       `);
@@ -770,8 +786,25 @@ export function createPlannerController({
     const combatVal = s.combat[m.key];
     const diff = Number((combatVal - buildVal).toFixed(1));
     const hasGain = diff > 0.05;
-    const isOvercap = m.key === 'critRate' && combatVal > 100.5 && s.char.id !== '1409';
+    const isZeroed = m.key === 'def' && combatVal === 0 && buildVal > 0;
+    const isNaturalCap = m.key === 'critRate' && s.critCappedNatural;
+    const isOvercap =
+      m.key === 'critRate' &&
+      !isNaturalCap &&
+      (s.char.id === '1409' ? combatVal > 105.5 : combatVal > 100.5);
     const srcCount = (s.statSources?.[m.key] || []).length;
+
+    const valueClass = isOvercap
+      ? 'is-overcap'
+      : isNaturalCap
+        ? 'is-capped'
+        : isZeroed
+          ? 'is-zeroed'
+          : hasGain
+            ? 'has-gain'
+            : '';
+
+    const displayCombat = `${Math.round(combatVal * 10) / 10}${m.suffix}`;
 
     return `
       <div
@@ -795,8 +828,8 @@ export function createPlannerController({
             aria-label="${m.label} na ficha"
           />
           <span class="p-stat-arrow">→</span>
-          <strong class="p-stat-combat ${hasGain ? 'has-gain' : ''} ${isOvercap ? 'is-overcap' : ''}">
-            ${Math.round(combatVal * 10) / 10}${m.suffix}
+          <strong class="p-stat-combat ${valueClass}">
+            ${isOvercap ? '⚠ ' : ''}${displayCombat}
           </strong>
         </div>
       </div>
@@ -933,12 +966,6 @@ export function createPlannerController({
                 </button>
               </div>
             </div>
-
-            ${
-              s.warnings.length
-                ? `<div class="p-warnings">${s.warnings.map((w) => `<div class="p-warn-pill">⚠ ${escapeHtml(w)}</div>`).join('')}</div>`
-                : ''
-            }
 
             <div class="p-stats-box">
               <div class="p-stats-head">
@@ -1171,7 +1198,7 @@ export function createPlannerController({
       relicRules
     });
 
-    renderConflicts(lastEvalResult.conflicts, lastEvalResult.speedNotes);
+    renderConflicts(lastEvalResult.conflicts, lastEvalResult.buildWarnings, lastEvalResult.speedNotes);
     renderBench(lastEvalResult);
     renderInteractions(lastEvalResult);
     renderSummary(lastEvalResult);

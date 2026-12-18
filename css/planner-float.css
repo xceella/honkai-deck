@@ -2,7 +2,6 @@
    Estilos Enka-Style (Artes Quadradas 1:1, Ícones Oficiais, Tooltips e Janela Flutuante)
    ========================================================= */
 
-/* Artes dos personagens quadradas (1:1) sem cortar o rosto */
 .p-card-hero {
   height: auto !important;
   min-height: 0 !important;
@@ -57,6 +56,28 @@
   background: rgba(92, 225, 230, 0.16);
   color: var(--cyan);
   flex-shrink: 0;
+}
+
+/* Estados semânticos dos valores em combate */
+.p-stat-combat.is-capped {
+  color: var(--gold-bright) !important;
+}
+
+.p-stat-combat.is-zeroed {
+  color: #f87171 !important;
+}
+
+.tip-note {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.71rem;
+  color: var(--gold-bright);
+  line-height: 1.35;
+}
+
+.tip-note.is-warn {
+  color: #fbbf24;
 }
 
 .p-open-float-btn {

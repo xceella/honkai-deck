@@ -1,6 +1,6 @@
-// Motor matemático v2.4 do Planejador (Bancada de Times)
-// Atributos completos padrão Enka/in-game (PV, ATQ, DEF, VEL, CRIT, Quebra, Reg. Energia, Acerto, RES, Bônus Elemental),
-// correção de ID Amphoreus (323), rastreamento de origem com nome do portador e suporte a Double DPS.
+// Motor matemático v2.7 do Planejador (Bancada de Times)
+// Corrige DEF 0 do Mydei em Vingança, Rastro PEN RES da Cyrene (180+ VEL), Rastro +216% Dano da Tribbie,
+// teto natural de Chance de CRIT da Hyacine (5% base + 100% Rastro) e centraliza avisos fora dos cards.
 
 export const CYRENE_ODES_SUMMARY = {
   '1402': {
@@ -63,6 +63,7 @@ const STAT_BUCKET_KEY = {
   hpFlat: 'hp',
   atkPct: 'atk',
   atkFlat: 'atk',
+  defZero: 'def',
   spdPct: 'spd',
   spdFlat: 'spd',
   critRate: 'critRate',
@@ -114,7 +115,6 @@ export function createDefaultTeam(name = 'Time 1') {
   };
 }
 
-// Preset real da conta (Drive): Mydei E1S1 + Tribbie E1S1 + Cyrene E2S1 + Hyacine E1S1
 export function createMydeiRealTeam() {
   return {
     id: `team_mydei_real_${Date.now()}`,
@@ -487,18 +487,25 @@ export function evaluateTeam({
       soloSources: [],
       buffSources: [],
       statSources: createStatSources(),
-      warnings: []
+      warnings: [],
+      critCappedNatural: false
     };
   });
 
   const activeSlots = slotData.filter((s) => s.char);
   const conflicts = [];
+  const buildWarnings = [];
   const synergies = [];
   const cyreneOdes = [];
   const speedNotes = [];
 
   const applyStatToBucket = (target, bucket, stat, value) => {
-    if (!target || !target.char || !value) return;
+    if (!target || !target.char) return;
+    if (stat === 'defZero') {
+      bucket.def = 0;
+      return;
+    }
+    if (!value) return;
     if (stat === 'atkPct') {
       bucket.atk += Math.round((target.base.atk || target.build.atk * 0.5) * (value / 100));
     } else if (stat === 'atkFlat') {
@@ -534,6 +541,7 @@ export function evaluateTeam({
   };
 
   const formatEffectText = (stat, value) => {
+    if (stat === 'defZero') return 'DEF mantida em 0';
     const cleanVal = Number(value).toFixed(1).replace('.0', '');
     const map = {
       atkPct: `+${cleanVal}% ATQ`,
@@ -575,7 +583,8 @@ export function evaluateTeam({
   };
 
   const addSoloBuff = (target, stat, value, sourceLabel) => {
-    if (!target || !target.char || !value) return;
+    if (!target || !target.char) return;
+    if (stat !== 'defZero' && !value) return;
     applyStatToBucket(target, target.solo, stat, value);
     applyStatToBucket(target, target.combat, stat, value);
     const line = recordStatSource(target, stat, value, sourceLabel, target.char.displayName, 'próprio');
@@ -597,6 +606,14 @@ export function evaluateTeam({
 
   const applyToTeam = (stat, value, sourceLabel, ownerName) => {
     activeSlots.forEach((t) => addTeamBuff(t, stat, value, sourceLabel, ownerName));
+  };
+
+  const pushWarning = (slotObj, message) => {
+    slotObj.warnings.push(message);
+    buildWarnings.push({
+      charName: slotObj.char.displayName,
+      message
+    });
   };
 
   const carrySlotObj = slotData[carryIndex]?.char ? slotData[carryIndex] : activeSlots[0] || null;
@@ -630,7 +647,7 @@ export function evaluateTeam({
             addSoloBuff(s, stat, val, `${rSet?.name || 'Relíquia'} (4p)`);
           });
         } else {
-          s.warnings.push(`Poetisa 4p inativa: VEL ${s.build.spd} (precisa < 95 fora de combate)`);
+          pushWarning(s, `Poetisa 4p inativa: VEL ${s.build.spd} (precisa < 95 fora de combate)`);
         }
       }
     }
@@ -694,13 +711,6 @@ export function evaluateTeam({
         label: winner.rule.nonStackLabel || 'Cone duplicado',
         message: `Cone não acumulável: ${winner.rule.nonStackLabel || winner.slotObj.cone?.name} equipado em ${names}. Aplicado apenas ${winner.slotObj.char.displayName} (S${winner.rank}).`
       });
-      entries.forEach((e, idx) => {
-        e.slotObj.warnings.push(
-          idx === 0
-            ? `Conflito de Cone: prevalece S${e.rank}`
-            : `Cone anulado por duplicidade (${winner.slotObj.char.displayName})`
-        );
-      });
     }
   }
 
@@ -715,9 +725,6 @@ export function evaluateTeam({
         type: 'relic',
         label: winner.rule.nonStackLabel || 'Conjunto duplicado',
         message: `Conjunto não acumulável: ${winner.rule.nonStackLabel} equipado em ${names}. Bônus de equipe contado apenas 1x.`
-      });
-      entries.forEach((e, idx) => {
-        e.slotObj.warnings.push(idx === 0 ? 'Conflito de conjunto (1x aplicado)' : 'Conjunto duplicado (anulado)');
       });
     }
   }
@@ -803,7 +810,7 @@ export function evaluateTeam({
     const name = s.char.displayName;
 
     if (id === '1409') {
-      addSoloBuff(s, 'critRate', 100, 'Rastro');
+      addSoloBuff(s, 'critRate', 100, 'Rastro (100% garantido)');
       if (s.combat.spd > 200) addSoloBuff(s, 'hpPct', 20, '200+ VEL');
       applyToTeam('hpPct', 30, 'Suprema', name);
       applyToTeam('hpFlat', 600, 'Suprema', name);
@@ -814,7 +821,13 @@ export function evaluateTeam({
       addSoloBuff(s, 'critRate', 50, 'Suprema');
       addSoloBuff(s, 'hpPct', 24, 'Demiurgo');
       applyToTeam('dmgBonus', 20, 'Talento', name);
-      if (s.combat.spd >= 180) applyToTeam('dmgBonus', 20, '180+ VEL', name);
+      if (s.combat.spd >= 180) {
+        applyToTeam('dmgBonus', 20, '180+ VEL', name);
+        const excessSpd = Math.min(60, Math.floor(s.combat.spd - 180));
+        if (excessSpd > 0) {
+          addSoloBuff(s, 'resPen', excessSpd * 2, `180+ VEL (+${excessSpd} VEL)`);
+        }
+      }
       applyToTeam('trueDmg', 24, 'Zona', name);
       if (e >= 2) {
         const odeTargets = Math.min(4, Math.max(1, chrysosSlots.length));
@@ -823,6 +836,7 @@ export function evaluateTeam({
     }
 
     if (id === '1403') {
+      addSoloBuff(s, 'dmgBonus', 216, 'Rastro (3× Ataque Extra)');
       applyToTeam('resPen', 24, 'Perícia', name);
       applyToTeam('vuln', 30, 'Suprema', name);
       if (e >= 1) applyToTeam('trueDmg', 24, 'E1', name);
@@ -934,7 +948,7 @@ export function evaluateTeam({
       const otherNihility = nihilityCount - 1;
       const needed = e >= 2 ? 1 : 2;
       if (otherNihility < needed) {
-        s.warnings.push(`Acheron precisa de ${needed} aliado(s) de Inexistência (atual: ${otherNihility})`);
+        pushWarning(s, `Precisa de ${needed} aliado(s) de Inexistência (atual: ${otherNihility})`);
       }
     }
 
@@ -957,8 +971,9 @@ export function evaluateTeam({
       const soloCr = Math.min(48, Math.max(0, Math.floor((s.build.hp - 4000) / 100) * 1.2));
       if (soloCr > 0) addSoloBuff(s, 'critRate', soloCr, 'PV → Chance de CRIT');
       addSoloBuff(s, 'hpTotalPct', 50, 'Vingança');
+      addSoloBuff(s, 'defZero', 1, 'Vingança');
       if (e >= 2) addSoloBuff(s, 'defIgnore', 15, 'E2');
-      if (hasCyrene) addTeamBuff(s, 'critDmg', 200, 'Ode ao Conflito', 'Cyrene');
+      if (hasCyrene) addTeamBuff(s, 'critDmg', 200, 'Ode ao Conflito (Deicida)', 'Cyrene');
     }
   }
 
@@ -973,11 +988,24 @@ export function evaluateTeam({
     s.soloLayers = computeEffectiveLayers(s.solo, s.primaryStat, enemy);
     s.layers = computeEffectiveLayers(s.combat, s.primaryStat, enemy);
 
-    if (s.combat.critRate > 100.5 && s.char.id !== '1409') {
-      s.warnings.push(`Chance de CRIT em ${s.combat.critRate.toFixed(1)}% (+${(s.combat.critRate - 100).toFixed(1)} p.p. desperdiçado)`);
+    if (s.char.id === '1409') {
+      // Hyacine tem 5% base + 100% do Rastro = 105% inevitáveis; só há desperdício real se passar de 105%
+      s.critCappedNatural = s.combat.critRate >= 100 && s.combat.critRate <= 105.5;
+      if (s.combat.critRate > 105.5) {
+        pushWarning(
+          s,
+          `Chance de CRIT em ${s.combat.critRate.toFixed(1)}% (+${(s.combat.critRate - 105).toFixed(1)} p.p. em relíquias/buffs desperdiçado além dos 100% do Rastro)`
+        );
+      }
+    } else if (s.combat.critRate > 100.5) {
+      pushWarning(
+        s,
+        `Chance de CRIT em ${s.combat.critRate.toFixed(1)}% (+${(s.combat.critRate - 100).toFixed(1)} p.p. desperdiçado)`
+      );
     }
+
     if (s.layers.defOverflow) {
-      s.warnings.push(`Redução + Ignorar DEF passou de 100% (${round1(s.combat.defShred + s.combat.defIgnore)}%)`);
+      pushWarning(s, `Redução + Ignorar DEF passou de 100% (${round1(s.combat.defShred + s.combat.defIgnore)}%)`);
     }
   }
 
@@ -1093,6 +1121,7 @@ export function evaluateTeam({
     slots: slotData,
     carry: carrySlotObj,
     conflicts,
+    buildWarnings,
     synergies,
     cyreneOdes,
     timeline,

@@ -1,14 +1,14 @@
-const CACHE_NAME = 'honkai-deck-v22';
+const CACHE_NAME = 'honkai-deck-v23';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/styles.css?v=22',
-  './css/extras.css?v=22',
-  './css/hsr-gradients.css?v=22',
-  './css/planner.css?v=22',
-  './css/planner-float.css?v=22',
-  './js/app.js?v=22',
+  './css/styles.css?v=23',
+  './css/extras.css?v=23',
+  './css/hsr-gradients.css?v=23',
+  './css/planner.css?v=23',
+  './css/planner-float.css?v=23',
+  './js/app.js?v=23',
   './js/starfield.js',
   './js/data-loader.js',
   './js/text-format.js',

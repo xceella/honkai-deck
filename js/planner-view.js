@@ -9,7 +9,8 @@ import {
   createDefaultTeam,
   createEmptySlot,
   createMydeiRealTeam,
-  evaluateTeam
+  evaluateTeam,
+  getSetBonusSummary
 } from './planner-engine.js';
 
 const ELEMENT_CLASS_MAP = {
@@ -21,14 +22,6 @@ const ELEMENT_CLASS_MAP = {
   Quantum: 'hsr-quantico-destaque',
   Imaginary: 'hsr-imaginario-destaque'
 };
-
-const ADVANCE_OPTIONS = [
-  { id: 'none', label: 'Sem avanço extra' },
-  { id: 'vonwacq', label: 'Vonwacq (40% T1)' },
-  { id: 'eagle', label: 'Águia 4p (25%)' },
-  { id: 'ddd1', label: 'Dança! S1 (16% time)' },
-  { id: 'ddd5', label: 'Dança! S5 (24% time)' }
-];
 
 const STAT_ROWS_META = [
   { key: 'hp', label: 'PV', suffix: '', step: '1' },
@@ -90,7 +83,7 @@ export function createPlannerController({
 
   let activeTeamId = null;
   let pinnedBaseline = null;
-  let floatingSlotIdx = null; // null = janela flutuante fechada
+  let floatingSlotIdx = null;
   let focusedStatKey = 'hp';
   let lastEvalResult = null;
 
@@ -123,6 +116,7 @@ export function createPlannerController({
     }
     account.teams.forEach((t) => {
       if (!t.enemy) t.enemy = { level: 95, res: 0, broken: false };
+      if (!t.teamMode) t.teamMode = 'hypercarry';
     });
     if (!activeTeamId || !account.teams.some((t) => t.id === activeTeamId)) {
       activeTeamId = account.teams[0].id;
@@ -146,7 +140,23 @@ export function createPlannerController({
     hoverTipEl.innerHTML = '';
   }
 
-  function showHoverTooltip(slotIdx, statKey, clientX, clientY) {
+  function positionTooltip(clientX, clientY) {
+    if (!hoverTipEl || hoverTipEl.hidden) return;
+    const pad = 14;
+    const rect = hoverTipEl.getBoundingClientRect();
+    let left = (clientX || window.innerWidth / 2) + 14;
+    let top = (clientY || window.innerHeight / 2) + 14;
+    if (left + rect.width > window.innerWidth - pad) {
+      left = Math.max(pad, (clientX || window.innerWidth / 2) - rect.width - 14);
+    }
+    if (top + rect.height > window.innerHeight - pad) {
+      top = Math.max(pad, window.innerHeight - rect.height - pad);
+    }
+    hoverTipEl.style.left = `${left}px`;
+    hoverTipEl.style.top = `${top}px`;
+  }
+
+  function showStatTooltip(slotIdx, statKey, clientX, clientY) {
     if (!hoverTipEl || !lastEvalResult) return;
     const s = lastEvalResult.slots[slotIdx];
     if (!s || !s.char) return;
@@ -154,13 +164,10 @@ export function createPlannerController({
     if (!meta) return;
 
     const sources = s.statSources?.[statKey] || [];
-    const buildVal = s.build[statKey];
-    const combatVal = s.combat[statKey];
-
     hoverTipEl.innerHTML = `
       <div class="tip-head">
         <strong>${escapeHtml(s.char.displayName)} • ${escapeHtml(meta.label)}</strong>
-        <span>${fmtNum(buildVal)}${meta.suffix} → ${fmtNum(combatVal)}${meta.suffix}</span>
+        <span>${fmtNum(s.build[statKey])}${meta.suffix} → ${fmtNum(s.combat[statKey])}${meta.suffix}</span>
       </div>
       ${
         sources.length
@@ -168,7 +175,7 @@ export function createPlannerController({
               .map(
                 (src) => `
                   <li>
-                    <span class="tip-scope is-${escapeHtml(src.scope)}">${escapeHtml(src.scope)}</span>
+                    <span class="tip-scope is-${escapeHtml(src.scope)}">${escapeHtml(src.ownerName || src.scope)}</span>
                     <span><strong>${escapeHtml(src.source)}</strong>: ${escapeHtml(src.effect)}</span>
                   </li>
                 `
@@ -178,26 +185,30 @@ export function createPlannerController({
       }
     `;
     hoverTipEl.hidden = false;
-
-    const pad = 14;
-    const rect = hoverTipEl.getBoundingClientRect();
-    let left = (clientX || window.innerWidth / 2) + 14;
-    let top = (clientY || window.innerHeight / 2) + 14;
-
-    if (left + rect.width > window.innerWidth - pad) {
-      left = Math.max(pad, (clientX || window.innerWidth / 2) - rect.width - 14);
-    }
-    if (top + rect.height > window.innerHeight - pad) {
-      top = Math.max(pad, window.innerHeight - rect.height - pad);
-    }
-
-    hoverTipEl.style.left = `${left}px`;
-    hoverTipEl.style.top = `${top}px`;
+    positionTooltip(clientX, clientY);
   }
 
-  // =========================================================
-  // Janela Flutuante de Stats & Origem dos Buffs
-  // =========================================================
+  function showSetTooltip(setId, clientX, clientY) {
+    if (!hoverTipEl || !setId) return;
+    const info = getSetBonusSummary(setId, relicRules, relicsMap);
+    if (!info) return;
+
+    hoverTipEl.innerHTML = `
+      <div class="tip-head">
+        <strong>${escapeHtml(info.name)}</strong>
+        ${info.stackKey ? '<span class="badge-warn-mini">Não acumula</span>' : ''}
+      </div>
+      ${
+        info.lines.length
+          ? `<ul class="tip-list">${info.lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`
+          : ''
+      }
+      <div class="tip-empty" style="margin-top:6px;">${escapeHtml(info.engineNote)}</div>
+    `;
+    hoverTipEl.hidden = false;
+    positionTooltip(clientX, clientY);
+  }
+
   function renderFloatingStatsWindow(evalResult) {
     if (!floatWinEl) return;
     if (floatingSlotIdx === null) {
@@ -297,7 +308,7 @@ export function createPlannerController({
                   .map(
                     (src) => `
                       <li>
-                        <span class="tip-scope is-${escapeHtml(src.scope)}">${escapeHtml(src.scope)}</span>
+                        <span class="tip-scope is-${escapeHtml(src.scope)}">${escapeHtml(src.ownerName || src.scope)}</span>
                         <div>
                           <strong>${escapeHtml(src.source)}</strong>
                           <span>${escapeHtml(src.effect)}</span>
@@ -316,7 +327,10 @@ export function createPlannerController({
                   <summary>Camadas de dano &amp; debuffs (${s.statSources.other.length})</summary>
                   <ul>
                     ${s.statSources.other
-                      .map((o) => `<li><strong>${escapeHtml(o.source)}:</strong> ${escapeHtml(o.effect)}</li>`)
+                      .map(
+                        (o) =>
+                          `<li><span class="tip-scope is-${escapeHtml(o.scope)}">${escapeHtml(o.ownerName || o.scope)}</span> <strong>${escapeHtml(o.source)}:</strong> ${escapeHtml(o.effect)}</li>`
+                      )
                       .join('')}
                   </ul>
                 </details>
@@ -329,16 +343,12 @@ export function createPlannerController({
     bindImageFallbacks(floatWinEl);
   }
 
-  // =========================================================
-  // Seletores na Gaveta Lateral (Personagem / Cone / Relíquia)
-  // =========================================================
   function openCharPicker(slotIdx) {
     const team = getActiveTeam();
     const usedIds = new Set(
       team.slots.map((s, i) => (i !== slotIdx && s.charId ? String(s.charId) : null)).filter(Boolean)
     );
     const ownedChars = getAccount()?.characters || {};
-
     let query = '';
     let onlyOwned = false;
 
@@ -357,34 +367,31 @@ export function createPlannerController({
       const listEl = bodyEl.querySelector('#picker-results');
       if (!listEl) return;
 
-      if (!filtered.length) {
-        listEl.innerHTML = '<p class="muted" style="padding:12px 0;">Nenhum personagem encontrado.</p>';
-        return;
-      }
-
-      listEl.innerHTML = filtered
-        .map((c) => {
-          const elObj = elementsMap.get(c.element);
-          const pathObj = pathsMap.get(c.path);
-          const owned = ownedChars[c.id];
-          const isUsed = usedIds.has(c.id);
-          return `
-            <button class="picker-item ${isUsed ? 'is-used' : ''}" data-pick-char="${c.id}" type="button" ${isUsed ? 'disabled' : ''}>
-              <img class="picker-avatar" src="${getAssetUrl(c.icon)}" data-fallback="${getAssetUrl(c.icon, true)}" alt="" loading="lazy" />
-              <div class="picker-meta">
-                <div class="picker-name-row">
-                  <strong>${escapeHtml(c.displayName)}</strong>
-                  ${owned?.owned ? `<span class="badge-vault has-items">E${owned.eidolon}</span>` : ''}
-                  ${isUsed ? '<span class="badge-vault">Na bancada</span>' : ''}
-                </div>
-                <span class="picker-sub">
-                  ${escapeHtml(elObj?.name || c.element)} • ${escapeHtml((pathObj?.name || c.path).replace(/^A\s+/i, ''))}
-                </span>
-              </div>
-            </button>
-          `;
-        })
-        .join('');
+      listEl.innerHTML = filtered.length
+        ? filtered
+            .map((c) => {
+              const elObj = elementsMap.get(c.element);
+              const pathObj = pathsMap.get(c.path);
+              const owned = ownedChars[c.id];
+              const isUsed = usedIds.has(c.id);
+              return `
+                <button class="picker-item ${isUsed ? 'is-used' : ''}" data-pick-char="${c.id}" type="button" ${isUsed ? 'disabled' : ''}>
+                  <img class="picker-avatar picker-avatar-square" src="${getAssetUrl(c.icon)}" data-fallback="${getAssetUrl(c.icon, true)}" alt="" loading="lazy" />
+                  <div class="picker-meta">
+                    <div class="picker-name-row">
+                      <strong>${escapeHtml(c.displayName)}</strong>
+                      ${owned?.owned ? `<span class="badge-vault has-items">E${owned.eidolon}</span>` : ''}
+                      ${isUsed ? '<span class="badge-vault">Na bancada</span>' : ''}
+                    </div>
+                    <span class="picker-sub">
+                      ${escapeHtml(elObj?.name || c.element)} • ${escapeHtml((pathObj?.name || c.path).replace(/^A\s+/i, ''))}
+                    </span>
+                  </div>
+                </button>
+              `;
+            })
+            .join('')
+        : '<p class="muted" style="padding:12px 0;">Nenhum personagem encontrado.</p>';
       bindImageFallbacks(listEl);
     };
 
@@ -421,14 +428,13 @@ export function createPlannerController({
           const owned = ownedChars[charId];
           const sigId = signatureCones[charId] || null;
           const ownedCones = getAccount()?.cones || {};
-          const defaultConeId = sigId;
-          const defaultS = defaultConeId && ownedCones[defaultConeId]?.owned ? ownedCones[defaultConeId].superimpose : 1;
+          const defaultS = sigId && ownedCones[sigId]?.owned ? ownedCones[sigId].superimpose : 1;
 
           team.slots[slotIdx] = {
             ...createEmptySlot(),
             charId,
             eidolon: owned?.owned ? owned.eidolon : 0,
-            coneId: defaultConeId,
+            coneId: sigId,
             superimpose: defaultS
           };
           closeDrawer();
@@ -448,7 +454,6 @@ export function createPlannerController({
 
     const sigId = signatureCones[char.id] || null;
     const ownedCones = getAccount()?.cones || {};
-
     let query = '';
     let onlySamePath = true;
 
@@ -531,11 +536,7 @@ export function createPlannerController({
           if (!btn) return;
           const coneId = btn.dataset.pickCone || null;
           slot.coneId = coneId;
-          if (coneId && ownedCones[coneId]?.owned) {
-            slot.superimpose = ownedCones[coneId].superimpose;
-          } else {
-            slot.superimpose = 1;
-          }
+          slot.superimpose = coneId && ownedCones[coneId]?.owned ? ownedCones[coneId].superimpose : 1;
           closeDrawer();
           saveAndRender();
         });
@@ -556,7 +557,6 @@ export function createPlannerController({
         : targetField === 'relic1Id'
           ? 'Escolher Relíquia Principal (4p ou 2p)'
           : 'Segunda Relíquia (para 2p + 2p)';
-
     let query = '';
 
     const renderPicker = (bodyEl) => {
@@ -585,7 +585,7 @@ export function createPlannerController({
           const rRule = relicRules[s.id];
           return `
             <button class="picker-item" data-pick-relic="${s.id}" type="button">
-              <img class="picker-avatar" src="${getAssetUrl(s.icon)}" data-fallback="${getAssetUrl(s.icon, true)}" alt="" loading="lazy" />
+              <img class="picker-avatar picker-avatar-square" src="${getAssetUrl(s.icon)}" data-fallback="${getAssetUrl(s.icon, true)}" alt="" loading="lazy" />
               <div class="picker-meta">
                 <div class="picker-name-row">
                   <strong>${escapeHtml(s.name)}</strong>
@@ -635,11 +635,9 @@ export function createPlannerController({
     });
   }
 
-  // =========================================================
-  // Renderização da Bancada
-  // =========================================================
   function renderTeamBar(teams, activeTeam) {
     const enemy = activeTeam.enemy || { level: 95, res: 0, broken: false };
+    const isDoubleDps = activeTeam.teamMode === 'double_dps';
 
     teamBarEl.innerHTML = `
       <div class="planner-bar-row">
@@ -653,14 +651,17 @@ export function createPlannerController({
               `
             )
             .join('')}
-          <button class="team-pill team-pill-add" id="btn-planner-new-team" type="button" title="Criar novo time">+ Novo time</button>
-          <button class="team-pill" id="btn-load-mydei-preset" type="button" title="Carregar seu time real de Mydei (Drive)">⚡ Meu Time Mydei</button>
+          <button class="team-pill team-pill-add" id="btn-planner-new-team" type="button">+ Novo time</button>
+          <button class="team-pill" id="btn-load-mydei-preset" type="button">⚡ Meu Time Mydei</button>
         </div>
 
         <div class="planner-team-actions">
           <input type="text" class="team-name-input" id="input-team-name" value="${escapeHtml(activeTeam.name)}" aria-label="Nome do time" />
-          <button class="btn-chip" id="btn-planner-clear-team" type="button" title="Limpar os 4 slots">Limpar</button>
-          ${teams.length > 1 ? '<button class="btn-chip btn-danger-soft" id="btn-planner-delete-team" type="button" title="Excluir este time">Excluir</button>' : ''}
+          <button class="btn-chip ${isDoubleDps ? 'is-active' : ''}" id="btn-toggle-team-mode" type="button" title="Alterna entre Carry único ou Double DPS para buffs de alvo único">
+            ${isDoubleDps ? 'Modo: Double DPS' : 'Modo: Carry Único'}
+          </button>
+          <button class="btn-chip" id="btn-planner-clear-team" type="button">Limpar</button>
+          ${teams.length > 1 ? '<button class="btn-chip btn-danger-soft" id="btn-planner-delete-team" type="button">Excluir</button>' : ''}
         </div>
       </div>
 
@@ -686,7 +687,7 @@ export function createPlannerController({
         </div>
 
         <div class="baseline-controls">
-          <button class="btn-chip ${pinnedBaseline ? 'is-active' : ''}" id="btn-pin-baseline" type="button" title="Travar o estado atual do Carry para medir ganho relativo (%) ao trocar build, Cone ou suporte">
+          <button class="btn-chip ${pinnedBaseline ? 'is-active' : ''}" id="btn-pin-baseline" type="button">
             ${pinnedBaseline ? '↻ Atualizar Referência' : '📌 Fixar Referência (Antes/Depois)'}
           </button>
           ${pinnedBaseline ? '<button class="btn-link" id="btn-clear-baseline" type="button">Limpar</button>' : ''}
@@ -818,14 +819,27 @@ export function createPlannerController({
               </div>
 
               <div class="p-relic-pair">
-                <button class="p-equip-btn p-equip-compact" data-open-relic-picker="${s.index}" data-relic-field="relic1Id" type="button" title="Relíquia Principal">
+                <button
+                  class="p-equip-btn p-equip-compact"
+                  data-open-relic-picker="${s.index}"
+                  data-relic-field="relic1Id"
+                  ${relic1 ? `data-hover-set="${relic1.id}"` : ''}
+                  type="button"
+                >
                   ${relic1 ? `<img src="${getAssetUrl(relic1.icon)}" data-fallback="${getAssetUrl(relic1.icon, true)}" alt="" />` : '<span class="p-equip-placeholder">4p</span>'}
                   <span class="p-equip-text">${escapeHtml(relicLabel)}</span>
                 </button>
                 ${
                   relic1
                     ? `
-                      <button class="p-equip-btn p-equip-2p" data-open-relic-picker="${s.index}" data-relic-field="relic2Id" type="button" title="Adicionar segunda relíquia (2p+2p)">
+                      <button
+                        class="p-equip-btn p-equip-2p"
+                        data-open-relic-picker="${s.index}"
+                        data-relic-field="relic2Id"
+                        ${relic2 ? `data-hover-set="${relic2.id}"` : ''}
+                        type="button"
+                        title="Adicionar segunda relíquia (2p+2p)"
+                      >
                         ${relic2 ? `<img src="${getAssetUrl(relic2.icon)}" alt="" /><span>2p</span>` : '<span>+2p</span>'}
                       </button>
                     `
@@ -834,18 +848,17 @@ export function createPlannerController({
               </div>
 
               <div class="p-relic-pair">
-                <button class="p-equip-btn p-equip-compact" data-open-relic-picker="${s.index}" data-relic-field="planarId" type="button" title="Ornamento Plano (2p)">
+                <button
+                  class="p-equip-btn p-equip-compact"
+                  data-open-relic-picker="${s.index}"
+                  data-relic-field="planarId"
+                  ${planar ? `data-hover-set="${planar.id}"` : ''}
+                  type="button"
+                >
                   ${planar ? `<img src="${getAssetUrl(planar.icon)}" data-fallback="${getAssetUrl(planar.icon, true)}" alt="" />` : '<span class="p-equip-placeholder">2p</span>'}
                   <span class="p-equip-text">${escapeHtml(planar ? `${planar.name} (2p)` : 'Escolher Ornamento (2p)')}</span>
                 </button>
               </div>
-
-              <select class="p-advance-select" data-slot-advance="${s.index}" aria-label="Avanço de ação">
-                ${ADVANCE_OPTIONS.map(
-                  (opt) =>
-                    `<option value="${opt.id}" ${(s.slot.advancePreset || 'none') === opt.id ? 'selected' : ''}>⏱ ${escapeHtml(opt.label)}</option>`
-                ).join('')}
-              </select>
             </div>
 
             ${
@@ -854,7 +867,6 @@ export function createPlannerController({
                 : ''
             }
 
-            <!-- Resumo Compacto + Acionador da Janela Flutuante -->
             <div class="p-compact-stats">
               <div class="p-mini-pills">
                 <span class="p-mini-pill" data-hover-slot="${s.index}" data-hover-stat="hp">PV <strong>${fmtNum(s.combat.hp)}</strong></span>
@@ -952,9 +964,7 @@ export function createPlannerController({
     const L = c.layers;
     const soloL = c.soloLayers;
     const elCls = ELEMENT_CLASS_MAP[c.char.element] || 'hsr-total';
-
-    const teamGainPct =
-      soloL.effectiveIndex > 0 ? ((L.effectiveIndex / soloL.effectiveIndex - 1) * 100) : 0;
+    const teamGainPct = soloL.effectiveIndex > 0 ? (L.effectiveIndex / soloL.effectiveIndex - 1) * 100 : 0;
 
     let compareHtml = '';
     if (pinnedBaseline) {
@@ -999,7 +1009,7 @@ export function createPlannerController({
 
           ${compareHtml}
 
-          <div class="layers-grid">
+          <div class="layers-grid layers-grid-4">
             <div class="layer-pill">
               <span>${escapeHtml(L.primaryStat.label)} Combate</span>
               <strong class="hsr-numero hsr-total">${fmtNum(L.baseStatValue)}</strong>
@@ -1015,19 +1025,29 @@ export function createPlannerController({
               <small>${L.dmgMult.toFixed(2)}×</small>
             </div>
             <div class="layer-pill">
-              <span>DEF (Red. / Ign.)</span>
-              <strong class="hsr-numero hsr-raio-destaque">${c.combat.defShred}% / ${c.combat.defIgnore}%</strong>
+              <span>Red. DEF / Ignorar</span>
+              <strong class="hsr-numero hsr-raio-destaque">${L.defShredEff}% / ${L.defIgnoreEff}%</strong>
               <small>Mult. ${L.defMult.toFixed(2)}×</small>
             </div>
             <div class="layer-pill">
-              <span>RES (PEN / Red.)</span>
-              <strong class="hsr-numero hsr-vento-destaque">${c.combat.resPen}% / ${c.combat.resShred}%</strong>
+              <span>PEN RES / Red. RES</span>
+              <strong class="hsr-numero hsr-vento-destaque">${L.resPenEff}% / ${L.resShredEff}%</strong>
               <small>Mult. ${L.resMult.toFixed(2)}×</small>
             </div>
             <div class="layer-pill">
-              <span>Vuln. / D. Verd.</span>
-              <strong class="hsr-numero hsr-verdadeiro">+${c.combat.vuln}% / +${c.combat.trueDmg}%</strong>
-              <small>${(L.vulnMult * L.trueDmgMult).toFixed(2)}×</small>
+              <span>Vulnerabilidade</span>
+              <strong class="hsr-numero hsr-fogo-destaque">+${L.vulnEff}%</strong>
+              <small>${L.vulnMult.toFixed(2)}×</small>
+            </div>
+            <div class="layer-pill">
+              <span>Dano Verdadeiro</span>
+              <strong class="hsr-numero hsr-verdadeiro">+${L.trueDmgEff}%</strong>
+              <small>${L.trueDmgMult.toFixed(2)}×</small>
+            </div>
+            <div class="layer-pill">
+              <span>Tenacidade</span>
+              <strong class="hsr-numero hsr-total">${L.toughnessMult.toFixed(1)}×</strong>
+              <small>${evalResult.enemy.broken ? 'Quebrado' : 'Intacto'}</small>
             </div>
           </div>
         </div>
@@ -1046,7 +1066,7 @@ export function createPlannerController({
                         <div class="av-chip ${ev.slotIndex === c.index ? 'is-carry' : ''}">
                           <img src="${getAssetUrl(ev.char.icon)}" data-fallback="${getAssetUrl(ev.char.icon, true)}" alt="" />
                           <div>
-                            <strong>${escapeHtml(ev.char.displayName.split(' ')[0])}${ev.tag ? ` <em>${escapeHtml(ev.tag)}</em>` : ''}</strong>
+                            <strong>${escapeHtml(ev.char.displayName.split(' ')[0])}</strong>
                             <span>T${ev.turn} • ${ev.av} AV</span>
                           </div>
                         </div>
@@ -1066,7 +1086,6 @@ export function createPlannerController({
     if (!loaded) return;
     const teams = ensureTeams();
     const activeTeam = getActiveTeam();
-
     renderTeamBar(teams, activeTeam);
 
     lastEvalResult = evaluateTeam({
@@ -1086,9 +1105,6 @@ export function createPlannerController({
     renderFloatingStatsWindow(lastEvalResult);
   }
 
-  // =========================================================
-  // Eventos Delegados
-  // =========================================================
   teamBarEl?.addEventListener('click', (e) => {
     const tab = e.target.closest('[data-select-team]');
     if (tab) {
@@ -1111,6 +1127,13 @@ export function createPlannerController({
       const preset = createMydeiRealTeam();
       teams.push(preset);
       activeTeamId = preset.id;
+      saveAndRender();
+      return;
+    }
+
+    if (e.target.closest('#btn-toggle-team-mode')) {
+      const team = getActiveTeam();
+      team.teamMode = team.teamMode === 'double_dps' ? 'hypercarry' : 'double_dps';
       saveAndRender();
       return;
     }
@@ -1185,28 +1208,26 @@ export function createPlannerController({
       openCharPicker(Number(charBtn.dataset.openCharPicker));
       return;
     }
-
     const coneBtn = e.target.closest('[data-open-cone-picker]');
     if (coneBtn) {
       openConePicker(Number(coneBtn.dataset.openConePicker));
       return;
     }
-
     const relicBtn = e.target.closest('[data-open-relic-picker]');
     if (relicBtn) {
       openRelicPicker(Number(relicBtn.dataset.openRelicPicker), relicBtn.dataset.relicField);
       return;
     }
-
     const floatBtn = e.target.closest('[data-open-float-stats]');
     if (floatBtn) {
       const idx = Number(floatBtn.dataset.openFloatStats);
       floatingSlotIdx = floatingSlotIdx === idx ? null : idx;
-      if (lastEvalResult) renderFloatingStatsWindow(lastEvalResult);
-      renderBench(lastEvalResult);
+      if (lastEvalResult) {
+        renderFloatingStatsWindow(lastEvalResult);
+        renderBench(lastEvalResult);
+      }
       return;
     }
-
     const carryBtn = e.target.closest('[data-set-carry]');
     if (carryBtn) {
       const team = getActiveTeam();
@@ -1214,7 +1235,6 @@ export function createPlannerController({
       saveAndRender();
       return;
     }
-
     const clearBtn = e.target.closest('[data-clear-slot]');
     if (clearBtn) {
       const idx = Number(clearBtn.dataset.clearSlot);
@@ -1227,34 +1247,31 @@ export function createPlannerController({
 
   benchEl?.addEventListener('mouseover', (e) => {
     const pill = e.target.closest('[data-hover-stat]');
-    if (!pill) return;
-    showHoverTooltip(Number(pill.dataset.hoverSlot), pill.dataset.hoverStat, e.clientX, e.clientY);
+    if (pill) {
+      showStatTooltip(Number(pill.dataset.hoverSlot), pill.dataset.hoverStat, e.clientX, e.clientY);
+      return;
+    }
+    const setBtn = e.target.closest('[data-hover-set]');
+    if (setBtn) {
+      showSetTooltip(setBtn.dataset.hoverSet, e.clientX, e.clientY);
+    }
   });
 
   benchEl?.addEventListener('mouseout', (e) => {
-    if (e.target.closest('[data-hover-stat]')) hideHoverTooltip();
+    if (e.target.closest('[data-hover-stat]') || e.target.closest('[data-hover-set]')) {
+      hideHoverTooltip();
+    }
   });
 
   benchEl?.addEventListener('change', (e) => {
     const team = getActiveTeam();
-
     if (e.target.matches('[data-slot-eidolon]')) {
-      const idx = Number(e.target.dataset.slotEidolon);
-      team.slots[idx].eidolon = Number(e.target.value) || 0;
+      team.slots[Number(e.target.dataset.slotEidolon)].eidolon = Number(e.target.value) || 0;
       saveAndRender();
       return;
     }
-
     if (e.target.matches('[data-slot-superimpose]')) {
-      const idx = Number(e.target.dataset.slotSuperimpose);
-      team.slots[idx].superimpose = Number(e.target.value) || 1;
-      saveAndRender();
-      return;
-    }
-
-    if (e.target.matches('[data-slot-advance]')) {
-      const idx = Number(e.target.dataset.slotAdvance);
-      team.slots[idx].advancePreset = e.target.value || 'none';
+      team.slots[Number(e.target.dataset.slotSuperimpose)].superimpose = Number(e.target.value) || 1;
       saveAndRender();
     }
   });
@@ -1267,7 +1284,6 @@ export function createPlannerController({
       if (lastEvalResult) renderBench(lastEvalResult);
       return;
     }
-
     const slotBtn = e.target.closest('[data-float-slot]');
     if (slotBtn) {
       floatingSlotIdx = Number(slotBtn.dataset.floatSlot);
@@ -1277,7 +1293,6 @@ export function createPlannerController({
       }
       return;
     }
-
     const focusBtn = e.target.closest('[data-focus-stat]');
     if (focusBtn) {
       focusedStatKey = focusBtn.dataset.focusStat;
@@ -1293,7 +1308,7 @@ export function createPlannerController({
       focusedStatKey = key;
       if (lastEvalResult) renderFloatingStatsWindow(lastEvalResult);
     }
-    showHoverTooltip(Number(row.dataset.slot), key, e.clientX, e.clientY);
+    showStatTooltip(Number(row.dataset.slot), key, e.clientX, e.clientY);
   });
 
   floatWinEl?.addEventListener('mouseout', (e) => {
@@ -1320,9 +1335,6 @@ export function createPlannerController({
     }
   });
 
-  // =========================================================
-  // Carregamento Unificado dos Catálogos
-  // =========================================================
   async function load({ forceRefresh = false } = {}) {
     if (loaded && !forceRefresh) {
       render();

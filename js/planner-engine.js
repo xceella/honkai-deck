@@ -1,7 +1,7 @@
-// Motor matemático v2.2 do Planejador (Bancada de Times)
-// Separa Ficha / Combate Solo / Combate com Time, calcula Camadas Multiplicativas (Inimigo Nv. 80-98),
-// teto de 100% DEF (Redução + Ignorar separados), PEN/Redução de RES, AV com decimais, avanços de ação
-// e rastreamento estruturado de fontes por atributo (statSources).
+// Motor matemático v2.3 do Planejador (Bancada de Times)
+// Reavaliação reativa ao vivo, rastreamento de origem com nome do portador (ownerName),
+// buffs de equipe do Mortenax Blade (1507) e Robin Summeretto (1510),
+// suporte a Double DPS / sem carry forçado, e camadas separadas.
 
 export const CYRENE_ODES_SUMMARY = {
   '1402': {
@@ -80,7 +80,6 @@ export function createEmptySlot() {
     relic1Id: null,
     relic2Id: null,
     planarId: null,
-    advancePreset: 'none',
     stats: {
       hp: null,
       atk: null,
@@ -98,6 +97,7 @@ export function createDefaultTeam(name = 'Time 1') {
     id: `team_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     name,
     carrySlot: 0,
+    teamMode: 'hypercarry', // 'hypercarry' | 'double_dps'
     enemy: {
       level: 95,
       res: 0,
@@ -107,12 +107,12 @@ export function createDefaultTeam(name = 'Time 1') {
   };
 }
 
-// Preset real da conta (Drive): Mydei E1S1 + Tribbie E1S1 + Cyrene E2S1 + Hyacine E1S1
 export function createMydeiRealTeam() {
   return {
     id: `team_mydei_real_${Date.now()}`,
     name: 'Mydei • Conta Real',
     carrySlot: 0,
+    teamMode: 'hypercarry',
     enemy: {
       level: 95,
       res: 0,
@@ -127,7 +127,6 @@ export function createMydeiRealTeam() {
         relic1Id: '122',
         relic2Id: null,
         planarId: '319',
-        advancePreset: 'none',
         stats: {
           hp: 9390,
           atk: 1473,
@@ -146,7 +145,6 @@ export function createMydeiRealTeam() {
         relic1Id: '124',
         relic2Id: null,
         planarId: '319',
-        advancePreset: 'none',
         stats: {
           hp: 6479,
           atk: 1726,
@@ -165,7 +163,6 @@ export function createMydeiRealTeam() {
         relic1Id: '127',
         relic2Id: null,
         planarId: '324',
-        advancePreset: 'none',
         stats: {
           hp: 6794,
           atk: 1422,
@@ -184,7 +181,6 @@ export function createMydeiRealTeam() {
         relic1Id: '125',
         relic2Id: null,
         planarId: '320',
-        advancePreset: 'none',
         stats: {
           hp: 4824,
           atk: 1355,
@@ -281,13 +277,13 @@ function computeEffectiveLayers(combat, primaryStat, enemy) {
   const isBroken = Boolean(enemy?.broken);
 
   const baseStatValue = combat[primaryStat.key] || 0;
+  const defShredEff = Math.min(100, combat.defShred);
+  const defIgnoreEff = Math.min(100, combat.defIgnore);
   const totalDefPen = Math.min(100, combat.defShred + combat.defIgnore);
   const defMult =
     (attackerLv + 20) / ((enemyLv + 20) * (1 - totalDefPen / 100) + (attackerLv + 20));
 
-  const totalResPen = combat.resPen + combat.resShred;
-  const resMult = Math.min(2.0, Math.max(0.1, 1 - (enemyRes - totalResPen) / 100));
-
+  const resMult = Math.min(2.0, Math.max(0.1, 1 - (enemyRes - combat.resPen - combat.resShred) / 100));
   const dmgMult = 1 + combat.dmgBonus / 100;
   const vulnMult = 1 + combat.vuln / 100;
   const effCritRate = Math.min(100, Math.max(0, combat.critRate));
@@ -301,18 +297,87 @@ function computeEffectiveLayers(combat, primaryStat, enemy) {
   return {
     primaryStat,
     baseStatValue: Math.round(baseStatValue),
+    defShredEff: round1(defShredEff),
+    defIgnoreEff: round1(defIgnoreEff),
     totalDefPen: round1(totalDefPen),
     defOverflow: combat.defShred + combat.defIgnore > 100.05,
     defMult: round2(defMult),
-    totalResPen: round1(totalResPen),
+    resPenEff: round1(combat.resPen),
+    resShredEff: round1(combat.resShred),
     resMult: round2(resMult),
     dmgMult: round2(dmgMult),
+    vulnEff: round1(combat.vuln),
     vulnMult: round2(vulnMult),
+    trueDmgEff: round1(combat.trueDmg),
+    trueDmgMult: round2(trueDmgMult),
     effCritRate: round1(effCritRate),
     critMult: round2(critMult),
     toughnessMult,
-    trueDmgMult: round2(trueDmgMult),
     effectiveIndex: Math.round(effectiveIndex)
+  };
+}
+
+export function getSetBonusSummary(setId, relicRules, relicsMap) {
+  if (!setId) return null;
+  const set = relicsMap.get(String(setId));
+  const rule = relicRules[String(setId)];
+  const lines = [];
+
+  if (rule?.bonus2p) {
+    lines.push(
+      `2p base: ${Object.entries(rule.bonus2p)
+        .map(([k, v]) => `+${v}% ${k.replace('Pct', '').toUpperCase()}`)
+        .join(', ')}`
+    );
+  }
+  if (rule?.self2p) {
+    lines.push(
+      `2p próprio: ${Object.entries(rule.self2p)
+        .map(([k, v]) => `+${v}% ${k}`)
+        .join(', ')}`
+    );
+  }
+  if (rule?.team2p) {
+    lines.push(
+      `2p equipe: ${Object.entries(rule.team2p)
+        .map(([k, v]) => `+${v}% ${k}`)
+        .join(', ')}`
+    );
+  }
+  if (rule?.target2p) {
+    lines.push(
+      `2p alvo: ${Object.entries(rule.target2p)
+        .map(([k, v]) => `+${v}% ${k}`)
+        .join(', ')}`
+    );
+  }
+  if (rule?.self4p) {
+    lines.push(
+      `4p próprio: ${Object.entries(rule.self4p)
+        .map(([k, v]) => `+${v}% ${k}`)
+        .join(', ')}`
+    );
+  }
+  if (rule?.team4p) {
+    lines.push(
+      `4p equipe: ${Object.entries(rule.team4p)
+        .map(([k, v]) => `+${v}% ${k}`)
+        .join(', ')}`
+    );
+  }
+  if (rule?.target4p) {
+    lines.push(
+      `4p alvo: ${Object.entries(rule.target4p)
+        .map(([k, v]) => `+${v}% ${k}`)
+        .join(', ')}`
+    );
+  }
+
+  return {
+    name: set?.name || `Conjunto ${setId}`,
+    engineNote: rule?.engineNote || (set?.desc?.[0] || 'Sem regra extra no motor.'),
+    lines,
+    stackKey: rule?.stackKey || null
   };
 }
 
@@ -326,6 +391,7 @@ export function evaluateTeam({
   relicRules
 }) {
   const carryIndex = Math.min(3, Math.max(0, Number(team.carrySlot) || 0));
+  const isDoubleDps = team.teamMode === 'double_dps';
   const enemy = {
     level: Number(team.enemy?.level) || 95,
     res: Number(team.enemy?.res ?? 0),
@@ -429,15 +495,16 @@ export function evaluateTeam({
     return map[stat] || String(value);
   };
 
-  const recordStatSource = (target, stat, value, sourceLabel, scope = 'time') => {
+  const recordStatSource = (target, stat, value, sourceLabel, ownerName, scope) => {
     const effectText = formatEffectText(stat, value);
     const bucketKey = STAT_BUCKET_KEY[stat] || 'other';
     target.statSources[bucketKey].push({
       source: sourceLabel,
+      ownerName,
       effect: effectText,
       scope
     });
-    const line = `${sourceLabel}: ${effectText}`;
+    const line = `[${ownerName}] ${sourceLabel}: ${effectText}`;
     target.buffSources.push(line);
     return line;
   };
@@ -446,23 +513,35 @@ export function evaluateTeam({
     if (!target || !target.char || !value) return;
     applyStatToBucket(target, target.solo, stat, value);
     applyStatToBucket(target, target.combat, stat, value);
-    const line = recordStatSource(target, stat, value, sourceLabel, 'próprio');
+    const line = recordStatSource(target, stat, value, sourceLabel, target.char.displayName, 'próprio');
     target.soloSources.push(line);
   };
 
-  const addTeamBuff = (target, stat, value, sourceLabel) => {
+  const addTeamBuff = (target, stat, value, sourceLabel, ownerName) => {
     if (!target || !target.char || !value) return;
     applyStatToBucket(target, target.combat, stat, value);
-    recordStatSource(target, stat, value, sourceLabel, 'equipe');
+    recordStatSource(
+      target,
+      stat,
+      value,
+      sourceLabel,
+      ownerName || target.char.displayName,
+      ownerName === target.char.displayName ? 'próprio' : 'equipe'
+    );
   };
 
-  const applyToTeam = (stat, value, sourceLabel) => {
-    activeSlots.forEach((t) => addTeamBuff(t, stat, value, sourceLabel));
+  const applyToTeam = (stat, value, sourceLabel, ownerName) => {
+    activeSlots.forEach((t) => addTeamBuff(t, stat, value, sourceLabel, ownerName));
   };
 
   const carrySlotObj = slotData[carryIndex]?.char ? slotData[carryIndex] : activeSlots[0] || null;
+  const targetSlotsForSingleBuff = isDoubleDps
+    ? activeSlots.filter((s) => s.rule?.role === 'DPS' || s.rule?.role === 'Dano e suporte')
+    : carrySlotObj
+      ? [carrySlotObj]
+      : [];
 
-  // 2. Passivas Próprias de Relíquias 4p / Ornamentos 2p / Cones (Combate Solo)
+  // 2. Passivas Próprias (Cones selfEffects, Relíquias 4p self4p, Ornamentos 2p self2p)
   for (const s of activeSlots) {
     if (s.slot.coneId) {
       const cRule = coneRules[String(s.slot.coneId)];
@@ -502,7 +581,7 @@ export function evaluateTeam({
     }
   }
 
-  // 3. Detector de Conflitos de Cones, Relíquias 4p e Ornamentos 2p (stackKey)
+  // 3. Detector de Conflitos (stackKey)
   const coneStackGroups = new Map();
   const relicStackGroups = new Map();
 
@@ -578,7 +657,7 @@ export function evaluateTeam({
     }
   }
 
-  // 4. Efeitos de Cones de Equipe/Alvo
+  // 4. Efeitos de Cones de Equipe/Alvo (com nome do portador)
   for (const s of activeSlots) {
     if (!s.slot.coneId) continue;
     const cRule = coneRules[String(s.slot.coneId)];
@@ -591,19 +670,19 @@ export function evaluateTeam({
     if (canApply && Array.isArray(cRule.teamEffects)) {
       cRule.teamEffects.forEach((ef) => {
         const val = ef.values?.[rankIdx] ?? ef.values?.[0] ?? 0;
-        applyToTeam(ef.stat, val, label);
+        applyToTeam(ef.stat, val, label, s.char.displayName);
       });
     }
 
-    if (Array.isArray(cRule.targetEffects) && carrySlotObj) {
+    if (Array.isArray(cRule.targetEffects)) {
       cRule.targetEffects.forEach((ef) => {
         const val = ef.values?.[rankIdx] ?? ef.values?.[0] ?? 0;
-        addTeamBuff(carrySlotObj, ef.stat, val, label);
+        targetSlotsForSingleBuff.forEach((t) => addTeamBuff(t, ef.stat, val, label, s.char.displayName));
       });
     }
   }
 
-  // 5. Efeitos de Relíquias 4p / Ornamentos 2p de Equipe/Alvo
+  // 5. Efeitos de Relíquias 4p / Ornamentos 2p (com nome do portador)
   for (const s of activeSlots) {
     const is4p = s.slot.relic1Id && (!s.slot.relic2Id || s.slot.relic2Id === s.slot.relic1Id);
     if (is4p) {
@@ -613,12 +692,14 @@ export function evaluateTeam({
         const canApply = !rRule.stackKey || winningRelicSlots.has(`${s.index}_${rRule.stackKey}`);
         if (canApply && rRule.team4p) {
           Object.entries(rRule.team4p).forEach(([stat, val]) => {
-            applyToTeam(stat, val, `${rSet?.name || '4p'} (4p)`);
+            applyToTeam(stat, val, `${rSet?.name || '4p'} (4p)`, s.char.displayName);
           });
         }
-        if (rRule.target4p && carrySlotObj) {
+        if (rRule.target4p) {
           Object.entries(rRule.target4p).forEach(([stat, val]) => {
-            addTeamBuff(carrySlotObj, stat, val, `${rSet?.name || '4p'} (4p)`);
+            targetSlotsForSingleBuff.forEach((t) =>
+              addTeamBuff(t, stat, val, `${rSet?.name || '4p'} (4p)`, s.char.displayName)
+            );
           });
         }
       }
@@ -631,19 +712,19 @@ export function evaluateTeam({
         const canApply = !pRule.stackKey || winningRelicSlots.has(`${s.index}_${pRule.stackKey}`);
         if (canApply && pRule.team2p) {
           Object.entries(pRule.team2p).forEach(([stat, val]) => {
-            applyToTeam(stat, val, `${pSet?.name || 'Ornamento'}`);
+            applyToTeam(stat, val, `${pSet?.name || 'Ornamento'} (2p)`, s.char.displayName);
           });
         }
         if (pRule.target2p && s.index !== 0 && slotData[0]?.char) {
           Object.entries(pRule.target2p).forEach(([stat, val]) => {
-            addTeamBuff(slotData[0], stat, val, `${pSet?.name || 'Lushaka'} (Slot 1)`);
+            addTeamBuff(slotData[0], stat, val, `${pSet?.name || 'Lushaka'} (Slot 1)`, s.char.displayName);
           });
         }
       }
     }
   }
 
-  // 6. Repasses Dinâmicos de Personagens + Passivas Solo
+  // 6. Repasses Dinâmicos de Personagens
   const teamIds = new Set(activeSlots.map((s) => s.char.id));
   const eruditionCount = activeSlots.filter((s) => s.char.path === 'Mage').length;
   const nihilityCount = activeSlots.filter((s) => s.char.path === 'Warlock').length;
@@ -657,125 +738,136 @@ export function evaluateTeam({
     const name = s.char.displayName;
 
     if (id === '1409') {
-      addSoloBuff(s, 'critRate', 100, `${name} Rastro`);
-      if (s.combat.spd > 200) {
-        addSoloBuff(s, 'hpPct', 20, `${name} 200+ VEL`);
-      }
-      applyToTeam('hpPct', 30, `${name} Suprema`);
-      applyToTeam('hpFlat', 600, `${name} Suprema`);
-      if (e >= 1) {
-        applyToTeam('hpPct', 50, `${name} E1`);
-      }
+      addSoloBuff(s, 'critRate', 100, 'Rastro');
+      if (s.combat.spd > 200) addSoloBuff(s, 'hpPct', 20, '200+ VEL');
+      applyToTeam('hpPct', 30, 'Suprema', name);
+      applyToTeam('hpFlat', 600, 'Suprema', name);
+      if (e >= 1) applyToTeam('hpPct', 50, 'E1', name);
     }
 
     if (id === '1415') {
-      addSoloBuff(s, 'critRate', 50, `${name} Suprema`);
-      addSoloBuff(s, 'hpPct', 24, `${name} Demiurgo`);
-      applyToTeam('dmgBonus', 20, `${name} Talento`);
-      if (s.combat.spd >= 180) {
-        applyToTeam('dmgBonus', 20, `${name} 180+ VEL`);
-      }
-      applyToTeam('trueDmg', 24, `${name} Zona`);
+      addSoloBuff(s, 'critRate', 50, 'Suprema');
+      addSoloBuff(s, 'hpPct', 24, 'Demiurgo');
+      applyToTeam('dmgBonus', 20, 'Talento', name);
+      if (s.combat.spd >= 180) applyToTeam('dmgBonus', 20, '180+ VEL', name);
+      applyToTeam('trueDmg', 24, 'Zona', name);
       if (e >= 2) {
         const odeTargets = Math.min(4, Math.max(1, chrysosSlots.length));
-        applyToTeam('trueDmg', odeTargets * 6, `${name} E2 (${odeTargets} Odes)`);
+        applyToTeam('trueDmg', odeTargets * 6, `E2 (${odeTargets} Odes)`, name);
       }
     }
 
     if (id === '1403') {
-      applyToTeam('resPen', 24, `${name} Perícia`);
-      applyToTeam('vuln', 30, `${name} Suprema`);
-      if (e >= 1) applyToTeam('trueDmg', 24, `${name} E1`);
-      if (hasCyrene) {
-        addTeamBuff(s, 'defIgnore', 12, 'Ode à Passagem (Cyrene)');
-      }
+      applyToTeam('resPen', 24, 'Perícia', name);
+      applyToTeam('vuln', 30, 'Suprema', name);
+      if (e >= 1) applyToTeam('trueDmg', 24, 'E1', name);
+      if (hasCyrene) addTeamBuff(s, 'defIgnore', 12, 'Ode à Passagem', 'Cyrene');
     }
 
-    if (id === '1313' && carrySlotObj && carrySlotObj !== s) {
+    if (id === '1313') {
       const sharedCd = s.build.critDmg * 0.3 + 12;
-      addTeamBuff(carrySlotObj, 'critDmg', sharedCd, name);
-      addTeamBuff(carrySlotObj, 'critRate', 20, name);
-      addTeamBuff(carrySlotObj, 'dmgBonus', 30, name);
-      if (e >= 1) addTeamBuff(carrySlotObj, 'defIgnore', 16, `${name} E1`);
+      targetSlotsForSingleBuff.forEach((t) => {
+        if (t === s) return;
+        addTeamBuff(t, 'critDmg', sharedCd, 'Beatificado', name);
+        addTeamBuff(t, 'critRate', 20, 'Perícia', name);
+        addTeamBuff(t, 'dmgBonus', 30, 'Perícia', name);
+        if (e >= 1) addTeamBuff(t, 'defIgnore', 16, 'E1', name);
+      });
     }
 
-    if (id === '1306' && carrySlotObj) {
+    if (id === '1306') {
       const sharedCd = s.build.critDmg * 0.24 + 45;
-      addTeamBuff(carrySlotObj, 'critDmg', sharedCd, name);
-      applyToTeam('atkPct', 15, name);
-      applyToTeam('dmgBonus', 18, name);
+      targetSlotsForSingleBuff.forEach((t) => addTeamBuff(t, 'critDmg', sharedCd, 'Perícia', name));
+      applyToTeam('atkPct', 15, 'Talento', name);
+      applyToTeam('dmgBonus', 18, 'Aura', name);
     }
 
     if (id === '1101') {
       const sharedCd = s.build.critDmg * 0.16 + 20;
-      applyToTeam('critDmg', sharedCd, name);
-      applyToTeam('atkPct', 55, name);
-      if (carrySlotObj && carrySlotObj !== s) addTeamBuff(carrySlotObj, 'dmgBonus', 66, `${name} Perícia`);
+      applyToTeam('critDmg', sharedCd, 'Suprema', name);
+      applyToTeam('atkPct', 55, 'Técnica', name);
+      targetSlotsForSingleBuff.forEach((t) => {
+        if (t !== s) addTeamBuff(t, 'dmgBonus', 66, 'Perícia', name);
+      });
     }
 
     if (id === '1309') {
       const sharedAtk = s.build.atk * 0.228 + 200;
-      applyToTeam('atkFlat', sharedAtk, `${name} Concerto`);
-      applyToTeam('dmgBonus', 50, name);
-      if (e >= 1) applyToTeam('resPen', 24, `${name} E1`);
+      applyToTeam('atkFlat', sharedAtk, 'Concerto', name);
+      applyToTeam('dmgBonus', 50, 'Concerto', name);
+      if (e >= 1) applyToTeam('resPen', 24, 'E1', name);
     }
 
     if (id === '1303') {
       activeSlots.forEach((t) => {
-        if (t !== s) addTeamBuff(t, 'spdPct', 10, name);
+        if (t !== s) addTeamBuff(t, 'spdPct', 10, 'Melodia', name);
       });
-      applyToTeam('resPen', 25, name);
-      applyToTeam('breakEffect', 20, name);
+      applyToTeam('resPen', 25, 'Perícia', name);
+      applyToTeam('breakEffect', 20, 'Talento', name);
       const dmg = Math.min(36, Math.max(0, Math.floor((s.build.breakEffect - 120) / 10) * 6));
-      if (dmg > 0) applyToTeam('dmgBonus', dmg, name);
-      if (e >= 1) applyToTeam('defIgnore', 20, `${name} E1`);
+      if (dmg > 0) applyToTeam('dmgBonus', dmg, 'Rastro', name);
+      if (e >= 1) applyToTeam('defIgnore', 20, 'E1', name);
     }
 
-    if (id === '1412' && carrySlotObj && carrySlotObj !== s) {
-      addTeamBuff(carrySlotObj, 'atkFlat', s.build.atk * 0.24, name);
-      addTeamBuff(carrySlotObj, 'spdFlat', 20, name);
-      addSoloBuff(s, 'spdFlat', 20, name);
+    if (id === '1412') {
+      targetSlotsForSingleBuff.forEach((t) => {
+        if (t === s) return;
+        addTeamBuff(t, 'atkFlat', s.build.atk * 0.24, 'Mérito Militar', name);
+        addTeamBuff(t, 'spdFlat', 20, 'Mérito Militar', name);
+      });
+      addSoloBuff(s, 'spdFlat', 20, 'Mérito Militar');
     }
 
     if (id === '8008') {
       const sharedCd = s.build.critDmg * 0.12 + 24;
-      applyToTeam('critDmg', sharedCd, 'Mem');
-      if (carrySlotObj && carrySlotObj !== s) {
-        addTeamBuff(carrySlotObj, 'trueDmg', 30, 'Mem');
-        if (e >= 1) addTeamBuff(carrySlotObj, 'critRate', 10, 'Desbravadora (Recordação) E1');
-      }
+      applyToTeam('critDmg', sharedCd, 'Mem', 'Desbravadora');
+      targetSlotsForSingleBuff.forEach((t) => {
+        if (t === s) return;
+        addTeamBuff(t, 'trueDmg', 30, 'Suporte da Mem', 'Desbravadora');
+        if (e >= 1) addTeamBuff(t, 'critRate', 10, 'E1', 'Desbravadora');
+      });
     }
 
     if (id === '8006') {
-      applyToTeam('breakEffect', 30, 'Desbravadora (Harmonia)');
+      applyToTeam('breakEffect', 30, 'Suprema', 'Desbravadora');
       if (e >= 4) {
         activeSlots.forEach((t) => {
-          if (t !== s) addTeamBuff(t, 'breakEffect', s.build.breakEffect * 0.15, 'Desbravadora (Harmonia) E4');
+          if (t !== s) addTeamBuff(t, 'breakEffect', s.build.breakEffect * 0.15, 'E4', 'Desbravadora');
         });
       }
     }
 
-    if (id === '1406') applyToTeam('vuln', 40, `${name} Aura`);
+    if (id === '1406') applyToTeam('vuln', 40, 'Aura', name);
     if (id === '1321') {
-      applyToTeam('breakEffect', s.build.breakEffect * 0.24 + 50, name);
-      applyToTeam('defShred', 18, name);
+      applyToTeam('breakEffect', s.build.breakEffect * 0.24 + 50, 'Zona', name);
+      applyToTeam('defShred', 18, 'Zona', name);
     }
     if (id === '1208') {
-      applyToTeam('critRate', 12, `${name} Matriz`);
-      applyToTeam('hpFlat', s.build.hp * 0.06, `${name} Matriz`);
+      applyToTeam('critRate', 12, 'Matriz', name);
+      applyToTeam('hpFlat', s.build.hp * 0.06, 'Matriz', name);
     }
-    if (id === '1106') applyToTeam('defShred', 40, `${name} Suprema`);
-    if (id === '1006') applyToTeam('defShred', 45, `${name} Suprema`);
-    if (id === '1218') applyToTeam('vuln', 35, `${name} Assado`);
+    if (id === '1106') applyToTeam('defShred', 40, 'Suprema', name);
+    if (id === '1006') applyToTeam('defShred', 45, 'Suprema', name);
+    if (id === '1218') applyToTeam('vuln', 35, 'Suprema', name);
+
+    // Mortenax Blade (1507) — buffs de equipe
     if (id === '1507') {
-      applyToTeam('defShred', 30, `${name} Suprema`);
-      applyToTeam('vuln', 50, `${name} Suprema`);
+      applyToTeam('defShred', 30, 'Suprema', name);
+      applyToTeam('vuln', 50, 'Suprema', name);
+      applyToTeam('dmgBonus', 50, 'Zona', name);
     }
-    if (id === '1407') applyToTeam('resShred', 20, `${name} Campo`);
+
+    // Robin Summeretto (1510) — amplificação de equipe
+    if (id === '1510') {
+      applyToTeam('vuln', 24, 'Canção', name);
+      applyToTeam('dmgBonus', 30, 'Canção', name);
+    }
+
+    if (id === '1407') applyToTeam('resShred', 20, 'Campo', name);
 
     if (id === '1308') {
-      addSoloBuff(s, 'resPen', 20, `${name} Suprema`);
-      addSoloBuff(s, 'dmgBonus', 90, `${name} Rastro`);
+      addSoloBuff(s, 'resPen', 20, 'Suprema');
+      addSoloBuff(s, 'dmgBonus', 90, 'Rastro');
       const otherNihility = nihilityCount - 1;
       const needed = e >= 2 ? 1 : 2;
       if (otherNihility < needed) {
@@ -784,16 +876,13 @@ export function evaluateTeam({
     }
 
     if (id === '1405') {
-      if (eruditionCount === 1) {
-        addSoloBuff(s, 'critDmg', 140, 'Anaxa (1 Erudição)');
-      } else if (eruditionCount >= 2) {
-        applyToTeam('dmgBonus', 50, 'Anaxa (2+ Erudição)');
-      }
-      addSoloBuff(s, 'defIgnore', 28, 'Anaxa (Fraquezas)');
+      if (eruditionCount === 1) addSoloBuff(s, 'critDmg', 140, '1 Erudição');
+      else if (eruditionCount >= 2) applyToTeam('dmgBonus', 50, '2+ Erudição', name);
+      addSoloBuff(s, 'defIgnore', 28, 'Fraquezas');
     }
 
     if (id === '1401' && eruditionCount >= 2) {
-      applyToTeam('critDmg', 80, 'A Herta (2+ Erudição)');
+      applyToTeam('critDmg', 80, '2+ Erudição', name);
     }
   }
 
@@ -804,12 +893,10 @@ export function evaluateTeam({
 
     if (id === '1404') {
       const soloCr = Math.min(48, Math.max(0, Math.floor((s.build.hp - 4000) / 100) * 1.2));
-      if (soloCr > 0) addSoloBuff(s, 'critRate', soloCr, 'Mydei (PV → Chance de CRIT)');
-      addSoloBuff(s, 'hpTotalPct', 50, 'Mydei (Vingança)');
-      if (e >= 2) addSoloBuff(s, 'defIgnore', 15, `${name} E2`);
-      if (hasCyrene) {
-        addTeamBuff(s, 'critDmg', 200, 'Ode ao Conflito (Deicida)');
-      }
+      if (soloCr > 0) addSoloBuff(s, 'critRate', soloCr, 'PV → Chance de CRIT');
+      addSoloBuff(s, 'hpTotalPct', 50, 'Vingança');
+      if (e >= 2) addSoloBuff(s, 'defIgnore', 15, 'E2');
+      if (hasCyrene) addTeamBuff(s, 'critDmg', 200, 'Ode ao Conflito', 'Cyrene');
     }
   }
 
@@ -817,7 +904,7 @@ export function evaluateTeam({
   if (tribbieSlot) {
     const sumAlliesHp = activeSlots.reduce((acc, s) => acc + s.combat.hp, 0);
     const bonusHp = Math.round(sumAlliesHp * 0.09);
-    if (bonusHp > 0) addTeamBuff(tribbieSlot, 'hpFlat', bonusHp, 'Tribbie (Zona +9% PV Time)');
+    if (bonusHp > 0) addTeamBuff(tribbieSlot, 'hpFlat', bonusHp, 'Zona (+9% PV Time)', 'Tribbie');
   }
 
   for (const s of activeSlots) {
@@ -836,13 +923,7 @@ export function evaluateTeam({
     const otherHeirs = chrysosSlots.filter((s) => s.char.id !== '1415');
     otherHeirs.forEach((h) => {
       const ode = CYRENE_ODES_SUMMARY[h.char.id];
-      if (ode) {
-        cyreneOdes.push({
-          char: h.char,
-          title: ode.title,
-          effect: ode.effect
-        });
-      }
+      if (ode) cyreneOdes.push({ char: h.char, title: ode.title, effect: ode.effect });
     });
   }
 
@@ -896,42 +977,29 @@ export function evaluateTeam({
     });
   }
 
-  let teamDddAdvance = 0;
-  for (const s of activeSlots) {
-    if (s.slot.advancePreset === 'ddd1') teamDddAdvance = Math.max(teamDddAdvance, 0.16);
-    if (s.slot.advancePreset === 'ddd5') teamDddAdvance = Math.max(teamDddAdvance, 0.24);
-  }
-
+  // 9. Timeline de AV (Ciclo 0 = 150 AV | Ciclo 1 = 250 AV)
   const timeline = [];
   for (const s of activeSlots) {
     const spd = Math.max(1, s.combat.spd || 100);
     const baseAv = 10000 / spd;
     s.av = round2(baseAv);
 
-    const preset = s.slot.advancePreset || 'none';
-    const firstTurnFactor = preset === 'vonwacq' ? 0.6 : 1.0;
-    const eagleBonus = preset === 'eagle' ? 0.25 : 0;
-
-    let currentAv = baseAv * firstTurnFactor;
     let c0Count = 0;
     let c1Count = 0;
 
     for (let turn = 1; turn <= 5; turn++) {
-      if (currentAv <= 150.05) {
+      const timeAv = baseAv * turn;
+      if (timeAv <= 150.05) {
         c0Count++;
         timeline.push({
           slotIndex: s.index,
           char: s.char,
           turn,
-          av: round1(currentAv),
-          spd: round1(spd),
-          tag: turn === 1 && preset === 'vonwacq' ? 'Vonwacq' : turn === 2 && eagleBonus ? 'Águia' : ''
+          av: round1(timeAv),
+          spd: round1(spd)
         });
       }
-      if (currentAv <= 250.05) c1Count++;
-
-      const adv = (turn === 1 ? teamDddAdvance : 0) + (turn === 1 ? eagleBonus : 0);
-      currentAv += baseAv * Math.max(0.2, 1 - adv);
+      if (timeAv <= 250.05) c1Count++;
     }
 
     s.actionsCycle0 = c0Count;
@@ -939,7 +1007,7 @@ export function evaluateTeam({
   }
   timeline.sort((a, b) => a.av - b.av || a.slotIndex - b.slotIndex);
 
-  if (carrySlotObj) {
+  if (!isDoubleDps && carrySlotObj) {
     const advSupport = activeSlots.find(
       (s) => s !== carrySlotObj && (s.char.id === '1313' || s.char.id === '1101')
     );
@@ -959,6 +1027,7 @@ export function evaluateTeam({
 
   return {
     enemy,
+    teamMode: team.teamMode || 'hypercarry',
     slots: slotData,
     carry: carrySlotObj,
     conflicts,

@@ -1,96 +1,735 @@
 {
-  "version": "1.4.0",
+  "version": "2.0.0",
   "groups": {
     "chrysos": { "label": "Herdeiro de Chrysos", "badge": "Chrysos", "color": "#f472b6" },
-    "collab":  { "label": "Parceria • Fate",     "badge": "Fate",    "color": "#f87171" }
+    "collab":  { "label": "Parceria • Fate",     "badge": "Fate",    "color": "#f87171" },
+    "zzz":     { "label": "Parceria • ZZZ",      "badge": "ZZZ",     "color": "#fbbf24" }
   },
   "characters": {
-    "1014": { "group": "collab", "tags": ["Parceria", "Escala de Energia"] },
-    "1015": { "group": "collab", "tags": ["Parceria", "Consumo de Pontos de Perícia"] },
+    "1001": {
+      "role": "Sustentação",
+      "subtypes": ["Escudo", "Contra-ataque", "Ataque Extra", "Limpeza de penalidade"],
+      "scaling": ["DEF"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "O escudo individual usa 57% da DEF + 760. Contra-ataque e Suprema usam ATQ. Acerto de Efeito ajuda a congelar.",
+      "condition": "No E0, reage até 2 vezes por rodada quando atacam um aliado protegido por escudo. A Perícia limpa 1 penalidade e pode atrair ataques."
+    },
+    "1002": {
+      "role": "DPS",
+      "subtypes": ["Perícia", "Suprema", "Controle ou atraso"],
+      "scaling": ["ATQ"],
+      "engineNote": "O ATQ determina os golpes. A Suprema recebe multiplicador maior contra inimigos com Lentidão.",
+      "condition": "Acertos críticos da Perícia podem aplicar Lentidão. Ser alvo de uma habilidade aliada ativa a PEN de RES a Vento do Talento."
+    },
+    "1003": {
+      "role": "DPS",
+      "subtypes": ["Ataque Extra", "Quebra", "Perícia", "DoT"],
+      "scaling": ["ATQ"],
+      "engineNote": "O Ataque Extra em área e a Queimadura secundária usam ATQ. A Quebra de Fraqueza é o gatilho das cargas.",
+      "condition": "Com 3 cargas, um ataque aliado dispara o Ataque Extra em área. Aumentar Efeito de Quebra não amplia o multiplicador do Extra."
+    },
+    "1004": {
+      "role": "Dano e suporte",
+      "subtypes": ["Controle ou atraso", "Penalidades", "Perícia", "Dano adicional"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["Acerto de Efeito"],
+      "engineNote": "Os ricochetes e o dano adicional usam ATQ. Acerto de Efeito ajuda a aplicar Lentidão e Aprisionamento. A redução de DEF é fixa em 40%.",
+      "condition": "Cada 10% de Acerto de Efeito acima de 40% dá 20% de ATQ, chegando a +80% de ATQ com 80% de Acerto de Efeito."
+    },
+    "1005": {
+      "role": "Dano e suporte",
+      "subtypes": ["DoT", "Detonação", "Ataque Extra"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["Acerto de Efeito"],
+      "engineNote": "O Choque e os Ataques Extras usam ATQ da Kafka. A detonação preserva o dano dos DoTs aplicados por seus respectivos autores.",
+      "condition": "Cada aliado com pelo menos 75% de Acerto de Efeito recebe +100% de ATQ pelo rastro da Kafka (requisito individual)."
+    },
+    "1006": {
+      "role": "Suporte",
+      "subtypes": ["Implantação de Fraqueza", "Penalidades", "Suprema"],
+      "scaling": ["Valor fixo"],
+      "secondaryScaling": ["Acerto de Efeito", "ATQ"],
+      "engineNote": "A redução de DEF da Suprema é fixa em 45%. Acerto de Efeito ajuda a implantar Fraqueza e aplicar penalidades. Os golpes usam ATQ.",
+      "condition": "O rastro concede 10% de ATQ a cada 10% de Acerto de Efeito, até 50% (esse teto não garante a aplicação de todas as penalidades)."
+    },
+    "1008": {
+      "role": "DPS",
+      "subtypes": ["Perícia", "Consumo de PV", "Suprema"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["PV perdidos"],
+      "engineNote": "O dano usa ATQ e a porcentagem de PV que falta aumenta o dano pelo Talento.",
+      "condition": "A Perícia consome PV e o bônus de dano chega a 72%. Aumentar PV máximos por si só não eleva o multiplicador."
+    },
+    "1009": {
+      "role": "Suporte",
+      "subtypes": ["Bônus ofensivo", "Bônus de VEL", "DoT"],
+      "scaling": ["Valor fixo"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A Suprema concede VEL fixa e as cargas do Talento aumentam o ATQ da equipe. Os ataques e a Queimadura usam ATQ.",
+      "condition": "A Suprema dá 50 de VEL. Atingir inimigos diferentes e Fraqueza a Fogo gera até 5 cargas de 14% de ATQ cada."
+    },
+    "1013": {
+      "role": "DPS",
+      "subtypes": ["Ataque Extra", "Perícia", "Suprema"],
+      "scaling": ["ATQ"],
+      "engineNote": "O giro do Talento, a Perícia e a Suprema usam ATQ.",
+      "condition": "Quando um ataque aliado faz um inimigo chegar a 50% dos PV ou menos, Herta dispara um Ataque Extra em área."
+    },
+    "1014": {
+      "group": "collab",
+      "role": "DPS",
+      "subtypes": ["Suprema", "Energia", "Ataque Básico", "Perícia"],
+      "scaling": ["ATQ"],
+      "engineNote": "A Suprema em área e seus 10 golpes adicionais usam ATQ. A Suprema também aprimora o próximo ATQ Básico.",
+      "condition": "Cada Suprema aliada gera Ressonância (cada ponto restaura 8 de Energia). Com Gilgamesh, a dupla dispara Ataque Extra conjunto após 8 ataques somados."
+    },
+    "1015": {
+      "group": "collab",
+      "role": "DPS",
+      "subtypes": ["Perícia", "Pontos de Perícia", "Ataque Extra", "Suprema"],
+      "scaling": ["ATQ"],
+      "engineNote": "O ATQ entra nos disparos sucessivos da Perícia, na Suprema e nos Ataques Extras.",
+      "condition": "Pode usar a Perícia até 5 vezes na rodada. O Extra consome carga e devolve 1 Ponto de Perícia. Com Rin Tohsaka, ativa Extra conjunto no fim da sequência."
+    },
+    "1101": {
+      "role": "Suporte",
+      "subtypes": ["Avanço de ação", "Bônus ofensivo", "Limpeza de penalidade"],
+      "scaling": ["Dano CRIT"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A Suprema dá 16% do Dano CRIT da Bronya + 20% aos aliados. O bônus de ATQ é fixo.",
+      "condition": "A Perícia limpa 1 penalidade e avança o aliado em 100%. No E4, pode lançar um Ataque Extra após Básico aliado contra inimigo fraco a Vento."
+    },
+    "1102": {
+      "role": "DPS",
+      "subtypes": ["Perícia", "Turno extra", "Suprema"],
+      "scaling": ["ATQ"],
+      "engineNote": "Perícia e Suprema usam ATQ. Derrotar um alvo ativa amplificação e pode conceder turno extra.",
+      "condition": "Na versão aprimorada, um ataque aliado que reduza um inimigo para 50% dos PV ou menos pode acionar uma Perícia gratuita da Seele."
+    },
+    "1103": {
+      "role": "DPS",
+      "subtypes": ["DoT", "Perícia", "Suprema", "Dano adicional"],
+      "scaling": ["ATQ"],
+      "engineNote": "Perícia, Choque, dano adicional e Suprema usam ATQ. Acerto de Efeito ajuda a aplicar o Choque.",
+      "condition": "A Suprema prolonga o Choque por 2 rodadas. O Talento causa dano adicional aos inimigos já afetados."
+    },
+    "1104": {
+      "role": "Sustentação",
+      "subtypes": ["Escudo", "Controle ou atraso", "Resgate fatal"],
+      "scaling": ["DEF"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A Suprema protege a equipe com 45% da DEF do Gepard + 600. O dano da Perícia e do Congelamento usa ATQ.",
+      "condition": "Converte 35% da DEF atual em ATQ. O Talento permite sobreviver a um golpe fatal uma vez por batalha."
+    },
+    "1105": {
+      "role": "Sustentação",
+      "subtypes": ["Cura", "Limpeza de penalidade"],
+      "scaling": ["PV máximos"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A cura imediata e a regeneração por rodada usam os PV máximos da Natasha.",
+      "condition": "A cura aumenta quando o alvo tem 30% dos PV ou menos. A Perícia limpa 1 penalidade. No E6, o Básico ganha dano de 40% dos PV máximos."
+    },
+    "1106": {
+      "role": "Suporte",
+      "subtypes": ["Penalidades", "Remoção de bônus"],
+      "scaling": ["Valor fixo"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A redução de DEF da Suprema é fixa em 40%. Acerto de Efeito aumenta a chance de aplicação.",
+      "condition": "Concede 10% de Acerto de Efeito ao time. A Perícia remove 1 bônus do inimigo."
+    },
+    "1107": {
+      "role": "DPS",
+      "subtypes": ["Contra-ataque", "Ataque Extra", "Perícia"],
+      "scaling": ["ATQ"],
+      "engineNote": "Os contra-ataques do Svarog usam o ATQ da Clara. A Perícia repete dano contra alvos marcados.",
+      "condition": "A Suprema aumenta a chance de ser atacada e permite que Svarog responda a ataques contra aliados."
+    },
+    "1108": {
+      "role": "Dano e suporte",
+      "subtypes": ["DoT", "Perícia", "Penalidades"],
+      "scaling": ["ATQ"],
+      "engineNote": "O Cisalhamento de Vento usa o ATQ do Sampo e acumula até 5 vezes. Acerto de Efeito ajuda na aplicação.",
+      "condition": "A Suprema aumenta o DoT recebido em 30%. No E4, a Perícia detona 8% do Cisalhamento atual em alvos com 5+ acúmulos."
+    },
+    "1109": {
+      "role": "DPS",
+      "subtypes": ["Perícia", "DoT", "Suprema", "Dano adicional"],
+      "scaling": ["ATQ"],
+      "engineNote": "A Perícia, a Queimadura e o dano adicional do Talento usam ATQ.",
+      "condition": "A Suprema aprimora a próxima Perícia. Atacar um alvo queimado causa dano adicional e regenera Energia."
+    },
+    "1110": {
+      "role": "Sustentação",
+      "subtypes": ["Cura", "Limpeza de penalidade", "Bônus ofensivo"],
+      "scaling": ["PV máximos"],
+      "engineNote": "A Perícia cura 12% dos PV máximos da Lynx + 320 e aumenta os PV máximos do aliado em 7,5% dos dela + 200.",
+      "condition": "Alvos da Destruição ou Preservação passam a atrair mais ataques. A Suprema cura e limpa 1 penalidade de toda a equipe."
+    },
+    "1111": {
+      "role": "Dano e suporte",
+      "subtypes": ["DoT", "Ataque Básico", "Detonação", "Remoção de bônus"],
+      "scaling": ["ATQ", "PV do inimigo"],
+      "engineNote": "O Sangramento da Perícia vale 24% dos PV máximos do inimigo, limitado a 338% do ATQ do Luka.",
+      "condition": "Com 2 acúmulos, o Básico Aprimorado detona o Sangramento. A Suprema aumenta o dano recebido e a Perícia remove 1 bônus inimigo."
+    },
+    "1112": {
+      "role": "Dano e suporte",
+      "subtypes": ["Ataque Extra", "Outras invocações", "Penalidades"],
+      "scaling": ["ATQ"],
+      "engineNote": "Numby usa o ATQ da Topaz. A Perícia e, pelo rastro, o Básico também contam como Ataques Extras.",
+      "condition": "O alvo marcado recebe 50% a mais de dano de Ataque Extra. Extras contra ele avançam Numby em 50%."
+    },
+    "1201": {
+      "role": "DPS",
+      "subtypes": ["Ataque Básico", "Pontos de Perícia", "Suprema"],
+      "scaling": ["ATQ"],
+      "engineNote": "O Básico Aprimorado usa ATQ. A Perícia compra peças e acumula bônus de dano.",
+      "condition": "Quatro peças iguais ativam o Básico Aprimorado. No E4, cada uso da Perícia tem 24% de chance fixa de habilitar um Extra junto do Básico."
+    },
+    "1202": {
+      "role": "Suporte",
+      "subtypes": ["Energia", "Bônus ofensivo", "Dano adicional"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["Atributos de aliados"],
+      "engineNote": "O bônus é 50% do ATQ base do alvo, limitado a 25% do ATQ atual da Tingyun. O dano adicional usa o ATQ do aliado abençoado.",
+      "condition": "Para atingir o teto da bênção no nível 10, Tingyun precisa do dobro do ATQ base do alvo. A Suprema restaura 50 de Energia."
+    },
+    "1203": {
+      "role": "Sustentação",
+      "subtypes": ["Cura", "Limpeza de penalidade", "Remoção de bônus"],
+      "scaling": ["ATQ"],
+      "engineNote": "A Perícia cura 60% do ATQ do Luocha + 800. O campo cura o atacante com 18% do ATQ + 240 e cura os demais aliados.",
+      "condition": "A Perícia automática dispara quando um aliado cai para 50% dos PV ou menos. A Suprema remove bônus inimigos."
+    },
+    "1204": {
+      "role": "DPS",
+      "subtypes": ["Ataque Extra", "Outras invocações", "Perícia", "Suprema"],
+      "scaling": ["ATQ"],
+      "engineNote": "Cada golpe do Senhor dos Raios usa o ATQ do Jing Yuan, e mais acertos aumentam a VEL da invocação.",
+      "condition": "Perícia e Suprema somam 2 e 3 golpes. Com o Eidolon de Afinidade, o limite aumenta em 20 e a invocação age ao atingir o máximo."
+    },
+    "1205": {
+      "role": "DPS",
+      "subtypes": ["Ataque Básico", "Consumo de PV", "Ataque Extra", "Suprema"],
+      "scaling": ["PV máximos"],
+      "secondaryScaling": ["PV perdidos"],
+      "engineNote": "Com o aprimoramento ativo, o Básico Aprimorado e o Extra usam PV máximos. A Suprema considera a perda de PV acumulada.",
+      "condition": "Com 5 cargas por dano recebido ou consumo de PV, dispara o Ataque Extra em área e recupera 25% dos PV máximos."
+    },
+    "1206": {
+      "role": "DPS",
+      "subtypes": ["Perícia", "Suprema", "Quebra", "Dano adicional"],
+      "scaling": ["ATQ"],
+      "engineNote": "O golpe da Perícia e o dano adicional da postura usam ATQ. A Quebra garante a ativação da postura.",
+      "condition": "A Suprema concede ação imediata. Com inimigo quebrado, ganha 20% de VEL. No E4 recebe 40% de Efeito de Quebra."
+    },
+    "1207": {
+      "role": "Suporte",
+      "subtypes": ["Bônus ofensivo", "Ataque Básico", "Suprema", "Dano adicional"],
+      "scaling": ["Valor fixo"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A Perícia dá 80% de ATQ. Com cargas ativas, a Suprema acrescenta 28% de Chance de CRIT e 65% de Dano CRIT.",
+      "condition": "A Perícia concede 2 cargas; a ordem de VEL define quem aproveita os bônus. O Básico reforçado dobra a redução de Tenacidade."
+    },
+    "1208": {
+      "role": "Sustentação",
+      "subtypes": ["Mitigação", "Cura", "Bônus ofensivo"],
+      "scaling": ["PV máximos"],
+      "secondaryScaling": ["PV perdidos"],
+      "engineNote": "A Matriz concede PV equivalentes a 6% dos PV máximos da Fu Xuan. O dano próprio e a cura ao grupo usam os PV dela.",
+      "condition": "A Chance de CRIT da Matriz é fixa em 12%. A autocura restaura 90% dos PV perdidos ao cair para 50% ou menos."
+    },
+    "1209": {
+      "role": "DPS",
+      "subtypes": ["Perícia", "Suprema", "Ataque Extra", "Controle ou atraso"],
+      "scaling": ["ATQ"],
+      "engineNote": "Perícia, Suprema e Extra usam ATQ. O estado da Perícia eleva Chance de CRIT e Dano CRIT.",
+      "condition": "Enquanto o estado está ativo, há 60% de chance fixa de Extra. Receber dano encerra o estado (escudos protegem). No E1, +60% ATQ em alvos congelados."
+    },
+    "1210": {
+      "role": "Dano e suporte",
+      "subtypes": ["DoT", "Detonação", "Penalidades"],
+      "scaling": ["ATQ"],
+      "engineNote": "A Queimadura usa ATQ. A Suprema detona uma parcela das Queimaduras ativas no alvo.",
+      "condition": "Acerto de Efeito ajuda a aplicar Queimadura. As ativações acumulam Vulnerabilidade (até 3 acúmulos no E0)."
+    },
+    "1211": {
+      "role": "Sustentação",
+      "subtypes": ["Cura", "Resgate fatal", "Mitigação"],
+      "scaling": ["PV máximos"],
+      "engineNote": "Perícia, Suprema, cura ao receber ataques e resgate de aliado usam os PV máximos da Bailu.",
+      "condition": "A Suprema cura 13,5% dos PV + 360. O resgate funciona 1 vez por batalha no E0."
+    },
+    "1212": {
+      "role": "DPS",
+      "subtypes": ["Perícia", "Consumo de PV", "Suprema", "Transformação"],
+      "scaling": ["PV máximos"],
+      "engineNote": "Com o aprimoramento ativo, Perícia, Suprema e Básico usam os PV máximos da Jingliu.",
+      "condition": "O estado especial consome PV dos outros aliados e perdas de PV alimentam os acúmulos."
+    },
+    "1213": {
+      "role": "DPS",
+      "subtypes": ["Ataque Básico", "Pontos de Perícia", "Suprema"],
+      "scaling": ["ATQ"],
+      "engineNote": "O Básico usa ATQ e pode ser aprimorado em três níveis usando Pontos de Perícia ou escamas da Suprema.",
+      "condition": "Aprimorar o Básico não conta como usar Perícia. Com o Eidolon de Afinidade, a cada 5 pontos gastos pelo grupo ocorre um Extra de dano Básico."
+    },
+    "1214": {
+      "role": "DPS",
+      "subtypes": ["Quebra", "Ataque Extra", "Suprema", "Redução fora da Fraqueza"],
+      "scaling": ["ATQ", "Efeito de Quebra"],
+      "engineNote": "O dano direto usa ATQ. Efeito de Quebra converte 1:1 em bônus de dano. Reduzir Tenacidade acumula Carma para o Extra.",
+      "condition": "A conversão chega ao teto de 240% de bônus. A Suprema ignora tipo de Fraqueza para reduzir Tenacidade."
+    },
+    "1215": {
+      "role": "Suporte",
+      "subtypes": ["Pontos de Perícia", "Bônus de VEL", "Bônus ofensivo"],
+      "scaling": ["VEL"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A Suprema transfere 20% da VEL da Hanya ao aliado e aumenta o ATQ dele em 60%.",
+      "condition": "A cada 2 Básicos, Perícias ou Supremas no alvo marcado, o time recupera 1 Ponto de Perícia (até 2) e o atacante ganha 30% de dano."
+    },
+    "1217": {
+      "role": "Sustentação",
+      "subtypes": ["Cura", "Limpeza de penalidade", "Energia", "Bônus ofensivo"],
+      "scaling": ["PV máximos"],
+      "secondaryScaling": ["Energia máxima"],
+      "engineNote": "A cura usa PV máximos da Huohuo. A Suprema devolve 20% da Energia máxima de cada aliado e dá 40% de ATQ.",
+      "condition": "Aliados com 160+ de Energia máxima recebem mais 24% de ATQ. A cura principal da Perícia é 24% dos PV + 640."
+    },
+    "1218": {
+      "role": "Suporte",
+      "subtypes": ["Penalidades", "DoT", "Apoio a Suprema"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["Acerto de Efeito"],
+      "engineNote": "A Queimadura e os ataques usam ATQ. A Vulnerabilidade depende dos acúmulos e a zona aumenta o dano de Suprema recebido.",
+      "condition": "Cada 15% de Acerto de Efeito acima de 80% dá 60% de ATQ, até +240% com 140% de Acerto de Efeito."
+    },
+    "1220": {
+      "role": "DPS",
+      "subtypes": ["Ataque Extra", "Suprema", "Redução fora da Fraqueza"],
+      "scaling": ["ATQ"],
+      "engineNote": "A Suprema e os Extras usam ATQ. Pelo rastro, o dano da Suprema também conta como Ataque Extra.",
+      "condition": "Ataques dos aliados carregam a Suprema. Ignora tipo de Fraqueza para reduzir Tenacidade."
+    },
+    "1221": {
+      "role": "DPS",
+      "subtypes": ["Contra-ataque", "Ataque Extra", "Suprema", "Perícia"],
+      "scaling": ["ATQ"],
+      "engineNote": "Os contra-ataques usam ATQ. A resposta aprimorada pela postura também conta como dano de Suprema. A Perícia cura 30% ATQ + 200.",
+      "condition": "A Suprema custa 120 de Energia e provoca os inimigos. Entrar na postura antes do ataque inimigo libera a versão mais forte."
+    },
+    "1222": {
+      "role": "Sustentação",
+      "subtypes": ["Cura", "Outras invocações", "Ataque Extra", "Apoio a Quebra"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["Efeito de Quebra"],
+      "engineNote": "As curas da Lingsha e do Fuyuan usam ATQ (Perícia: 14% ATQ + 420). A Suprema aumenta o Dano de Quebra recebido.",
+      "condition": "Converte Efeito de Quebra em ATQ e Cura Realizada, atingindo +50% de ATQ e +20% de cura com 200% de Efeito de Quebra."
+    },
+    "1223": {
+      "role": "Dano e suporte",
+      "subtypes": ["Ataque Extra", "Suprema", "Dano adicional", "Penalidades"],
+      "scaling": ["ATQ"],
+      "engineNote": "O dano adicional na presa e o Extra usam ATQ. A Suprema também conta como Ataque Extra.",
+      "condition": "Marcar a presa concede 9 cargas (a cada 3 consumidas ocorre um Extra). A presa recebe 25% a mais de dano de Ataque Extra."
+    },
+    "1224": {
+      "role": "Dano e suporte",
+      "subtypes": ["Ataque Básico", "Quebra", "Bônus ofensivo", "Bônus de VEL"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["Efeito de Quebra"],
+      "engineNote": "O Básico Aprimorado usa ATQ. Na variante de Quebra, Efeito de Quebra fortalece a Quebra própria e Superquebra da equipe.",
+      "condition": "O Caminho do Mestre muda o efeito. Após o Básico Aprimorado, o Mestre ganha 60% de Dano CRIT e 36% de Efeito de Quebra. No E2 ganha Extra."
+    },
+    "1225": {
+      "role": "Suporte",
+      "subtypes": ["Quebra", "Superquebra", "Penalidades", "Redução fora da Fraqueza"],
+      "scaling": ["Efeito de Quebra"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "Concede uma segunda barra de Tenacidade (Exo-Tenacidade) e habilita Superquebra de 100% com os atributos de quem ataca.",
+      "condition": "Com 220% de Efeito de Quebra, o bônus por Quebra aos aliados sobe de 6% para 18% por acúmulo (até 2)."
+    },
+    "1301": {
+      "role": "Sustentação",
+      "subtypes": ["Cura", "Apoio a Quebra", "Penalidades"],
+      "scaling": ["Valor fixo"],
+      "secondaryScaling": ["Efeito de Quebra", "ATQ"],
+      "engineNote": "A Perícia cura 1.600 e o Talento 640 antes dos bônus. O Efeito de Quebra aumenta a Cura Realizada.",
+      "condition": "Metade do Efeito de Quebra vira bônus de cura, até 75% com 150% de Efeito de Quebra. No E2, a Perícia limpa 1 penalidade."
+    },
+    "1302": {
+      "role": "DPS",
+      "subtypes": ["Suprema", "Perícia", "Energia"],
+      "scaling": ["ATQ"],
+      "engineNote": "As duas versões da Suprema usam ATQ. Atingir mais inimigos acelera a recarga de Energia.",
+      "condition": "Gasta 90 ou 180 de Energia; a versão de 180 acrescenta 6 golpes distribuídos entre os alvos."
+    },
+    "1303": {
+      "role": "Suporte",
+      "subtypes": ["Bônus ofensivo", "Bônus de VEL", "Apoio a Quebra", "Superquebra"],
+      "scaling": ["Efeito de Quebra"],
+      "engineNote": "Efeito de Quebra alimenta o dano de Quebra de Gelo e o atraso. A Perícia dá 50% de Eficiência de Quebra e o Talento 10% de VEL.",
+      "condition": "Em combate, 120% a 180% de Efeito de Quebra liberam até 36% de bônus de dano convencional."
+    },
+    "1304": {
+      "role": "Sustentação",
+      "subtypes": ["Escudo", "Ataque Extra", "Penalidades"],
+      "scaling": ["DEF"],
+      "engineNote": "O escudo e os golpes usam DEF. A Perícia protege cada aliado com 24% da DEF + 320.",
+      "condition": "Cada 100 de DEF acima de 1.600 dá 2% de Chance de CRIT, até 48% com 4.000 de DEF. Extras aliados geram cargas sob o escudo."
+    },
+    "1305": {
+      "role": "DPS",
+      "subtypes": ["Ataque Extra", "Perícia", "Penalidades"],
+      "scaling": ["ATQ"],
+      "engineNote": "A Perícia e os Extras usam ATQ. O número de penalidades no alvo controla a chance de lançar o Extra.",
+      "condition": "A chance fixa passa de 40% para 100% com 3 penalidades (Acerto de Efeito não altera essa rolagem)."
+    },
+    "1306": {
+      "role": "Suporte",
+      "subtypes": ["Avanço de ação", "Pontos de Perícia", "Bônus ofensivo", "Penalidades"],
+      "scaling": ["Dano CRIT"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A Perícia concede 24% do Dano CRIT da Sparkle + 45% e avança o aliado em 50%. O gasto de pontos aumenta o dano recebido pelos inimigos.",
+      "condition": "A Suprema recupera 6 Pontos de Perícia e guarda até 10 excedentes. A VEL define a frequência dos avanços."
+    },
+    "1307": {
+      "role": "Dano e suporte",
+      "subtypes": ["DoT", "Penalidades"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["Acerto de Efeito"],
+      "engineNote": "Arcana causa Dano de Vento pelo ATQ. Acerto de Efeito aumenta a aplicação e o bônus de dano da equipe.",
+      "condition": "O bônus de dano equivale a 60% do Acerto de Efeito, chegando a 72% com 120% de Acerto de Efeito."
+    },
     "1308": {
-      "tags": ["Regra de Inexistência (1 vs 2)", "PEN de RES", "Sem Energia"],
-      "engineNote": "Acheron recebe multiplicador de dano independente conforme o número de aliados de Inexistência na bancada (reduzido em E2)."
+      "role": "DPS",
+      "subtypes": ["Suprema", "Penalidades", "Redução fora da Fraqueza"],
+      "scaling": ["ATQ"],
+      "engineNote": "A Suprema usa o ATQ da Acheron. Aplicar penalidades aos inimigos gera os 9 pontos necessários para ativá-la.",
+      "condition": "A Suprema ignora Fraqueza e reduz 20% de RES. No E6, Básico e Perícia contam como Suprema. Eidolon de Afinidade habilita Extra de dano de Suprema."
+    },
+    "1309": {
+      "role": "Suporte",
+      "subtypes": ["Avanço de ação", "Bônus ofensivo", "Dano adicional", "Apoio a Ataque Extra"],
+      "scaling": ["ATQ"],
+      "engineNote": "No Concerto, concede 22,8% do ATQ da Robin + 200 e causa dano adicional de 120% do ATQ dela após ataques aliados.",
+      "condition": "O dano adicional tem 100% de Chance de CRIT e 150% de Dano CRIT fixos. O Concerto dá 25% de Dano CRIT aos Extras aliados."
+    },
+    "1310": {
+      "role": "DPS",
+      "subtypes": ["Quebra", "Superquebra", "Implantação de Fraqueza", "Transformação"],
+      "scaling": ["Efeito de Quebra"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A Superquebra usa Efeito de Quebra, nível e redução de Tenacidade. A Perícia Aprimorada usa ATQ e até 360% de Efeito de Quebra.",
+      "condition": "Cada 10 de ATQ acima de 1.800 dá 0,8% de Efeito de Quebra. Em Combustão, 150% ou 300% de Efeito de Quebra ativam 100% ou 150% de Superquebra."
+    },
+    "1312": {
+      "role": "DPS",
+      "subtypes": ["Suprema", "Controle ou atraso", "Pontos de Perícia"],
+      "scaling": ["ATQ"],
+      "engineNote": "Cada golpe da Suprema usa ATQ. A chance de Congelamento depende de Acerto de Efeito.",
+      "condition": "A Suprema começa com 3 golpes e chega a 10 conforme a Perícia do Misha e os Pontos de Perícia gastos pela equipe."
     },
     "1313": {
-      "tags": ["Avanço 100%", "Repasse de Dano CRIT", "+20% Chance de CRIT", "Energia"],
-      "engineNote": "Sunday repassa 30% do seu próprio Dano CRIT + 12% ao aliado alvo, concede +20% de Chance de CRIT e avança aliado + invocação em 100%."
+      "role": "Suporte",
+      "subtypes": ["Avanço de ação", "Bônus ofensivo", "Energia", "Apoio a Invocações"],
+      "scaling": ["Dano CRIT"],
+      "secondaryScaling": ["Energia máxima"],
+      "engineNote": "A Suprema compartilha 30% do Dano CRIT do Sunday + 12% e restaura 20% da Energia máxima do alvo (mínimo de 40).",
+      "condition": "A Perícia limpa 1 penalidade e avança aliado + invocação/Memoespírito em 100%. O bônus de Chance de CRIT é fixo (+20%)."
+    },
+    "1314": {
+      "role": "Dano e suporte",
+      "subtypes": ["Ataque Extra", "Dano adicional", "Bônus de VEL", "Consumo de PV"],
+      "scaling": ["ATQ"],
+      "engineNote": "Os Extras e o dano adicional causados pelo cobrador usam o ATQ da Jade. A Perícia dá 30 de VEL fixa a outro cobrador.",
+      "condition": "Cada alvo atingido por Jade ou pelo cobrador gera carga; com 8, dispara o Ataque Extra em área."
+    },
+    "1315": {
+      "role": "DPS",
+      "subtypes": ["Quebra", "Ataque Básico", "Implantação de Fraqueza", "Controle ou atraso"],
+      "scaling": ["Efeito de Quebra"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "O Talento repete Dano de Quebra Física com o Básico Aprimorado contra alvos quebrados. O golpe direto usa ATQ.",
+      "condition": "Até 3 cargas aumentam a Quebra repetida. Com 300% de Efeito de Quebra, ganha +30% Chance de CRIT e +150% Dano CRIT."
+    },
+    "1317": {
+      "role": "DPS",
+      "subtypes": ["Quebra", "Superquebra", "Ataque Básico", "Redução fora da Fraqueza"],
+      "scaling": ["Efeito de Quebra"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "O 3º acerto do Básico Aprimorado causa Quebra pelo Talento e ativa Superquebra própria de 60% contra alvos quebrados.",
+      "condition": "Entre 2.400 e 3.200 de ATQ aumenta a Vulnerabilidade à Quebra de 2% até 10%. A Suprema habilita 3 Básicos Aprimorados."
+    },
+    "1321": {
+      "role": "Dano e suporte",
+      "subtypes": ["Superquebra", "Quebra", "Ataque Extra", "Implantação de Fraqueza"],
+      "scaling": ["Efeito de Quebra"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "Compartilha 24% do próprio Efeito de Quebra + 50%. A zona permite ativar Superquebra mesmo antes de esgotar a Tenacidade.",
+      "condition": "O bônus renova ao receber cura ou escudo de um aliado. A Suprema implanta os elementos dos parceiros e reduz DEF em 18%."
+    },
+    "1401": {
+      "role": "DPS",
+      "subtypes": ["Perícia", "Suprema", "Energia", "Bônus ofensivo"],
+      "scaling": ["ATQ"],
+      "engineNote": "A Perícia Aprimorada usa ATQ e os acúmulos de Interpretação no inimigo. Ataques do grupo alimentam Energia e marcas.",
+      "condition": "Limite de 42 acúmulos. Com 2+ personagens da Erudição, a Perícia ganha multiplicadores e a equipe recebe +80% de Dano CRIT."
     },
     "1402": {
       "group": "chrysos",
-      "tags": ["Recordação", "Escala com VEL", "Memoespírito"],
-      "engineNote": "Aglaea converte alta VEL em ATQ e frequência de turnos com a Alfaiate. Recebe Ode exclusiva da Cyrene quando escaladas juntas."
+      "role": "DPS",
+      "subtypes": ["Ataque Básico", "Memoespírito", "Ataque conjunto", "Transformação"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["VEL"],
+      "engineNote": "O Básico Aprimorado reúne os golpes da Aglaea e do Memoespírito, cada um usando o próprio ATQ.",
+      "condition": "Na postura da Suprema, ambas ganham ATQ igual a 7,2 × VEL da Aglaea + 3,6 × VEL da invocação. Recebe Ode da Cyrene."
     },
     "1403": {
       "group": "chrysos",
-      "tags": ["PEN de RES em Equipe", "Vulnerabilidade", "Ataque Extra"],
-      "engineNote": "Tribbie entrega PEN de RES de Todos os Tipos e Vulnerabilidade global. Em E1 adiciona Dano Verdadeiro sobre o alvo principal."
+      "role": "Dano e suporte",
+      "subtypes": ["Bônus ofensivo", "Ataque Extra", "Dano adicional", "Penalidades"],
+      "scaling": ["PV máximos"],
+      "secondaryScaling": ["Atributos de aliados"],
+      "engineNote": "O Extra, a Suprema e o dano adicional usam PV máximos da Tribbie. Na zona, ganha PV iguais a 9% da soma dos PV dos aliados.",
+      "condition": "A Suprema de cada aliado dispara o Extra. No E1, a zona adiciona Dano Verdadeiro de 24% do dano total do ataque. Recebe Ode da Cyrene."
     },
     "1404": {
       "group": "chrysos",
-      "tags": ["Escala com PV", "Consome PV", "CRIT via PV"],
-      "engineNote": "Mydei escala 100% com PV Máximo e converte PV acima de 4.000 em até +48% de Chance de CRIT em combate (8.000 PV). Recebe Ode da Cyrene."
+      "role": "DPS",
+      "subtypes": ["Consumo de PV", "Perícia", "Transformação", "Turno extra"],
+      "scaling": ["PV máximos"],
+      "secondaryScaling": ["PV perdidos"],
+      "engineNote": "Os golpes e a autocura usam os PV máximos do Mydei. A proporção de PV perdidos gera carga.",
+      "condition": "Entre 4.000 e 8.000 PV na entrada, cada 100 dá 1,2% de Chance de CRIT (até +48%). Golpe automático de 150 cargas é Perícia em turno extra. Recebe Ode da Cyrene."
     },
     "1405": {
       "group": "chrysos",
-      "tags": ["Implante de Fraqueza", "Regra de Erudição (1 vs 2+)"],
-      "engineNote": "Anaxa alterna seu rastro principal conforme a equipe: 1 Erudição ganha +140% Dano CRIT próprio; 2+ Erudição concede +50% de Dano para todo o time."
+      "role": "DPS",
+      "subtypes": ["Perícia", "Implantação de Fraqueza", "Bônus ofensivo", "Controle ou atraso"],
+      "scaling": ["ATQ"],
+      "engineNote": "ATQ determina cada acerto da Perícia e sua repetição. Com outro personagem da Erudição, concede 50% de dano à equipe (ou +140% Dano CRIT próprio se sozinho).",
+      "condition": "Com 5 tipos de Fraqueza no alvo, Básico ou Perícia pode disparar uma nova Perícia gratuita. Recebe Ode da Cyrene."
     },
     "1406": {
       "group": "chrysos",
-      "tags": ["Vulnerabilidade", "Registro de Dano", "Alta VEL"],
-      "engineNote": "Cipher registra parte do dano causado pela equipe para detonar na Suprema e aplica vulnerabilidade passiva."
+      "role": "Dano e suporte",
+      "subtypes": ["Dano Verdadeiro", "Penalidades", "Ataque Extra", "Suprema"],
+      "scaling": ["Dano de origem"],
+      "secondaryScaling": ["VEL", "ATQ"],
+      "engineNote": "A Suprema converte dano registrado da equipe em Dano Verdadeiro. Golpes quânticos e Extra usam ATQ. Vulnerabilidade passiva fixa de 40%.",
+      "condition": "Com 140 ou 170 de VEL, o registro aumenta 50% ou 100% e a Chance de CRIT sobe 25% ou 50%. Recebe Ode da Cyrene."
     },
     "1407": {
       "group": "chrysos",
-      "tags": ["Recordação", "Escala com PV", "Memoespírito"],
-      "engineNote": "Castorice carrega seu Memoespírito a partir da variação de PV de toda a equipe e reduz RES com o campo ativo."
+      "role": "DPS",
+      "subtypes": ["Memoespírito", "Consumo de PV", "Ataque conjunto", "Resgate fatal"],
+      "scaling": ["PV máximos"],
+      "secondaryScaling": ["PV perdidos", "Cura registrada"],
+      "engineNote": "O dano da Castorice, os ataques do dragão e a cura na despedida usam os PV máximos dela.",
+      "condition": "Perdas de PV e cura dos aliados carregam o recurso do Memoespírito. Passivo global pode adiar uma derrota. Recebe Ode da Cyrene."
     },
     "1408": {
       "group": "chrysos",
-      "tags": ["Hypercarry", "Gatilho de Buff Alvo Único", "Transformação"],
-      "engineNote": "Phainon acumula cargas ao receber habilidades de aliados, entrando em estado solo de altíssimo multiplicador. Recebe Ode da Cyrene."
+      "role": "DPS",
+      "subtypes": ["Perícia", "Transformação", "Contra-ataque", "Turno extra"],
+      "scaling": ["ATQ"],
+      "engineNote": "Os golpes do Phainon e do Khaslana usam ATQ. Contra-ataque conta como Extra/Perícia e o golpe final conta como Suprema.",
+      "condition": "Com 12 cargas, transforma-se e ganha 8 turnos extras com 60% da VEL base. O território implanta Fraqueza Física. Recebe Ode da Cyrene."
     },
     "1409": {
       "group": "chrysos",
-      "tags": ["Recordação", "Aumento de PV Máximo", "Alta VEL"],
-      "engineNote": "Hyacine eleva o PV Máximo de toda a equipe e acelera ciclos de cura/dano com Ica, sinergia direta com escaladores de PV."
+      "role": "Sustentação",
+      "subtypes": ["Cura", "Memoespírito", "Limpeza de penalidade", "Apoio a Consumo de PV"],
+      "scaling": ["PV máximos"],
+      "secondaryScaling": ["VEL", "Cura registrada"],
+      "engineNote": "A cura usa PV máximos. O ataque do Ica usa 20% da cura acumulada pela dupla e consome metade do registro.",
+      "condition": "Acima de 200 de VEL, ganha 20% de PV máximos e 1% de Cura Realizada por ponto excedente (até 400 VEL). Recebe Ode da Cyrene."
     },
     "1410": {
       "group": "chrysos",
-      "tags": ["DoT", "Redução de DEF", "Vulnerabilidade"],
-      "engineNote": "Hysilens amplifica equipes de Dano Contínuo e contribui com debuffs multiplicativos na camada de defesa/vulnerabilidade."
+      "role": "Dano e suporte",
+      "subtypes": ["DoT", "Detonação", "Penalidades"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["Acerto de Efeito", "PV do inimigo"],
+      "engineNote": "O DoT da zona usa ATQ. O Sangramento do Talento usa PV máximos do inimigo com teto de 25% do ATQ da Hysilens.",
+      "condition": "A cada 10% de Acerto de Efeito acima de 60%, ganha 15% de dano (até 90% com 120% de Acerto de Efeito). A Suprema detona DoTs. Recebe Ode da Cyrene."
     },
     "1412": {
       "group": "chrysos",
-      "tags": ["Suporte", "Amplificação de Turno"],
-      "engineNote": "Cerydra integra o ciclo dos Herdeiros de Chrysos com sinergias dedicadas de amplificação de turno e dano."
+      "role": "Suporte",
+      "subtypes": ["Bônus ofensivo", "Bônus de VEL", "Dano adicional", "Apoio a Perícia"],
+      "scaling": ["ATQ"],
+      "engineNote": "O aliado marcado ganha 24% do ATQ da Cerydra e dano adicional de 60% do ATQ dela. Com 6 cargas, repete a Perícia ofensiva do aliado.",
+      "condition": "Cada 100 de ATQ acima de 2.000 dá 18% de Dano CRIT pessoal (até 4.000 ATQ). A Perícia dá 20 de VEL à dupla. Recebe Ode da Cyrene."
     },
     "1413": {
       "group": "chrysos",
-      "tags": ["Recordação", "Sinergia de Recordação"],
-      "engineNote": "Noite Eterna escala conforme a quantidade de aliados da Recordação na bancada."
+      "role": "Dano e suporte",
+      "subtypes": ["Memoespírito", "Consumo de PV", "Bônus ofensivo", "Penalidades"],
+      "scaling": ["PV máximos", "Dano CRIT"],
+      "engineNote": "Os ataques da Evey usam PV máximos derivados da Noite Eterna. A Perícia compartilha 24% do Dano CRIT dela com Memoespíritos.",
+      "condition": "Evey começa com 50% dos PV máximos da dona. Com 16+ pontos de Memória, gasta tudo no golpe de despedida. Recebe Ode da Cyrene."
     },
     "1414": {
       "group": "chrysos",
-      "tags": ["Preservação", "Escudo"],
-      "engineNote": "Dan Heng • Permansor Terrae protege a equipe e interage com os Herdeiros de Chrysos."
+      "role": "Sustentação",
+      "subtypes": ["Escudo", "Outras invocações", "Ataque Extra", "Limpeza de penalidade"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["Atributos de aliados"],
+      "engineNote": "O escudo usa 20% do ATQ + 400. O parceiro ganha 15% do ATQ dele e o dragão reforçado combina o ATQ de ambos.",
+      "condition": "O dragão limpa penalidades e renova escudos. Após a Suprema, faz Extras por 2 ações. Escudo acumula até 3× a Perícia. Recebe Ode da Cyrene."
     },
     "1415": {
       "group": "chrysos",
-      "tags": ["Recordação", "Odes Exclusivas", "Vínculo Chrysos"],
-      "engineNote": "Cyrene ativa Odes exclusivas para cada Herdeiro de Chrysos presente na bancada. O bloco de Odes aparece automaticamente no Planejador quando ela está no time."
+      "role": "Suporte",
+      "subtypes": ["Dano Verdadeiro", "Memoespírito", "Odes Exclusivas", "Apoio a Suprema"],
+      "scaling": ["PV máximos", "Dano de origem"],
+      "secondaryScaling": ["VEL"],
+      "engineNote": "Cyrene e a Demiurga atacam com PV máximos. A zona replica 24% do dano original dos aliados como Dano Verdadeiro.",
+      "condition": "Aos 180 de VEL dá 20% de dano ao grupo; cada ponto acima dá 2% PEN de RES a Gelo (até 240 VEL). Ativa Odes exclusivas para cada Herdeiro de Chrysos."
     },
-    "1508": { "group": "collab", "tags": ["Parceria"] },
-    "1509": { "group": "collab", "tags": ["Parceria"] },
-    "8007": {
-      "group": "chrysos",
-      "tags": ["Recordação", "Dano Verdadeiro", "Avanço 100%", "Memoespírito"],
-      "engineNote": "Desbravador (Recordação) conta como Herdeiro de Chrysos para os buffs e Odes da Cyrene, além de conceder Dano Verdadeiro e avanço de ação via Mem."
+    "1501": {
+      "role": "DPS",
+      "subtypes": ["Euforia", "Ataque Básico", "Pontos de Perícia", "Suprema"],
+      "scaling": ["Euforia", "ATQ"],
+      "engineNote": "O Básico Aprimorado usa ATQ e ganha parcelas de Euforia. Gastar Pontos de Perícia aumenta o número de acertos.",
+      "condition": "A cada 100 de ATQ acima de 2.000, ganha 5% de Euforia, atingindo 80% com 3.600 de ATQ."
+    },
+    "1502": {
+      "role": "Suporte",
+      "subtypes": ["Euforia", "Bônus ofensivo", "Pontos de Perícia"],
+      "scaling": ["Euforia"],
+      "secondaryScaling": ["VEL"],
+      "engineNote": "A zona concede aos aliados 20% da Euforia da Yao Guang. O dano ativado usa a maior Euforia entre ela e quem atacou.",
+      "condition": "Aos 120 de VEL ganha 30% de Euforia e +1% por ponto excedente até 320 de VEL. A Suprema força um turno extra de Aha."
+    },
+    "1503": {
+      "role": "Sustentação",
+      "subtypes": ["Cura", "Euforia", "Mitigação", "Avanço de ação", "Turno extra"],
+      "scaling": ["DEF"],
+      "secondaryScaling": ["Euforia", "Atributos de aliados"],
+      "engineNote": "Cura e dano direto usam DEF (Perícia: 12% DEF + 240). A parcela especial de Euforia pode usar atributos do aliado selecionado.",
+      "condition": "Com 2.400 DEF ganha 32% de Euforia (+3% por 100 até 6.000 DEF). Converte 20% da Euforia em Cura Realizada. Com 4 de Euforia, dá turno extra."
+    },
+    "1504": {
+      "role": "Dano e suporte",
+      "subtypes": ["Ataque Extra", "Penalidades", "Suprema"],
+      "scaling": ["ATQ"],
+      "engineNote": "Os Extras contra a presa usam ATQ. A marca reduz DEF inimiga e o Talento acumula cargas para o Extra aprimorado.",
+      "condition": "Concede +40% de Dano CRIT fixo ao grupo e mais +80% nos Ataques Extras."
+    },
+    "1505": {
+      "role": "DPS",
+      "subtypes": ["Euforia", "Suprema", "Ataque Extra", "Energia"],
+      "scaling": ["Euforia", "ATQ"],
+      "secondaryScaling": ["Dano CRIT"],
+      "engineNote": "A Suprema e o Extra da raposa combinam dano de ATQ e parcelas de Euforia. A Euforia aumenta em 20% do Dano CRIT dela.",
+      "condition": "Ao acumular 240 de Energia, a raposa dispara um Ataque Extra. Energia e acúmulos de Euforia retroalimentam-se."
+    },
+    "1506": {
+      "role": "DPS",
+      "subtypes": ["Euforia", "Ataque Básico", "Pontos de Perícia", "Dano Verdadeiro"],
+      "scaling": ["Euforia"],
+      "secondaryScaling": ["VEL", "ATQ"],
+      "engineNote": "Golpes comuns usam ATQ. Sob Euforia, o Básico Aprimorado causa Dano de Euforia e a caixa pode acrescentar Dano Verdadeiro.",
+      "condition": "Aos 160 de VEL ganha 50% de Euforia e +2% por ponto até 260 de VEL. Gastos de Pontos de Perícia podem ativar a caixa."
+    },
+    "1507": {
+      "role": "Dano e suporte",
+      "subtypes": ["Penalidades", "Consumo de PV", "Suprema", "Ataque Extra"],
+      "scaling": ["PV máximos"],
+      "engineNote": "Os golpes e a recuperação usam PV máximos. A Suprema reduz DEF em 30% e aumenta o dano recebido em 50%.",
+      "condition": "Na zona, 9 cargas disparam Perícia como Extra. Com outro de Inexistência, +75% dano de Suprema ao time. No E2, Supremas aliadas contam como Extras."
+    },
+    "1508": {
+      "group": "collab",
+      "role": "Dano e suporte",
+      "subtypes": ["Perícia", "Pontos de Perícia", "Penalidades", "Bônus ofensivo"],
+      "scaling": ["ATQ"],
+      "engineNote": "A Perícia Aprimorada gasta energia de gemas para repetir golpes de ATQ. Gastar ou recuperar SP dá 70% de Dano CRIT ao aliado.",
+      "condition": "Melhora a Perícia com 15 de energia de gemas ou 7 SP. Com Archer, o fim da sequência ativa o Ataque Extra conjunto dos dois."
+    },
+    "1509": {
+      "group": "collab",
+      "role": "Dano e suporte",
+      "subtypes": ["Suprema", "Energia", "Perícia", "Bônus ofensivo"],
+      "scaling": ["ATQ"],
+      "secondaryScaling": ["Energia máxima"],
+      "engineNote": "Os golpes usam ATQ. O bônus de ATQ e Dano CRIT para cada aliado começa em 20% e cresce com a Energia máxima dele.",
+      "condition": "Entre 140 e 240 de Energia máxima do alvo, cada ponto acrescenta +1% aos dois bônus. Com Saber, ativa Extra conjunto após 8 ataques somados."
+    },
+    "1510": {
+      "role": "Dano e suporte",
+      "subtypes": ["Perícia", "Suprema", "Perícia de Assistência", "Outras invocações"],
+      "scaling": ["ATQ"],
+      "engineNote": "A Suprema e a Perícia de Assistência usam o ATQ da Himeko • Nova, mesmo quando outro aliado chama a nave.",
+      "condition": "A Assistência conta como Perícia dela. Um protocolo foca na Suprema; o outro aumenta o Dano CRIT de Perícia da equipe."
+    },
+    "1511": {
+      "role": "Dano e suporte",
+      "subtypes": ["Euforia", "Ataque Extra", "Dano Verdadeiro", "Bônus ofensivo"],
+      "scaling": ["Euforia"],
+      "secondaryScaling": ["VEL", "Dano de origem"],
+      "engineNote": "A Euforia determina os golpes. O Dano Verdadeiro replica 20% do dano não verdadeiro do grupo no Instante Aha.",
+      "condition": "Com 125 ou 150 de VEL ganha 120% ou 150% de Euforia. A Perícia marca um aliado e dispara um Ataque Extra."
+    },
+    "1512": {
+      "role": "Suporte",
+      "subtypes": ["Memoespírito", "Avanço de ação", "Energia", "Bônus ofensivo"],
+      "scaling": ["PV máximos"],
+      "secondaryScaling": ["VEL", "Atributos de aliados", "Energia máxima"],
+      "engineNote": "Os pássaros herdam 70% dos PV e 180% da VEL dela. Dá ATQ baseado nos PV dela (se ATQ aliado > dela) ou Dano CRIT.",
+      "condition": "Até 50 acúmulos: 16%–36% dos PV dela em ATQ ou 40%–115% Dano CRIT. Suprema avança 100% e devolve 20% Energia máxima. No E1 registra Dano Verdadeiro."
+    },
+    "1513": {
+      "role": "Dano e suporte",
+      "subtypes": ["Euforia", "Perícia", "Suprema", "Bônus ofensivo"],
+      "scaling": ["Euforia"],
+      "secondaryScaling": ["VEL", "ATQ"],
+      "engineNote": "Perícia e Suprema combinam parcelas de ATQ e Euforia. Ataques aliados acumulam Fervor para a Perícia de Euforia.",
+      "condition": "Com 140 VEL ganha 30% de Euforia (+1% por ponto até 340 VEL). Se for o único de Euforia (ou só com Aha), a Perícia de Euforia conta como Ataque Extra."
+    },
+    "8002": {
+      "role": "DPS",
+      "subtypes": ["Perícia", "Suprema", "Quebra"],
+      "scaling": ["ATQ"],
+      "engineNote": "O Dano Físico do Básico, da Perícia e das duas versões da Suprema usa ATQ.",
+      "condition": "Ao causar Quebra de Fraqueza, ganha +20% de ATQ por acúmulo (até 2)."
+    },
+    "8004": {
+      "role": "Sustentação",
+      "subtypes": ["Escudo", "Mitigação", "Ataque Básico", "Controle ou atraso"],
+      "scaling": ["DEF"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "O escudo usa 6% da DEF + 80. A Suprema usa 100% ATQ + 150% DEF.",
+      "condition": "A Perícia provoca e reduz dano recebido. No E1, acrescenta 25% da DEF ao Básico comum e 50% ao Aprimorado."
+    },
+    "8006": {
+      "role": "Suporte",
+      "subtypes": ["Superquebra", "Quebra", "Controle ou atraso"],
+      "scaling": ["Efeito de Quebra"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A Suprema habilita Superquebra usando nível, Efeito de Quebra e redução de Tenacidade de quem ataca.",
+      "condition": "A Suprema dá 30% de Efeito de Quebra no nível 10. No E4, compartilha +15% do próprio Efeito de Quebra com a equipe."
     },
     "8008": {
       "group": "chrysos",
-      "tags": ["Recordação", "Dano Verdadeiro", "Avanço 100%", "Memoespírito"],
-      "engineNote": "Desbravadora (Recordação) conta como Herdeira de Chrysos para os buffs e Odes da Cyrene, além de conceder Dano Verdadeiro e avanço de ação via Mem."
+      "role": "Suporte",
+      "subtypes": ["Memoespírito", "Avanço de ação", "Dano Verdadeiro", "Ataque conjunto"],
+      "scaling": ["Dano CRIT", "Dano de origem"],
+      "secondaryScaling": ["ATQ", "Energia máxima"],
+      "engineNote": "Mem compartilha 12% do Dano CRIT dela + 24%. O Dano Verdadeiro parte de 28% do dano do aliado.",
+      "condition": "Entre 100 e 200 de Energia máxima do alvo, o multiplicador ganha até +20%. Com carga cheia, Mem avança 100%. Conta como Herdeira de Chrysos para a Cyrene."
+    },
+    "8010": {
+      "role": "Suporte",
+      "subtypes": ["Euforia", "Bônus ofensivo", "Limpeza de penalidade", "Pontos de Perícia"],
+      "scaling": ["Euforia"],
+      "secondaryScaling": ["ATQ"],
+      "engineNote": "A Suprema dá 50% de Dano CRIT fixo e pode ativar a Perícia de Euforia de um aliado.",
+      "condition": "Cada 200 de ATQ acima de 1.000 dá 10% de Euforia, até 60% com 2.200 de ATQ. A Suprema também recupera 1 Ponto de Perícia."
     }
   }
 }

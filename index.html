@@ -164,67 +164,67 @@
         </p>
       </div>
 
-      <div class="catalog-toolbar glass-panel">
-        <label class="search-box search-box-wide" aria-label="Buscar cones de luz">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.6-3.6" />
-          </svg>
-          <input type="search" id="cone-search-input" placeholder="Buscar cone, passiva ou efeito (ex: Energia, DEF, CRIT)..." autocomplete="off" />
-        </label>
+      <div class="catalog-toolbar catalog-toolbar-stacked glass-panel">
+        <div class="toolbar-row">
+          <label class="search-box search-box-wide" aria-label="Buscar cones de luz">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.6-3.6" />
+            </svg>
+            <input type="search" id="cone-search-input" placeholder="Buscar cone, passiva ou efeito (ex: Energia, DEF, CRIT)..." autocomplete="off" />
+          </label>
 
-        <div class="toolbar-right toolbar-right-compact">
-          <span class="toolbar-counter" id="cones-result-count">0 cones</span>
+          <div class="toolbar-right toolbar-right-compact">
+            <span class="toolbar-counter" id="cones-result-count">0 cones</span>
 
-          <div class="filter-popover-wrap">
-            <button class="btn-chip" id="btn-cone-filters" type="button" aria-expanded="false" aria-controls="cone-filter-panel">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path d="M3 6h18M6 12h12M10 18h4" />
-              </svg>
-              <span>Filtros</span>
-              <span class="seg-count" id="cone-filter-badge" hidden>0</span>
-            </button>
+            <div class="filter-popover-wrap">
+              <button class="btn-chip" id="btn-cone-filters" type="button" aria-expanded="false" aria-controls="cone-filter-panel">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M3 6h18M6 12h12M10 18h4" />
+                </svg>
+                <span>Filtros</span>
+                <span class="seg-count" id="cone-filter-badge" hidden>0</span>
+              </button>
 
-            <div class="filter-panel filter-panel-wide glass-panel" id="cone-filter-panel" hidden>
-              <div class="filter-group">
-                <div class="filter-group-label">Raridade</div>
-                <div class="filter-options-row">
-                  <button class="filter-opt is-active" data-cone-rarity="all" type="button">Todos <span class="opt-count" id="count-cones-all">0</span></button>
-                  <button class="filter-opt" data-cone-rarity="5" type="button"><span class="star-5">5★</span> <span class="opt-count" id="count-cones-5">0</span></button>
-                  <button class="filter-opt" data-cone-rarity="4" type="button"><span class="star-4">4★</span> <span class="opt-count" id="count-cones-4">0</span></button>
-                  <button class="filter-opt" data-cone-rarity="3" type="button"><span class="star-3">3★</span> <span class="opt-count" id="count-cones-3">0</span></button>
+              <div class="filter-panel glass-panel" id="cone-filter-panel" hidden>
+                <div class="filter-group">
+                  <div class="filter-group-label">Raridade</div>
+                  <div class="filter-options-row">
+                    <button class="filter-opt is-active" data-cone-rarity="all" type="button">Todos <span class="opt-count" id="count-cones-all">0</span></button>
+                    <button class="filter-opt" data-cone-rarity="5" type="button"><span class="star-5">5★</span> <span class="opt-count" id="count-cones-5">0</span></button>
+                    <button class="filter-opt" data-cone-rarity="4" type="button"><span class="star-4">4★</span> <span class="opt-count" id="count-cones-4">0</span></button>
+                    <button class="filter-opt" data-cone-rarity="3" type="button"><span class="star-3">3★</span> <span class="opt-count" id="count-cones-3">0</span></button>
+                  </div>
                 </div>
-              </div>
 
-              <div class="filter-group">
-                <div class="filter-group-label">Caminho</div>
-                <div class="filter-options-row" id="cone-path-filters"></div>
-              </div>
-
-              <div class="filter-group">
-                <div class="filter-group-label">Posse na conta</div>
-                <div class="filter-options-row">
-                  <button class="filter-opt is-active" data-cone-owned="all" type="button">Todos</button>
-                  <button class="filter-opt" data-cone-owned="owned" type="button">Minha conta <span class="opt-count" id="count-cones-owned">0</span></button>
+                <div class="filter-group">
+                  <div class="filter-group-label">Posse na conta</div>
+                  <div class="filter-options-row">
+                    <button class="filter-opt is-active" data-cone-owned="all" type="button">Todos</button>
+                    <button class="filter-opt" data-cone-owned="owned" type="button">Minha conta <span class="opt-count" id="count-cones-owned">0</span></button>
+                  </div>
                 </div>
-              </div>
 
-              <div class="filter-group">
-                <div class="filter-group-label">Ordenar por</div>
-                <div class="filter-options-row">
-                  <button class="filter-opt is-active" data-cone-sort="rarity" type="button">Raridade</button>
-                  <button class="filter-opt" data-cone-sort="newest" type="button">Mais recentes</button>
-                  <button class="filter-opt" data-cone-sort="name" type="button">Nome (A–Z)</button>
+                <div class="filter-group">
+                  <div class="filter-group-label">Ordenar por</div>
+                  <div class="filter-options-row">
+                    <button class="filter-opt is-active" data-cone-sort="rarity" type="button">Raridade</button>
+                    <button class="filter-opt" data-cone-sort="newest" type="button">Mais recentes</button>
+                    <button class="filter-opt" data-cone-sort="name" type="button">Nome (A–Z)</button>
+                  </div>
                 </div>
-              </div>
 
-              <div class="filter-panel-footer">
-                <button class="btn-link" id="btn-cone-filters-reset" type="button">Limpar filtros</button>
-                <button class="btn-chip is-active" id="btn-cone-filters-close" type="button">Concluir</button>
+                <div class="filter-panel-footer">
+                  <button class="btn-link" id="btn-cone-filters-reset" type="button">Limpar filtros</button>
+                  <button class="btn-chip is-active" id="btn-cone-filters-close" type="button">Concluir</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
+
+        <!-- Caminhos sempre visíveis na tela principal -->
+        <div class="path-filter-bar" id="cone-path-filters" role="group" aria-label="Filtrar por Caminho"></div>
       </div>
 
       <div id="cone-active-chips" class="active-filters-bar" hidden></div>

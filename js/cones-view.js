@@ -165,7 +165,7 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
     filterPanel.querySelectorAll('[data-cone-rarity]').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.coneRarity === activeRarity);
     });
-    filterPanel.querySelectorAll('[data-cone-path]').forEach((b) => {
+    pathFiltersEl.querySelectorAll('[data-cone-path]').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.conePath === activePath);
     });
     filterPanel.querySelectorAll('[data-cone-owned]').forEach((b) => {
@@ -177,10 +177,6 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
 
     const chips = [];
     if (activeRarity !== 'all') chips.push({ key: 'rarity', label: `Raridade: ${activeRarity}★` });
-    if (activePath !== 'all') {
-      const pName = pathsMap.get(activePath)?.name || activePath;
-      chips.push({ key: 'path', label: `Caminho: ${pName}` });
-    }
     if (ownedFilter === 'owned') chips.push({ key: 'owned', label: 'Apenas minha conta' });
     if (sortMode !== 'rarity') {
       const label = sortMode === 'newest' ? 'Ordem: Mais recentes' : 'Ordem: A–Z';
@@ -474,6 +470,13 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
   }
 
   // Eventos de UI
+  pathFiltersEl.addEventListener('click', (e) => {
+    const pOpt = e.target.closest('[data-cone-path]');
+    if (!pOpt) return;
+    activePath = pOpt.dataset.conePath;
+    render();
+  });
+
   filterBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     const willOpen = filterPanel.hidden;
@@ -487,12 +490,6 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
     const rOpt = e.target.closest('[data-cone-rarity]');
     if (rOpt) {
       activeRarity = rOpt.dataset.coneRarity;
-      render();
-      return;
-    }
-    const pOpt = e.target.closest('[data-cone-path]');
-    if (pOpt) {
-      activePath = pOpt.dataset.conePath;
       render();
       return;
     }
@@ -511,7 +508,6 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
 
   document.getElementById('btn-cone-filters-reset')?.addEventListener('click', () => {
     activeRarity = 'all';
-    activePath = 'all';
     ownedFilter = 'all';
     sortMode = 'rarity';
     render();
@@ -524,7 +520,6 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
     if (!chip) return;
     const key = chip.dataset.clearConeChip;
     if (key === 'rarity') activeRarity = 'all';
-    if (key === 'path') activePath = 'all';
     if (key === 'owned') ownedFilter = 'all';
     if (key === 'sort') sortMode = 'rarity';
     render();
@@ -547,7 +542,6 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
 
   loadMoreBtn.addEventListener('click', appendNextChunk);
 
-  // Carregamento progressivo automático ao rolar
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
       (entries) => {

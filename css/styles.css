@@ -415,6 +415,29 @@ html, body {
   margin-bottom: 16px;
 }
 
+.catalog-toolbar-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.path-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(217, 184, 114, 0.12);
+}
+
 .segmented-control {
   display: inline-flex;
   padding: 4px;
@@ -537,7 +560,7 @@ html, body {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: min(380px, calc(100vw - 28px));
+  width: min(390px, calc(100vw - 28px));
   padding: 18px;
   border-radius: var(--radius-md);
   background: rgba(10, 15, 34, 0.96);
@@ -547,10 +570,6 @@ html, body {
   flex-direction: column;
   gap: 16px;
   z-index: 35;
-}
-
-.filter-panel-wide {
-  width: min(500px, calc(100vw - 28px));
 }
 
 .filter-panel[hidden] {

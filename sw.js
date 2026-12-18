@@ -1,4 +1,4 @@
-const CACHE_NAME = 'honkai-deck-v3';
+const CACHE_NAME = 'honkai-deck-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -31,7 +31,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first para arquivos do próprio app (evita travar em versão mista antiga/nova)
+// Network-first para arquivos do próprio app
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 

@@ -43,8 +43,13 @@ const ODE_TARGET_HINTS = [
   { charId: '1412', shortName: 'Cerydra',       keywords: ['lei', 'cerydra'] },
   { charId: '1414', shortName: 'Dan Heng • PT', keywords: ['terra', 'permansor terrae'] },
   { charId: '1413', shortName: 'Noite Eterna',  keywords: ['tempo', 'noite eterna', 'evernight'] },
-  { charId: '8007', shortName: 'Desbravador',   keywords: ['criacao', 'desbravador', 'desbravadora', 'genese'] }
+  { charId: '8008', shortName: 'Desbravadora',  keywords: ['criacao', 'desbravador', 'desbravadora', 'genese'] }
 ];
+
+function isMaleTrailblazer(id) {
+  const num = Number(id);
+  return num >= 8000 && num < 9000 && num % 2 === 1;
+}
 
 function normalizeText(str = '') {
   return String(str)
@@ -414,7 +419,8 @@ export function createRosterController({
     if (!loaded) return;
 
     const ownedChars = getAccount()?.characters || {};
-    const ownedCount = Object.values(ownedChars).filter((c) => c?.owned).length;
+    const visibleIds = new Set(allChars.map((c) => c.id));
+    const ownedCount = Object.entries(ownedChars).filter(([id, c]) => visibleIds.has(id) && c?.owned).length;
     countAllEl.textContent = allChars.length;
     count5El.textContent = allChars.filter((c) => c.rarity === 5).length;
     count4El.textContent = allChars.filter((c) => c.rarity === 4).length;
@@ -951,26 +957,28 @@ export function createRosterController({
   function hydrateFromCompact(compact) {
     elementsMap = new Map(compact.elements.map((e) => [e.id, e]));
     pathsMap = new Map(compact.paths.map((p) => [p.id, p]));
-    allChars = compact.characters.map((c) => {
-      const elName = elementsMap.get(c.element)?.name || c.element || '';
-      const pathName = pathsMap.get(c.path)?.name || c.path || '';
-      const rule = charRules[c.id];
-      const groupObj = rule?.group ? charGroups[rule.group] : null;
-      const extraTags = [
-        ...(groupObj ? [groupObj.label, groupObj.badge] : []),
-        ...(rule?.tags || [])
-      ];
-      const displayName = resolveDisplayName(c, pathName);
-      const numericId = Number(c.id);
-      const sortKey = numericId >= 8000 ? 900 + (numericId - 8000) : numericId;
+    allChars = compact.characters
+      .filter((c) => !isMaleTrailblazer(c.id))
+      .map((c) => {
+        const elName = elementsMap.get(c.element)?.name || c.element || '';
+        const pathName = pathsMap.get(c.path)?.name || c.path || '';
+        const rule = charRules[c.id];
+        const groupObj = rule?.group ? charGroups[rule.group] : null;
+        const extraTags = [
+          ...(groupObj ? [groupObj.label, groupObj.badge] : []),
+          ...(rule?.tags || [])
+        ];
+        const displayName = resolveDisplayName(c, pathName);
+        const numericId = Number(c.id);
+        const sortKey = numericId >= 8000 ? 900 + (numericId - 8000) : numericId;
 
-      return {
-        ...c,
-        displayName,
-        sortKey,
-        searchable: normalizeText([displayName, c.name, elName, pathName, ...extraTags].join(' '))
-      };
-    });
+        return {
+          ...c,
+          displayName,
+          sortKey,
+          searchable: normalizeText([displayName, c.name, elName, pathName, ...extraTags].join(' '))
+        };
+      });
     loaded = true;
     buildQuickFilterBars();
     render();
@@ -1037,7 +1045,7 @@ export function createRosterController({
           }));
 
         const characters = Object.values(charsObj || {})
-          .filter((c) => c && c.id && c.name)
+          .filter((c) => c && c.id && c.name && !isMaleTrailblazer(c.id))
           .map((c) => ({
             id: String(c.id),
             name: c.name,

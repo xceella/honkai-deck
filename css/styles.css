@@ -984,6 +984,224 @@ html, body {
   font-weight: 600;
 }
 
+/* =========================================================
+   Grade do Elenco (Retratos Denso & Editorial)
+   ========================================================= */
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.char-card {
+  position: relative;
+  display: block;
+  padding: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-gold);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font-family: inherit;
+  content-visibility: auto;
+  contain-intrinsic-size: 290px;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.char-card.rarity-5 {
+  border-color: rgba(232, 190, 107, 0.28);
+}
+
+.char-card.rarity-4 {
+  border-color: rgba(181, 139, 255, 0.26);
+}
+
+.char-card.is-owned {
+  box-shadow: inset 0 0 0 1px rgba(92, 225, 230, 0.26);
+}
+
+.char-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-gold-strong);
+  box-shadow: 0 16px 34px rgba(3, 6, 18, 0.65);
+}
+
+.char-art-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 3.6;
+  background: radial-gradient(circle at 50% 24%, rgba(217, 184, 114, 0.18), rgba(7, 11, 24, 0.94));
+  overflow: hidden;
+}
+
+.char-card.rarity-4 .char-art-wrap {
+  background: radial-gradient(circle at 50% 24%, rgba(181, 139, 255, 0.2), rgba(7, 11, 24, 0.94));
+}
+
+.char-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 0.24s ease;
+}
+
+.char-card:hover .char-art {
+  transform: scale(1.03);
+}
+
+.char-art-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(6, 9, 20, 0.35) 0%,
+    transparent 28%,
+    rgba(6, 9, 20, 0.2) 55%,
+    rgba(6, 9, 20, 0.94) 100%
+  );
+  pointer-events: none;
+}
+
+.char-top-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.char-icon-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgba(6, 9, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  place-items: center;
+  padding: 4px;
+}
+
+.char-icon-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.char-top-right {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.badge-eidolon {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(9, 18, 38, 0.85);
+  border: 1px solid rgba(92, 225, 230, 0.55);
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.char-stars {
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(6, 9, 20, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.char-bottom-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 13px;
+}
+
+.char-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.tag-chrysos {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(217, 184, 114, 0.22);
+  border: 1px solid rgba(217, 184, 114, 0.45);
+  color: var(--gold-bright);
+}
+
+.tag-profile {
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(92, 225, 230, 0.16);
+  border: 1px solid rgba(92, 225, 230, 0.35);
+  color: var(--cyan);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.char-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--text-primary);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.char-subline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.char-spd {
+  font-variant-numeric: tabular-nums;
+}
+
+.char-spd strong {
+  color: var(--gold-bright);
+}
+
+.char-sig-dot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.65;
+}
+
+.skeleton-char {
+  height: 280px;
+}
+
 .load-more-wrap {
   display: flex;
   justify-content: center;
@@ -995,9 +1213,9 @@ html, body {
 }
 
 /* =========================================================
-   Controles Internos da Gaveta de Cones
+   Controles Internos da Gaveta de Cones & Personagens
    ========================================================= */
-.cone-drawer-hero {
+.cone-drawer-hero, .char-drawer-hero {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -1014,7 +1232,18 @@ html, body {
   object-fit: contain;
 }
 
-.cone-stats-grid {
+.char-drawer-art {
+  width: 112px;
+  height: 142px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 25%, rgba(217, 184, 114, 0.2), rgba(6, 9, 20, 0.88));
+  border: 1px solid var(--border-gold);
+  object-fit: cover;
+  object-position: top center;
+}
+
+.cone-stats-grid, .char-stats-grid {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1022,7 +1251,7 @@ html, body {
 }
 
 .stat-pill {
-  padding: 10px;
+  padding: 10px 8px;
   border-radius: 10px;
   background: rgba(6, 9, 20, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1031,7 +1260,7 @@ html, body {
 
 .stat-pill span {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   letter-spacing: 0.08em;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -1040,9 +1269,170 @@ html, body {
 .stat-pill strong {
   display: block;
   margin-top: 2px;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   color: var(--gold-bright);
   font-variant-numeric: tabular-nums;
+}
+
+/* Cone Assinatura na Ficha do Personagem */
+.sig-cone-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(6, 9, 20, 0.62);
+  border: 1px solid var(--border-gold);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.sig-cone-card:hover {
+  border-color: var(--border-gold-strong);
+  background: rgba(217, 184, 114, 0.08);
+}
+
+.sig-cone-card img {
+  width: 52px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(217, 184, 114, 0.08);
+  padding: 3px;
+}
+
+.sig-cone-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sig-cone-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sig-cone-name {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.sig-cone-cta {
+  font-size: 0.76rem;
+  color: var(--gold);
+}
+
+/* Eidolons E1-E6 */
+.eidolon-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.e-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.e-tab img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  opacity: 0.78;
+}
+
+.e-tab.is-unlocked {
+  border-color: rgba(92, 225, 230, 0.32);
+  color: var(--cyan);
+}
+
+.e-tab.is-active {
+  background: rgba(217, 184, 114, 0.18);
+  border-color: var(--border-gold-strong);
+  color: var(--gold-bright);
+}
+
+.e-tab.is-active img {
+  opacity: 1;
+}
+
+.eidolon-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Lista de Habilidades */
+.skills-list-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.skill-item {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.skill-item:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.skill-item-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.skill-item-head img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(217, 184, 114, 0.1);
+  border: 1px solid rgba(217, 184, 114, 0.22);
+  padding: 4px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.skill-item-name {
+  display: block;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+}
+
+.rule-chip-gold {
+  background: rgba(217, 184, 114, 0.16);
+  border-color: rgba(217, 184, 114, 0.42);
+  color: var(--gold-bright);
 }
 
 .superimpose-tabs {
@@ -1053,6 +1443,7 @@ html, body {
   background: rgba(6, 9, 20, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
 .s-btn {
@@ -1443,6 +1834,10 @@ html, body {
   .cones-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .roster-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 960px) {
@@ -1487,16 +1882,21 @@ html, body {
     grid-template-columns: 1fr;
   }
 
+  .roster-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
   .pieces-detail-grid {
     grid-template-columns: 1fr;
   }
 
-  .cone-drawer-hero {
+  .cone-drawer-hero, .char-drawer-hero {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .cone-stats-grid {
+  .cone-stats-grid, .char-stats-grid {
     width: 100%;
   }
 }

@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "cones": {
     "21015": {
       "tags": ["Redução de DEF", "Não Acumula"],
@@ -96,6 +96,13 @@
       ],
       "engineNote": "Concede +48% a +96% de Dano CRIT para toda a equipe. Efeitos do mesmo tipo não podem ser acumulados."
     },
+    "23039": {
+      "tags": ["PV Máximo", "Dano de Perícia/Suprema", "Consumo de PV"],
+      "selfEffects": [
+        { "stat": "dmgBonus", "values": [60, 70, 80, 90, 100] }
+      ],
+      "engineNote": "Ao consumir mais de 500 PV na Perícia/Suprema, aumenta o Dano causado pelo ataque em +60% (S1) a +100% (S5)."
+    },
     "23042": {
       "tags": ["VEL", "Vulnerabilidade", "Não Acumula"],
       "stackKey": "lc_long_may_rainbows",
@@ -119,10 +126,10 @@
       "stackKey": "lc_this_love_forever",
       "nonStackLabel": "Este Amor, Para Sempre (Aura Cyrene)",
       "teamEffects": [
-        { "stat": "vuln", "values": [10, 12, 14, 16, 18] },
-        { "stat": "critDmg", "values": [16, 20, 24, 28, 32] }
+        { "stat": "vuln", "values": [16, 20, 24, 28, 32] },
+        { "stat": "critDmg", "values": [25.6, 32, 38.4, 44.8, 51.2] }
       ],
-      "engineNote": "Amplifica Vulnerabilidade e Dano CRIT de toda a equipe quando o Memoespírito atua. Não acumula em duplicidade."
+      "engineNote": "Com os dois efeitos ativos (Memoespírito + Habilidade), amplifica ambos em +60%: +16% Vulnerabilidade e +25,6% Dano CRIT em S1. Não acumula."
     }
   }
 }

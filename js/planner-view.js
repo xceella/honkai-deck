@@ -8,6 +8,7 @@ import { escapeHtml, highlightGameText } from './text-format.js';
 import {
   createDefaultTeam,
   createEmptySlot,
+  createMydeiRealTeam,
   evaluateTeam
 } from './planner-engine.js';
 
@@ -78,7 +79,7 @@ export function createPlannerController({
   let relicRules = {};
 
   let activeTeamId = null;
-  let pinnedBaseline = null; // Snapshot para Comparador Antes vs. Depois
+  let pinnedBaseline = null;
 
   const teamBarEl = document.getElementById('planner-team-bar');
   const conflictsEl = document.getElementById('planner-conflicts');
@@ -102,7 +103,7 @@ export function createPlannerController({
   function ensureTeams() {
     const account = getAccount();
     if (!Array.isArray(account.teams) || !account.teams.length) {
-      account.teams = [createDefaultTeam('Time Principal')];
+      account.teams = [createMydeiRealTeam()];
       persistAccount();
     }
     account.teams.forEach((t) => {
@@ -449,6 +450,7 @@ export function createPlannerController({
             )
             .join('')}
           <button class="team-pill team-pill-add" id="btn-planner-new-team" type="button" title="Criar novo time">+ Novo time</button>
+          <button class="team-pill" id="btn-load-mydei-preset" type="button" title="Carregar seu time real de Mydei (Drive)">⚡ Meu Time Mydei</button>
         </div>
 
         <div class="planner-team-actions">
@@ -581,7 +583,6 @@ export function createPlannerController({
 
         return `
           <article class="planner-card ${s.isCarry ? 'is-carry' : ''} ${s.warnings.length ? 'has-warning' : ''}" data-slot-card="${s.index}">
-            <!-- Topo com Arte Oficial -->
             <div class="p-card-hero">
               <img class="p-card-art" src="${getAssetUrl(s.char.preview || s.char.icon)}" data-fallback="${getAssetUrl(s.char.icon, true)}" alt="${escapeHtml(s.char.displayName)}" />
               <div class="p-card-scrim"></div>
@@ -617,7 +618,6 @@ export function createPlannerController({
               </div>
             </div>
 
-            <!-- Equipamento: Cone + Relíquias + Ornamento + Avanço -->
             <div class="p-equip-section">
               <div class="p-equip-row">
                 <button class="p-equip-btn" data-open-cone-picker="${s.index}" type="button">
@@ -668,14 +668,12 @@ export function createPlannerController({
               </select>
             </div>
 
-            <!-- Alertas inline (conflito / overcap) -->
             ${
               s.warnings.length
                 ? `<div class="p-warnings">${s.warnings.map((w) => `<div class="p-warn-pill">⚠ ${escapeHtml(w)}</div>`).join('')}</div>`
                 : ''
             }
 
-            <!-- Atributos Vivos (Ficha -> Em Combate) -->
             <div class="p-stats-box">
               <div class="p-stats-head">
                 <span>Atributo</span>
@@ -690,7 +688,6 @@ export function createPlannerController({
               ${renderStatRow(s.index, 'breakEffect', 'Efeito de Quebra', s.build.breakEffect, s.combat.breakEffect, '%')}
             </div>
 
-            <!-- Rodapé de AV & Buffs Recebidos -->
             <div class="p-card-footer">
               <div class="p-av-strip">
                 <span>AV: <strong>${s.av}</strong></span>
@@ -785,11 +782,9 @@ export function createPlannerController({
     const soloL = c.soloLayers;
     const elCls = ELEMENT_CLASS_MAP[c.char.element] || 'hsr-total';
 
-    // Ganho do Time sobre Combate Solo
     const teamGainPct =
       soloL.effectiveIndex > 0 ? ((L.effectiveIndex / soloL.effectiveIndex - 1) * 100) : 0;
 
-    // Comparador Antes vs. Depois (se referência fixada)
     let compareHtml = '';
     if (pinnedBaseline) {
       const relGain =
@@ -937,6 +932,15 @@ export function createPlannerController({
       const next = createDefaultTeam(`Time ${teams.length + 1}`);
       teams.push(next);
       activeTeamId = next.id;
+      saveAndRender();
+      return;
+    }
+
+    if (e.target.closest('#btn-load-mydei-preset')) {
+      const teams = ensureTeams();
+      const preset = createMydeiRealTeam();
+      teams.push(preset);
+      activeTeamId = preset.id;
       saveAndRender();
       return;
     }

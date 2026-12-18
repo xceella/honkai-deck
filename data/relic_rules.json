@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "sets": {
     "114": {
       "tags": ["VEL em Equipe", "Não Acumula"],
@@ -26,13 +26,13 @@
     "122": {
       "tags": ["Chance de CRIT", "Dano de Perícia/Suprema"],
       "bonus2p": { "critRate": 8 },
-      "self4p": { "dmgBonus": 20 },
-      "engineNote": "2p: +8% Chance de CRIT. 4p: +20% Dano de Perícia e Suprema (+25% extra na próxima Perícia após Suprema)."
+      "self4p": { "dmgBonus": 45 },
+      "engineNote": "2p: +8% Chance de CRIT. 4p: +20% Dano de Perícia/Suprema e +25% extra na próxima Perícia após a Suprema (+45% no pico)."
     },
     "123": {
       "tags": ["ATQ%", "VEL", "Dano CRIT"],
       "bonus2p": { "atkPct": 12 },
-      "self4p": { "critDmg": 30 },
+      "self4p": { "spdPct": 6, "critDmg": 30 },
       "engineNote": "2p: +12% ATQ. 4p: Com Memoespírito em campo, +6% VEL e +30% Dano CRIT para portador e Memoespírito."
     },
     "124": {
@@ -46,8 +46,21 @@
       "stackKey": "relic_warrior_goddess_4p",
       "nonStackLabel": "Deusa Guerreira 4p (+15% Dano CRIT Equipe)",
       "bonus2p": { "spdPct": 6 },
+      "self4p": { "spdPct": 6 },
       "team4p": { "critDmg": 15 },
       "engineNote": "2p: +6% VEL. 4p: Ao curar aliados, concede +6% VEL ao portador e +15% Dano CRIT para toda a equipe (não acumula)."
+    },
+    "127": {
+      "tags": ["PV Máximo", "Dano em Equipe", "Memoespírito"],
+      "bonus2p": { "critRate": 8 },
+      "self4p": { "hpPct": 24 },
+      "team4p": { "dmgBonus": 15 },
+      "engineNote": "2p: +8% Chance de CRIT. 4p: Com Memoespírito em campo após Básico/Perícia, +24% PV Máximo próprio e +15% Dano para toda a equipe."
+    },
+    "128": {
+      "tags": ["Escudo", "Dano CRIT Equipe"],
+      "team4p": { "critDmg": 15 },
+      "engineNote": "4p: Quando um aliado possui Escudo fornecido pelo portador, concede +15% Dano CRIT ao aliado."
     },
     "302": {
       "tags": ["PV%", "ATQ% em Equipe"],
@@ -87,6 +100,14 @@
       "tags": ["VEL", "Cura Realizada"],
       "bonus2p": { "spdPct": 6 },
       "engineNote": "2p: +6% VEL. Com 135/180+ VEL, aumenta a Cura Realizada em +12%/+20%."
+    },
+    "324": {
+      "tags": ["VEL em Equipe", "Memoespírito", "Não Acumula"],
+      "stackKey": "planar_amphoreus_2p",
+      "nonStackLabel": "Amphoreus, a Terra Eterna (+8% VEL Equipe)",
+      "bonus2p": { "critRate": 8 },
+      "team2p": { "spdPct": 8 },
+      "engineNote": "2p: +8% Chance de CRIT. Enquanto o Memoespírito está em campo, aumenta a VEL de toda a equipe em +8% (não acumula)."
     }
   }
 }

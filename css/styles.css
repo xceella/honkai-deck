@@ -831,10 +831,58 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+/* =========================================================
+   Realce de Texto Estilo Prydwen (Números, Elementos & Stats)
+   ========================================================= */
 .hl-num {
-  color: var(--gold-bright);
-  font-weight: 600;
+  color: #f6d379;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.hl-stat {
+  color: #eef2ff;
+  font-weight: 600;
+}
+
+.hl-el-fire {
+  color: #ff6b6b;
+  font-weight: 700;
+}
+
+.hl-el-ice {
+  color: #67d4ff;
+  font-weight: 700;
+}
+
+.hl-el-lightning {
+  color: #d084ff;
+  font-weight: 700;
+}
+
+.hl-el-wind {
+  color: #4be3a8;
+  font-weight: 700;
+}
+
+.hl-el-physical {
+  color: #d4dce8;
+  font-weight: 700;
+}
+
+.hl-el-quantum {
+  color: #8b8dff;
+  font-weight: 700;
+}
+
+.hl-el-imaginary {
+  color: #f5d25d;
+  font-weight: 700;
+}
+
+.hl-el-true {
+  color: #f472b6;
+  font-weight: 700;
 }
 
 /* =========================================================
@@ -1134,16 +1182,26 @@ html, body {
   margin-bottom: 4px;
 }
 
-.tag-chrysos {
-  font-size: 0.62rem;
+/* Tag dinâmica de Facção / Parceria com cor própria */
+.tag-group {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 2px 6px;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(217, 184, 114, 0.22);
-  border: 1px solid rgba(217, 184, 114, 0.45);
-  color: var(--gold-bright);
+  color: var(--grp-color, var(--gold-bright));
+  background: color-mix(in srgb, var(--grp-color, #d9b872) 18%, rgba(6, 9, 20, 0.72));
+  border: 1px solid color-mix(in srgb, var(--grp-color, #d9b872) 48%, transparent);
+}
+
+.drawer-body .tag-group {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  text-transform: none;
+  letter-spacing: 0.02em;
 }
 
 .tag-profile {
@@ -1210,6 +1268,74 @@ html, body {
 
 .load-more-wrap[hidden] {
   display: none;
+}
+
+/* =========================================================
+   Bloco + PRÓS e - CONTRAS (Estilo Prydwen)
+   ========================================================= */
+.pros-cons-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.pros-box, .cons-box {
+  padding: 13px 15px;
+  border-radius: var(--radius-sm);
+}
+
+.pros-box {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.11), rgba(6, 9, 20, 0.62));
+  border: 1px solid rgba(74, 222, 128, 0.34);
+}
+
+.cons-box {
+  background: linear-gradient(135deg, rgba(248, 113, 113, 0.11), rgba(6, 9, 20, 0.62));
+  border: 1px solid rgba(248, 113, 113, 0.34);
+}
+
+.pc-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 9px;
+}
+
+.pc-badge-pro {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.38);
+}
+
+.pc-badge-con {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.38);
+}
+
+.pros-box ul, .cons-box ul {
+  margin: 0;
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pros-box li, .cons-box li {
+  font-size: 0.84rem;
+  color: #dce2f4;
+  line-height: 1.48;
+}
+
+.pros-box li::marker {
+  color: #4ade80;
+}
+
+.cons-box li::marker {
+  color: #f87171;
 }
 
 /* =========================================================
@@ -1397,12 +1523,6 @@ html, body {
   flex-wrap: wrap;
 }
 
-.rule-chip-gold {
-  background: rgba(217, 184, 114, 0.16);
-  border-color: rgba(217, 184, 114, 0.42);
-  color: var(--gold-bright);
-}
-
 .superimpose-tabs {
   display: inline-flex;
   gap: 4px;
@@ -1564,7 +1684,7 @@ html, body {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(520px, 100vw);
+  width: min(540px, 100vw);
   z-index: 50;
   display: flex;
   flex-direction: column;

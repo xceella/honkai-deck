@@ -346,14 +346,14 @@ html, body {
 }
 
 /* =========================================================
-   Área Principal
+   Área Principal (sem cabeçalhos redundantes por aba)
    ========================================================= */
 .app-main {
   position: relative;
   z-index: 1;
   max-width: 1320px;
   margin: 0 auto;
-  padding: 28px 20px 72px;
+  padding: 20px 20px 72px;
 }
 
 .tab-view {
@@ -371,7 +371,7 @@ html, body {
 }
 
 .section-header {
-  margin-bottom: 22px;
+  display: none;
 }
 
 .section-eyebrow {
@@ -832,7 +832,7 @@ html, body {
 }
 
 /* =========================================================
-   Realce de Texto (Cores Oficiais de Elemento, Stats & %)
+   Realce de Texto (Cores Distintas In-Game, Stats & %)
    ========================================================= */
 .hl-num, .hl-stat {
   color: #f6d379;
@@ -841,22 +841,22 @@ html, body {
 }
 
 .hl-el-fire {
-  color: #f84f36;
+  color: #ff5b42;
   font-weight: 700;
 }
 
 .hl-el-ice {
-  color: #47c7fd;
+  color: #38bdf8;
   font-weight: 700;
 }
 
 .hl-el-lightning {
-  color: #c65bff;
+  color: #e879f9;
   font-weight: 700;
 }
 
 .hl-el-wind {
-  color: #3ae8a0;
+  color: #34d399;
   font-weight: 700;
 }
 
@@ -866,17 +866,17 @@ html, body {
 }
 
 .hl-el-quantum {
-  color: #7c7bff;
+  color: #6366f1;
   font-weight: 700;
 }
 
 .hl-el-imaginary {
-  color: #f4d258;
+  color: #facc15;
   font-weight: 700;
 }
 
 .hl-el-true {
-  color: #f472b6;
+  color: #67e8f9;
   font-weight: 700;
 }
 
@@ -2123,7 +2123,7 @@ html, body {
   }
 
   .app-main {
-    padding: 20px 14px 64px;
+    padding: 16px 14px 64px;
   }
 
   .toolbar-right {

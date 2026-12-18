@@ -1,54 +1,68 @@
-const STARRAILRES_BASES = [
+const DATA_BASES = [
   'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/',
   'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/'
 ];
 
-const CACHE_PREFIX = 'honkai_deck_cache_v1_';
-const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 3; // 3 dias
+const COMPACT_CACHE_PREFIX = 'honkai_deck_norm_v3_';
+const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 5; // 5 dias
+
+// Limpa caches antigos pesados da v1/v2 automaticamente para liberar espaço
+(function cleanupLegacyCache() {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('honkai_deck_cache_v1_'))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch (_) {}
+})();
 
 export function getAssetUrl(relativePath, fallback = false) {
   if (!relativePath) return '';
   const clean = relativePath.replace(/^\/+/, '');
-  return (fallback ? STARRAILRES_BASES[1] : STARRAILRES_BASES[0]) + clean;
+  return (fallback ? DATA_BASES[1] : DATA_BASES[0]) + clean;
 }
 
-async function fetchJsonWithFallback(relativePath) {
+async function fetchWithTimeout(url, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function fetchCatalogJson(relativePath) {
   let lastErr;
-  for (const base of STARRAILRES_BASES) {
+  for (const base of DATA_BASES) {
     try {
-      const res = await fetch(base + relativePath, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
+      return await fetchWithTimeout(base + relativePath, 12000);
     } catch (err) {
       lastErr = err;
     }
   }
-  throw lastErr || new Error(`Falha ao carregar ${relativePath}`);
+  throw lastErr || new Error('Tempo limite excedido ao baixar os dados.');
 }
 
-export async function loadStarRailResJson(relativePath, { forceRefresh = false } = {}) {
-  const cacheKey = CACHE_PREFIX + relativePath;
-  if (!forceRefresh) {
-    try {
-      const raw = localStorage.getItem(cacheKey);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Date.now() - parsed.ts < CACHE_TTL_MS && parsed.data) {
-          return parsed.data;
-        }
-      }
-    } catch (_) {
-      // Ignora cache corrompido
-    }
-  }
-
-  const data = await fetchJsonWithFallback(relativePath);
+export function readCompactCache(key) {
   try {
-    localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data }));
+    const raw = localStorage.getItem(COMPACT_CACHE_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Date.now() - parsed.ts < CACHE_TTL_MS && parsed.data) {
+      return parsed.data;
+    }
+  } catch (_) {}
+  return null;
+}
+
+export function writeCompactCache(key, data) {
+  try {
+    localStorage.setItem(COMPACT_CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data }));
   } catch (_) {
-    // Se localStorage estiver cheio, segue em memória
+    // Se armazenamento local estiver cheio, continua apenas em memória
   }
-  return data;
 }
 
 export async function loadLocalJson(path) {
@@ -58,9 +72,11 @@ export async function loadLocalJson(path) {
 }
 
 export function clearCatalogCache() {
-  Object.keys(localStorage)
-    .filter((k) => k.startsWith(CACHE_PREFIX))
-    .forEach((k) => localStorage.removeItem(k));
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(COMPACT_CACHE_PREFIX) || k.startsWith('honkai_deck_cache_'))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch (_) {}
 }
 
 export function loadAccountData() {
@@ -72,7 +88,7 @@ export function loadAccountData() {
     version: 1,
     updatedAt: null,
     uid: '',
-    relicVault: [], // [{ id, setId, slot, mainStat, level, subs: [] }]
+    relicVault: [],
     characters: {},
     cones: {},
     goals: []

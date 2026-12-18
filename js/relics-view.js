@@ -1,4 +1,10 @@
-import { getAssetUrl, loadLocalJson, loadStarRailResJson } from './data-loader.js';
+import {
+  fetchCatalogJson,
+  getAssetUrl,
+  loadLocalJson,
+  readCompactCache,
+  writeCompactCache
+} from './data-loader.js';
 
 const SLOT_ORDER = ['HEAD', 'HAND', 'BODY', 'FOOT', 'NECK', 'OBJECT'];
 const SLOT_LABELS_PT = {
@@ -34,29 +40,41 @@ export function createRelicsController({ getAccount, openDrawer }) {
   let allSets = [];
   let relicRules = {};
   let activeType = 'cavern';
-  let sortNewestFirst = true;
+  let sortMode = 'newest'; // 'newest' | 'classic' | 'name'
+  let scopeFilter = 'all'; // 'all' | 'motor' | 'vault'
   let searchQuery = '';
+  let loadPromise = null;
 
   const gridEl = document.getElementById('relics-grid');
   const statusEl = document.getElementById('relics-status');
   const countCavernEl = document.getElementById('count-cavern');
   const countPlanarEl = document.getElementById('count-planar');
   const searchInput = document.getElementById('relic-search-input');
-  const sortBtn = document.getElementById('btn-sort-relics');
-  const sortLabel = document.getElementById('sort-relics-label');
 
-  function setStatus(message = '', isError = false) {
+  const filterBtn = document.getElementById('btn-relic-filters');
+  const filterPanel = document.getElementById('relic-filter-panel');
+  const filterBadge = document.getElementById('relic-filter-badge');
+  const activeChipsEl = document.getElementById('relic-active-chips');
+
+  function setStatus(message = '', isError = false, showRetry = false) {
     if (!message) {
       statusEl.hidden = true;
+      statusEl.innerHTML = '';
       return;
     }
     statusEl.hidden = false;
-    statusEl.textContent = message;
     statusEl.classList.toggle('is-error', isError);
+    statusEl.innerHTML = `
+      <span>${escapeHtml(message)}</span>
+      ${showRetry ? '<button class="btn-chip" id="btn-retry-relics" type="button">Tentar novamente</button>' : ''}
+    `;
+    statusEl.querySelector('#btn-retry-relics')?.addEventListener('click', () => {
+      load({ forceRefresh: true });
+    });
   }
 
   function renderSkeletons() {
-    gridEl.innerHTML = Array.from({ length: 8 }, () => '<div class="skeleton-card"></div>').join('');
+    gridEl.innerHTML = Array.from({ length: 6 }, () => '<div class="skeleton-card"></div>').join('');
   }
 
   function countVaultPiecesForSet(setId) {
@@ -97,10 +115,6 @@ export function createRelicsController({ getAccount, openDrawer }) {
         });
 
       const descList = Array.isArray(rawSet.desc) ? rawSet.desc.filter(Boolean) : [];
-      const searchable = normalizeText(
-        [rawSet.name, ...descList, ...pieces.map((p) => p.name)].join(' ')
-      );
-
       list.push({
         id: String(rawSet.id),
         numericId,
@@ -108,15 +122,54 @@ export function createRelicsController({ getAccount, openDrawer }) {
         icon: rawSet.icon || '',
         type: isPlanar ? 'planar' : 'cavern',
         desc: descList,
-        pieces,
-        searchable
+        pieces
       });
     }
-
     return list;
   }
 
+  function enrichSearchable(list) {
+    return list.map((s) => ({
+      ...s,
+      searchable: normalizeText([s.name, ...s.desc, ...s.pieces.map((p) => p.name)].join(' '))
+    }));
+  }
+
+  function syncFilterUI() {
+    filterPanel.querySelectorAll('[data-relic-sort]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.relicSort === sortMode);
+    });
+    filterPanel.querySelectorAll('[data-relic-scope]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.relicScope === scopeFilter);
+    });
+
+    const chips = [];
+    if (sortMode !== 'newest') {
+      const label = sortMode === 'classic' ? 'Ordem: Clássica' : 'Ordem: A–Z';
+      chips.push({ key: 'sort', label });
+    }
+    if (scopeFilter !== 'all') {
+      const label = scopeFilter === 'motor' ? 'Com regra no motor' : 'No meu cofre';
+      chips.push({ key: 'scope', label });
+    }
+
+    filterBadge.hidden = chips.length === 0;
+    filterBadge.textContent = String(chips.length);
+    filterBtn.classList.toggle('is-active', chips.length > 0 || !filterPanel.hidden);
+
+    if (!chips.length) {
+      activeChipsEl.hidden = true;
+      activeChipsEl.innerHTML = '';
+    } else {
+      activeChipsEl.hidden = false;
+      activeChipsEl.innerHTML = chips
+        .map((c) => `<button class="active-chip" data-clear-relic-chip="${c.key}" type="button">${escapeHtml(c.label)} &times;</button>`)
+        .join('');
+    }
+  }
+
   function render() {
+    syncFilterUI();
     const cavernTotal = allSets.filter((s) => s.type === 'cavern').length;
     const planarTotal = allSets.filter((s) => s.type === 'planar').length;
     countCavernEl.textContent = cavernTotal;
@@ -125,15 +178,24 @@ export function createRelicsController({ getAccount, openDrawer }) {
     const query = normalizeText(searchQuery.trim());
     const filtered = allSets
       .filter((s) => s.type === activeType)
+      .filter((s) => {
+        if (scopeFilter === 'motor') return Boolean(relicRules[s.id]);
+        if (scopeFilter === 'vault') return countVaultPiecesForSet(s.id) > 0;
+        return true;
+      })
       .filter((s) => !query || s.searchable.includes(query))
-      .sort((a, b) => (sortNewestFirst ? b.numericId - a.numericId : a.numericId - b.numericId));
+      .sort((a, b) => {
+        if (sortMode === 'name') return a.name.localeCompare(b.name, 'pt-BR');
+        if (sortMode === 'classic') return a.numericId - b.numericId;
+        return b.numericId - a.numericId;
+      });
 
     if (!filtered.length) {
       gridEl.innerHTML = '';
       setStatus(
         query
           ? `Nenhum conjunto encontrado para "${searchQuery}".`
-          : 'Nenhum conjunto disponível nesta categoria.'
+          : 'Nenhum conjunto encontrado com os filtros selecionados.'
       );
       return;
     }
@@ -148,27 +210,24 @@ export function createRelicsController({ getAccount, openDrawer }) {
         const piecesHtml = set.pieces
           .map(
             (p) =>
-              `<img class="relic-piece-mini" src="${getAssetUrl(p.icon)}" data-fallback="${getAssetUrl(p.icon, true)}" alt="${escapeHtml(p.name)}" title="${escapeHtml(p.slotLabel + ': ' + p.name)}" loading="lazy" />`
+              `<img class="relic-piece-mini" src="${getAssetUrl(p.icon)}" data-fallback="${getAssetUrl(p.icon, true)}" alt="${escapeHtml(p.name)}" title="${escapeHtml(p.slotLabel + ': ' + p.name)}" loading="lazy" decoding="async" />`
           )
           .join('');
 
         const effectsHtml = set.desc
-          .map((d, idx) => {
-            const label = idx === 0 ? '2p' : '4p';
-            return `
-              <div class="effect-line">
-                <span class="effect-tag">${label}</span>
-                <span>${highlightEffectText(d)}</span>
-              </div>
-            `;
-          })
+          .map((d, idx) => `
+            <div class="effect-line">
+              <span class="effect-tag">${idx === 0 ? '2p' : '4p'}</span>
+              <span>${highlightEffectText(d)}</span>
+            </div>
+          `)
           .join('');
 
         return `
           <button class="relic-card" type="button" data-set-id="${set.id}">
             <div class="relic-card-top">
               <div class="relic-set-thumb">
-                <img src="${getAssetUrl(set.icon)}" data-fallback="${getAssetUrl(set.icon, true)}" alt="" loading="lazy" />
+                <img src="${getAssetUrl(set.icon)}" data-fallback="${getAssetUrl(set.icon, true)}" alt="" loading="lazy" decoding="async" />
               </div>
               <div class="relic-header-meta">
                 <div class="relic-meta-row">
@@ -192,9 +251,7 @@ export function createRelicsController({ getAccount, openDrawer }) {
       img.addEventListener(
         'error',
         () => {
-          if (img.dataset.fallback && img.src !== img.dataset.fallback) {
-            img.src = img.dataset.fallback;
-          }
+          if (img.dataset.fallback && img.src !== img.dataset.fallback) img.src = img.dataset.fallback;
         },
         { once: true }
       );
@@ -245,7 +302,7 @@ export function createRelicsController({ getAccount, openDrawer }) {
       : `
         <div class="drawer-box">
           <p class="muted" style="margin:0;">
-            Efeito padrão lido automaticamente do catálogo oficial. Regras condicionais extras podem ser adicionadas em <code>data/relic_rules.json</code>.
+            Efeito padrão carregado no catálogo. Regras condicionais extras ficam registradas no motor de combate.
           </p>
         </div>
       `;
@@ -255,7 +312,7 @@ export function createRelicsController({ getAccount, openDrawer }) {
       : `
         <div class="drawer-box">
           <p class="muted" style="margin:0;">
-            Nenhuma peça deste conjunto no seu cofre ainda. Quando importarmos seu Scanner JSON ou cadastrarmos builds, suas peças aparecerão listadas aqui.
+            Nenhuma peça deste conjunto no seu cofre ainda. Quando importarmos seu Scanner JSON ou cadastrarmos builds, suas peças aparecerão aqui.
           </p>
         </div>
       `;
@@ -267,7 +324,7 @@ export function createRelicsController({ getAccount, openDrawer }) {
       title: set.name,
       bodyHtml: `
         <div>
-          <h3 class="drawer-section-title">Efeitos Oficiais</h3>
+          <h3 class="drawer-section-title">Efeitos do Conjunto</h3>
           <div class="drawer-box">${effectsHtml}</div>
         </div>
         <div>
@@ -275,7 +332,7 @@ export function createRelicsController({ getAccount, openDrawer }) {
           <div class="pieces-detail-grid">${piecesHtml}</div>
         </div>
         <div>
-          <h3 class="drawer-section-title">Regras do Motor (Cérebro)</h3>
+          <h3 class="drawer-section-title">Regras do Motor</h3>
           ${ruleHtml}
         </div>
         <div>
@@ -286,6 +343,13 @@ export function createRelicsController({ getAccount, openDrawer }) {
     });
   }
 
+  function closeFilterPanel() {
+    filterPanel.hidden = true;
+    filterBtn.setAttribute('aria-expanded', 'false');
+    syncFilterUI();
+  }
+
+  // Eventos de UI
   document.querySelectorAll('[data-relic-type]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeType = btn.dataset.relicType;
@@ -303,10 +367,49 @@ export function createRelicsController({ getAccount, openDrawer }) {
     render();
   });
 
-  sortBtn.addEventListener('click', () => {
-    sortNewestFirst = !sortNewestFirst;
-    sortLabel.textContent = sortNewestFirst ? 'Mais recentes' : 'Ordem clássica';
+  filterBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const willOpen = filterPanel.hidden;
+    filterPanel.hidden = !willOpen;
+    filterBtn.setAttribute('aria-expanded', String(willOpen));
+    syncFilterUI();
+  });
+
+  filterPanel.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const sortOpt = e.target.closest('[data-relic-sort]');
+    if (sortOpt) {
+      sortMode = sortOpt.dataset.relicSort;
+      render();
+      return;
+    }
+    const scopeOpt = e.target.closest('[data-relic-scope]');
+    if (scopeOpt) {
+      scopeFilter = scopeOpt.dataset.relicScope;
+      render();
+    }
+  });
+
+  document.getElementById('btn-relic-filters-reset')?.addEventListener('click', () => {
+    sortMode = 'newest';
+    scopeFilter = 'all';
     render();
+  });
+
+  document.getElementById('btn-relic-filters-close')?.addEventListener('click', closeFilterPanel);
+
+  activeChipsEl.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-clear-relic-chip]');
+    if (!chip) return;
+    if (chip.dataset.clearRelicChip === 'sort') sortMode = 'newest';
+    if (chip.dataset.clearRelicChip === 'scope') scopeFilter = 'all';
+    render();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!filterPanel.hidden && !filterPanel.contains(e.target) && !filterBtn.contains(e.target)) {
+      closeFilterPanel();
+    }
   });
 
   gridEl.addEventListener('click', (e) => {
@@ -315,24 +418,47 @@ export function createRelicsController({ getAccount, openDrawer }) {
   });
 
   async function load({ forceRefresh = false } = {}) {
-    renderSkeletons();
-    setStatus('Carregando catálogo oficial em PT-BR do StarRailRes...');
-    try {
-      const [setsObj, relicsObj, rulesObj] = await Promise.all([
-        loadStarRailResJson('index_new/pt/relic_sets.json', { forceRefresh }),
-        loadStarRailResJson('index_new/pt/relics.json', { forceRefresh }),
-        loadLocalJson('./data/relic_rules.json').catch(() => ({ sets: {} }))
-      ]);
+    if (loadPromise && !forceRefresh) return loadPromise;
 
-      relicRules = rulesObj.sets || {};
-      allSets = buildNormalizedSets(setsObj, relicsObj);
-      render();
-      return { totalSets: allSets.length };
-    } catch (err) {
-      gridEl.innerHTML = '';
-      setStatus(`Não foi possível carregar o StarRailRes agora (${err.message}). Verifique sua conexão e tente atualizar o cache.`, true);
-      return { totalSets: 0 };
-    }
+    loadPromise = (async () => {
+      const rulesPromise = loadLocalJson('./data/relic_rules.json').catch(() => ({ sets: {} }));
+
+      if (!forceRefresh) {
+        const cached = readCompactCache('relics');
+        if (cached && Array.isArray(cached) && cached.length) {
+          const rulesObj = await rulesPromise;
+          relicRules = rulesObj.sets || {};
+          allSets = enrichSearchable(cached);
+          render();
+          return { totalSets: allSets.length };
+        }
+      }
+
+      renderSkeletons();
+      setStatus('Carregando catálogo de Relíquias e Ornamentos...');
+      try {
+        const [setsObj, relicsObj, rulesObj] = await Promise.all([
+          fetchCatalogJson('index_new/pt/relic_sets.json'),
+          fetchCatalogJson('index_new/pt/relics.json'),
+          rulesPromise
+        ]);
+
+        relicRules = rulesObj.sets || {};
+        const compact = buildNormalizedSets(setsObj, relicsObj);
+        writeCompactCache('relics', compact);
+        allSets = enrichSearchable(compact);
+        render();
+        return { totalSets: allSets.length };
+      } catch (err) {
+        gridEl.innerHTML = '';
+        setStatus(`Não foi possível carregar os conjuntos agora (${err.message}).`, true, true);
+        return { totalSets: 0 };
+      } finally {
+        loadPromise = null;
+      }
+    })();
+
+    return loadPromise;
   }
 
   return { load, render };

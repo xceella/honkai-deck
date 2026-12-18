@@ -10,7 +10,6 @@ import { createConesController } from './cones-view.js';
 
 let account = loadAccountData();
 
-// Gaveta lateral compartilhada entre Relíquias, Cones e futuras abas
 const drawerEl = document.getElementById('detail-drawer');
 const backdropEl = document.getElementById('drawer-backdrop');
 const drawerIconEl = document.getElementById('drawer-icon');
@@ -78,7 +77,7 @@ function switchTab(tabName) {
     history.replaceState(null, '', `#${valid}`);
   }
 
-  if (valid === 'cones' && !conesController.isLoaded()) {
+  if (valid === 'cones') {
     conesController.load();
   }
 }
@@ -170,7 +169,7 @@ async function bootstrap() {
     const metaEl = document.getElementById('sync-catalog-meta');
     if (verEl && manifest.catalogVersion) verEl.textContent = `v${manifest.catalogVersion}`;
     if (metaEl) {
-      metaEl.textContent = `Versão ${manifest.catalogVersion} • Fonte: ${manifest.source} (PT-BR)`;
+      metaEl.textContent = `Catálogo v${manifest.catalogVersion} • Português (BR)`;
     }
   } catch (_) {}
 

@@ -1,9 +1,9 @@
 :root {
   --bg-deep: #060914;
   --bg-mid: #0b1126;
-  --bg-surface: rgba(13, 20, 42, 0.72);
-  --bg-surface-strong: rgba(15, 22, 46, 0.88);
-  --bg-surface-hover: rgba(22, 32, 64, 0.82);
+  --bg-surface: rgba(13, 20, 42, 0.78);
+  --bg-card: rgba(11, 17, 36, 0.86);
+  --bg-card-hover: rgba(18, 27, 56, 0.94);
 
   --gold: #d9b872;
   --gold-bright: #f2dfb3;
@@ -67,8 +67,8 @@ html, body {
 .nebula {
   position: absolute;
   border-radius: 50%;
-  filter: blur(88px);
-  opacity: 0.42;
+  filter: blur(84px);
+  opacity: 0.4;
   mix-blend-mode: screen;
   will-change: transform;
 }
@@ -79,7 +79,7 @@ html, body {
   top: -18vw;
   left: -12vw;
   background: radial-gradient(circle, rgba(56, 98, 224, 0.58) 0%, rgba(110, 62, 198, 0.28) 46%, transparent 72%);
-  animation: nebulaFloatA 34s ease-in-out infinite alternate;
+  animation: nebulaFloatA 36s ease-in-out infinite alternate;
 }
 
 .nebula-2 {
@@ -88,7 +88,7 @@ html, body {
   top: 8vh;
   right: -16vw;
   background: radial-gradient(circle, rgba(168, 74, 196, 0.45) 0%, rgba(226, 96, 168, 0.22) 44%, transparent 72%);
-  animation: nebulaFloatB 40s ease-in-out infinite alternate;
+  animation: nebulaFloatB 42s ease-in-out infinite alternate;
 }
 
 .nebula-3 {
@@ -97,7 +97,7 @@ html, body {
   bottom: -16vw;
   left: 18vw;
   background: radial-gradient(circle, rgba(46, 174, 206, 0.34) 0%, rgba(72, 108, 220, 0.22) 48%, transparent 74%);
-  animation: nebulaFloatA 46s ease-in-out infinite alternate-reverse;
+  animation: nebulaFloatA 48s ease-in-out infinite alternate-reverse;
 }
 
 .nebula-4 {
@@ -105,18 +105,18 @@ html, body {
   height: 32vw;
   top: 34vh;
   left: 32vw;
-  opacity: 0.22;
+  opacity: 0.2;
   background: radial-gradient(circle, rgba(217, 184, 114, 0.36) 0%, rgba(217, 184, 114, 0.08) 48%, transparent 72%);
 }
 
 @keyframes nebulaFloatA {
   from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(3%, 4%, 0) scale(1.07); }
+  to   { transform: translate3d(3%, 4%, 0) scale(1.06); }
 }
 
 @keyframes nebulaFloatB {
   from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(-4%, 3%, 0) scale(1.06); }
+  to   { transform: translate3d(-4%, 3%, 0) scale(1.05); }
 }
 
 #starfield-canvas {
@@ -133,13 +133,13 @@ html, body {
 }
 
 /* =========================================================
-   Superfícies de Vidro
+   Superfícies de Vidro (apenas em containers principais)
    ========================================================= */
 .glass-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-gold);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 12px 36px rgba(3, 6, 16, 0.45), inset 0 1px 0 rgba(242, 223, 179, 0.08);
 }
 
@@ -150,10 +150,10 @@ html, body {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(7, 11, 24, 0.78);
+  background: rgba(7, 11, 24, 0.84);
   border-bottom: 1px solid var(--border-gold);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .topbar-inner {
@@ -308,7 +308,7 @@ html, body {
 
 .btn-chip {
   padding: 8px 14px;
-  background: rgba(15, 22, 46, 0.72);
+  background: rgba(15, 22, 46, 0.78);
   border: 1px solid var(--border-gold);
   color: var(--text-primary);
 }
@@ -319,9 +319,26 @@ html, body {
 }
 
 .btn-chip.is-active {
-  background: rgba(92, 225, 230, 0.14);
-  border-color: rgba(92, 225, 230, 0.45);
-  color: var(--cyan);
+  background: rgba(217, 184, 114, 0.18);
+  border-color: var(--border-gold-strong);
+  color: var(--gold-bright);
+}
+
+.btn-link {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 4px;
+}
+
+.btn-link:hover {
+  color: var(--gold-bright);
+  text-decoration: underline;
 }
 
 .btn-file {
@@ -336,7 +353,7 @@ html, body {
   z-index: 1;
   max-width: 1320px;
   margin: 0 auto;
-  padding: 32px 20px 72px;
+  padding: 28px 20px 72px;
 }
 
 .tab-view {
@@ -345,16 +362,16 @@ html, body {
 
 .tab-view.is-active {
   display: block;
-  animation: fadeUp 0.24s ease;
+  animation: fadeUp 0.2s ease;
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(5px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 .section-header {
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .section-eyebrow {
@@ -368,7 +385,7 @@ html, body {
 .section-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-size: clamp(2rem, 3.2vw, 2.7rem);
   font-weight: 700;
   line-height: 1.1;
   color: var(--text-primary);
@@ -383,9 +400,11 @@ html, body {
 }
 
 /* =========================================================
-   Toolbar do Catálogo
+   Toolbar do Catálogo + Popover de Filtros
    ========================================================= */
 .catalog-toolbar {
+  position: relative;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -393,21 +412,7 @@ html, body {
   gap: 14px;
   padding: 12px 16px;
   border-radius: var(--radius-md);
-  margin-bottom: 22px;
-}
-
-.catalog-toolbar-stacked {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-}
-
-.toolbar-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .segmented-control {
@@ -451,9 +456,9 @@ html, body {
   color: var(--gold-bright);
 }
 
-.seg-count {
+.seg-count, .opt-count {
   font-size: 0.72rem;
-  padding: 2px 7px;
+  padding: 1px 7px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   color: inherit;
@@ -470,8 +475,19 @@ html, body {
   gap: 10px;
   flex: 1;
   justify-content: flex-end;
-  min-width: 260px;
-  flex-wrap: wrap;
+  min-width: 240px;
+}
+
+.toolbar-right-compact {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.toolbar-counter {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .search-box {
@@ -480,13 +496,17 @@ html, body {
   gap: 10px;
   flex: 1;
   max-width: 440px;
-  min-width: 210px;
+  min-width: 200px;
   padding: 9px 14px;
   border-radius: 999px;
-  background: rgba(6, 9, 20, 0.62);
+  background: rgba(6, 9, 20, 0.65);
   border: 1px solid rgba(217, 184, 114, 0.2);
   color: var(--text-secondary);
   transition: border-color 0.18s ease;
+}
+
+.search-box-wide {
+  max-width: 560px;
 }
 
 .search-box:focus-within {
@@ -508,56 +528,126 @@ html, body {
   color: var(--text-muted);
 }
 
-/* Barra de Filtros de Caminho */
-.path-filter-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding-top: 10px;
-  border-top: 1px solid rgba(217, 184, 114, 0.12);
+/* Popover de Filtros */
+.filter-popover-wrap {
+  position: relative;
 }
 
-.path-pill {
+.filter-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(380px, calc(100vw - 28px));
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 15, 34, 0.96);
+  border: 1px solid var(--border-gold-strong);
+  box-shadow: 0 22px 50px rgba(2, 4, 12, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  z-index: 35;
+}
+
+.filter-panel-wide {
+  width: min(500px, calc(100vw - 28px));
+}
+
+.filter-panel[hidden] {
+  display: none;
+}
+
+.filter-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.filter-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.filter-opt {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
+  gap: 6px;
+  padding: 7px 12px;
   border-radius: 999px;
-  background: rgba(6, 9, 20, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.81rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: all 0.15s ease;
 }
 
-.path-pill img {
-  width: 18px;
-  height: 18px;
+.filter-opt img {
+  width: 17px;
+  height: 17px;
   object-fit: contain;
-  opacity: 0.85;
 }
 
-.path-pill:hover {
+.filter-opt:hover {
   color: var(--text-primary);
   border-color: var(--border-gold);
 }
 
-.path-pill.is-active {
-  background: rgba(217, 184, 114, 0.16);
+.filter-opt.is-active {
+  background: rgba(217, 184, 114, 0.18);
   border-color: var(--border-gold-strong);
   color: var(--gold-bright);
 }
 
-.path-pill.is-active img {
-  opacity: 1;
+.filter-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid rgba(217, 184, 114, 0.14);
+}
+
+/* Barra de Chips de Filtros Ativos */
+.active-filters-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.active-filters-bar[hidden] {
+  display: none;
+}
+
+.active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(217, 184, 114, 0.14);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-bright);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.active-chip:hover {
+  border-color: var(--border-gold-strong);
+  background: rgba(217, 184, 114, 0.22);
 }
 
 /* =========================================================
-   Grade de Relíquias e Ornamentos (2 Colunas estilo SRS)
+   Grade de Relíquias e Ornamentos (2 Colunas)
    ========================================================= */
 .relics-grid {
   display: grid;
@@ -572,22 +662,21 @@ html, body {
   gap: 14px;
   padding: 18px 20px;
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: var(--bg-card);
   border: 1px solid var(--border-gold);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   cursor: pointer;
   text-align: left;
   color: inherit;
   font-family: inherit;
-  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: 196px;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .relic-card:hover {
   transform: translateY(-2px);
   border-color: var(--border-gold-strong);
-  background: var(--bg-surface-hover);
-  box-shadow: 0 14px 34px rgba(4, 8, 22, 0.55);
+  background: var(--bg-card-hover);
 }
 
 .relic-card-top {
@@ -730,7 +819,7 @@ html, body {
 }
 
 /* =========================================================
-   Grade de Cones de Luz (Compacta Horizontal)
+   Grade de Cones de Luz (Leve e Rápida)
    ========================================================= */
 .cones-grid {
   display: grid;
@@ -745,16 +834,16 @@ html, body {
   gap: 14px;
   padding: 14px 16px;
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: var(--bg-card);
   border: 1px solid var(--border-gold);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   cursor: pointer;
   text-align: left;
   color: inherit;
   font-family: inherit;
   overflow: hidden;
-  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: 122px;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .cone-card::before {
@@ -775,13 +864,12 @@ html, body {
 .cone-card:hover {
   transform: translateY(-2px);
   border-color: var(--border-gold-strong);
-  background: var(--bg-surface-hover);
-  box-shadow: 0 14px 32px rgba(4, 8, 22, 0.55);
+  background: var(--bg-card-hover);
 }
 
 .cone-thumb {
-  width: 66px;
-  height: 82px;
+  width: 64px;
+  height: 80px;
   flex-shrink: 0;
   border-radius: 12px;
   background: radial-gradient(circle at 50% 30%, rgba(217, 184, 114, 0.18), rgba(6, 9, 20, 0.78));
@@ -875,6 +963,16 @@ html, body {
 .cone-stats-row strong {
   color: var(--text-primary);
   font-weight: 600;
+}
+
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.load-more-wrap[hidden] {
+  display: none;
 }
 
 /* =========================================================
@@ -1009,6 +1107,11 @@ html, body {
    Status / Placeholders / Skeleton
    ========================================================= */
 .status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
   padding: 14px 18px;
   border-radius: var(--radius-sm);
   background: rgba(217, 184, 114, 0.1);
@@ -1018,6 +1121,10 @@ html, body {
   font-size: 0.9rem;
 }
 
+.status-banner[hidden] {
+  display: none;
+}
+
 .status-banner.is-error {
   background: rgba(248, 113, 113, 0.12);
   border-color: rgba(248, 113, 113, 0.4);
@@ -1025,7 +1132,7 @@ html, body {
 }
 
 .skeleton-card {
-  height: 152px;
+  height: 128px;
   border-radius: var(--radius-md);
   background: linear-gradient(100deg, rgba(15, 22, 46, 0.6) 30%, rgba(30, 42, 82, 0.65) 50%, rgba(15, 22, 46, 0.6) 70%);
   background-size: 200% 100%;
@@ -1083,7 +1190,7 @@ html, body {
   z-index: 50;
   display: flex;
   flex-direction: column;
-  background: rgba(10, 15, 34, 0.94);
+  background: rgba(10, 15, 34, 0.96);
   border-left: 1px solid var(--border-gold-strong);
   transform: translateX(102%);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1349,10 +1456,12 @@ html, body {
   .toolbar-right {
     width: 100%;
     min-width: 0;
+    justify-content: space-between;
   }
 
-  .search-box {
+  .search-box, .search-box-wide {
     max-width: none;
+    width: 100%;
   }
 
   .cones-grid {

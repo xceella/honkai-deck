@@ -1,0 +1,888 @@
+{
+  "version": "1.0.0",
+  "part": 1,
+  "characters": {
+    "1001": {
+      "pros": [
+        "Concede um escudo resistente para um aliado.",
+        "Pode aplicar Congelamento em vários inimigos com boa consistência.",
+        "Consegue adaptar seu papel conforme o andamento da luta.",
+        "A Perícia limpa 1 penalidade do aliado.",
+        "O escudo aumenta a chance de o alvo receber ataques."
+      ],
+      "cons": [
+        "Tem dificuldade para segurar a equipe inteira sozinha como única sustentação.",
+        "O aumento de provocação não garante que os inimigos acertarão o alvo desejado.",
+        "Inimigos imunes a Congelamento reduzem muito o valor do kit.",
+        "Existem opções superiores para cada nicho que ela ocupa.",
+        "Quando o time fica sob pressão, renovar escudos toda hora drena muitos Pontos de Perícia."
+      ]
+    },
+    "1002": {
+      "pros": [
+        "Possui VEL base alta.",
+        "Conta com o raro bônus de PEN de RES a Vento no próprio kit."
+      ],
+      "cons": [
+        "Dominar a rotação exige bastante prática.",
+        "Precisa de um aliado aplicando habilidade nele para ativar o Talento.",
+        "Sem dano em área, depende de parceiros contra grupos de inimigos."
+      ]
+    },
+    "1003": {
+      "pros": [
+        "Causa alto dano em área.",
+        "Funciona tanto em builds de CRIT quanto de Superquebra.",
+        "Brilha contra invocadores e ondas contínuas de inimigos.",
+        "Divide muito bem o papel de dano como segundo DPS.",
+        "Tem um dos maiores ATQ base de todo o elenco."
+      ],
+      "cons": [
+        "Perde bastante rendimento contra alvos isolados.",
+        "Exige alto investimento para competir com outros carries.",
+        "Inimigos resistentes à Quebra de Fraqueza reduzem muito sua eficiência."
+      ]
+    },
+    "1004": {
+      "pros": [
+        "Encaixa em uma variedade incomum de funções e composições.",
+        "Aplica Lentidão forte e atraso de ação consistente.",
+        "Reduz significativamente a DEF em área.",
+        "Atacar inimigos penalizados por ele concede bônus de dano acumulável aos aliados.",
+        "Seus ataques possuem multiplicadores altos.",
+        "A penalidade mais importante do kit não pode ser resistida pelos inimigos.",
+        "Por estar no banner padrão, é mais acessível de obter.",
+        "Seus Eidolons entregam ótimos ganhos com investimento extra.",
+        "É considerado um dos melhores resultados possíveis ao perder o 50/50."
+      ],
+      "cons": [
+        "É difícil de pilotar no nível máximo.",
+        "Consome muitos Pontos de Perícia e Energia.",
+        "Lentidões e atrasos fora de hora podem atrapalhar o ritmo do time.",
+        "Exige atributos pesados e alto investimento em relíquias."
+      ]
+    },
+    "1005": {
+      "pros": [
+        "É a principal habilitadora de times de Dano Contínuo (DoT).",
+        "Detona DoTs ativos imediatamente para gerar picos altos de dano.",
+        "Concede +100% de ATQ passivamente para aliados que atingem 75% de Acerto de Efeito.",
+        "Não precisa investir em atributos de CRIT.",
+        "Seu melhor Cone de Luz pode ser obtido gratuitamente."
+      ],
+      "cons": [
+        "O próprio DoT contribui pouco, deixando-a dependente de parceiros de DoT mais fortes.",
+        "A meta de VEL ideal é muito exigente.",
+        "Sua rotação consome bastante Pontos de Perícia."
+      ]
+    },
+    "1006": {
+      "pros": [
+        "Suporta quase qualquer equipe através de penalidades fortes.",
+        "Reduz drasticamente a DEF inimiga.",
+        "Implanta Fraquezas de forma confiável e espalha os efeitos entre os inimigos.",
+        "Contribui com dano secundário acima do esperado contra grupos.",
+        "Concede forte PEN de RES correspondente às Fraquezas que implanta.",
+        "Mantém boa regeneração de Energia.",
+        "Compete de perto com os principais suportes do jogo."
+      ],
+      "cons": [
+        "Depende de bom Acerto de Efeito para garantir todas as penalidades contra chefes de alta RES."
+      ]
+    },
+    "1008": {
+      "pros": [
+        "Consegue atacar usando a Perícia sem gastar Pontos de Perícia da equipe."
+      ],
+      "cons": [
+        "Tem a menor DEF base do elenco, ficando extremamente frágil.",
+        "Não possui autocura consistente como o Blade.",
+        "Depende obrigatoriamente de escudos para sobreviver com PV baixo e maximizar o dano.",
+        "Oferece pouco retorno prático pelos recursos investidos."
+      ]
+    },
+    "1009": {
+      "pros": [
+        "Encaixa em diversos tipos de equipe.",
+        "A Suprema concede um grande aumento de VEL para todo o time.",
+        "Reduz muita Tenacidade para uma unidade de suporte.",
+        "Funciona bem em composições com dois DPS.",
+        "Aceita várias builds e rotações diferentes."
+      ],
+      "cons": [
+        "Os ricochetes aleatórios da Perícia podem dificultar o acúmulo de cargas.",
+        "Manter os acúmulos altos pode pesar no orçamento de Pontos de Perícia.",
+        "Suportes 5★ assumiram a maioria dos espaços onde ela brilhava."
+      ]
+    },
+    "1013": {
+      "pros": [
+        "Excelente contra grupos e ainda entrega bons resultados contra 2 ou 3 inimigos.",
+        "Reduz grande quantidade de Tenacidade em área.",
+        "Os Ataques Extras do Talento fazem dela uma ótima segunda DPS.",
+        "Todos os seus Eidolons podem ser obtidos gratuitamente."
+      ],
+      "cons": [
+        "Seu dano despenca contra um único alvo.",
+        "Sem alvos para ativar os giros, reduz pouca Tenacidade.",
+        "Possui atributos base baixos.",
+        "Sua curva de evolução é desigual e boa parte da força só chega tarde."
+      ]
+    },
+    "1014": {
+      "pros": [
+        "Entrega resultados competitivos em todos os modos de fim de jogo.",
+        "A Suprema concentra um dano explosivo altíssimo.",
+        "Recebe muitos atributos de CRIT direto do próprio kit.",
+        "Permite acumular Energia excedente e escolher o melhor momento de gastar.",
+        "Funciona bem com grande variedade de suportes.",
+        "Avança a própria ação e recupera muita Energia.",
+        "Apesar de ser da Destruição, conta com dois ataques que atingem todos os inimigos.",
+        "Reduz muita Tenacidade mesmo sem ser focada em Quebra."
+      ],
+      "cons": [
+        "É difícil de dominar e o combate automático joga mal com o kit dela.",
+        "Seu time de maior desempenho é caro.",
+        "Grupos grandes podem desviar os ricochetes da Suprema para inimigos secundários.",
+        "Algumas composições sofrem para sustentar o gasto de Pontos de Perícia.",
+        "Por ser de colaboração, a disponibilidade do banner é limitada."
+      ]
+    },
+    "1015": {
+      "pros": [
+        "Excelente para concentrar dano pesado em um único alvo.",
+        "Pode lançar até 5 Perícias em uma única rodada.",
+        "O próprio kit amplifica fortemente seus ataques.",
+        "Gerencia Energia com muita eficiência.",
+        "Consegue drenar enorme quantidade de Tenacidade em uma única rodada.",
+        "Encaixa em diversas composições.",
+        "Multiplicadores altos fazem dele um ótimo receptor de buffs e penalidades inimigas."
+      ],
+      "cons": [
+        "Consome Pontos de Perícia muito rápido, pedindo geradores de SP e aumento de limite.",
+        "O foco exclusivo em alvo único pesa em lutas contra grupos.",
+        "Por ser de colaboração, a disponibilidade do banner é limitada."
+      ]
+    },
+    "1101": {
+      "pros": [
+        "Aumenta significativamente o poder ofensivo da equipe.",
+        "A Perícia avança a ação de um aliado em 100%.",
+        "Suporta vários estilos de rotação e ajuste de VEL.",
+        "Seus Eidolons trazem ganhos muito relevantes."
+      ],
+      "cons": [
+        "O buff de 1 rodada da Perícia expira cedo demais para certos carries.",
+        "O consumo de Pontos de Perícia é pesado antes do E1.",
+        "Exige bom domínio de ordem de turnos e gerenciamento de recursos."
+      ]
+    },
+    "1102": {
+      "pros": [
+        "Lida surpreendentemente bem com grupos para uma unidade da Caça.",
+        "Possui a maior VEL base do elenco.",
+        "Derrotar inimigos concede turnos extras com frequência.",
+        "Ganha fortes auto-buffs, incluindo PEN de RES.",
+        "Combina bem com praticamente qualquer suporte.",
+        "Pode aparecer ao perder o 50/50.",
+        "Escala muito bem com o domínio do jogador sobre a rotação e os turnos."
+      ],
+      "cons": [
+        "A mecânica de Ressurgimento torna lutas contra um chefe isolado mais difíceis.",
+        "Otimizar seu jogo no limite é muito exigente.",
+        "Precisa de abates para embalar, podendo começar devagar.",
+        "Depende fortemente da Suprema para fechar ciclos."
+      ]
+    },
+    "1103": {
+      "pros": [
+        "Talento e DoT mantêm um dano constante.",
+        "A Perícia em explosão aumenta a redução de Tenacidade no alvo principal.",
+        "Consegue manter Choque ativo indefinidamente.",
+        "Custo baixo de Energia permite usar a Suprema com frequência."
+      ],
+      "cons": [
+        "Seu desempenho no pior cenário cai bastante.",
+        "A build ideal ainda precisa de CRIT mesmo usando DoT.",
+        "Pode ter dificuldade para aplicar Choque em 4 ou 5 inimigos ao mesmo tempo.",
+        "Os Eidolons fazem muita diferença para a fluidez do kit."
+      ]
+    },
+    "1104": {
+      "pros": [
+        "Precisa de poucos recursos para já ser útil.",
+        "Normalmente gera Pontos de Perícia sobrando.",
+        "Oferece escudos sólidos para toda a equipe.",
+        "Costuma regenerar Energia com boa eficiência.",
+        "É o melhor portador do Cone Tendência do Mercado Universal."
+      ],
+      "cons": [
+        "A proteção depende da Suprema, sofrendo muito contra drenagem de Energia.",
+        "Controle de grupo e DoTs pesados podem sobrecarregá-lo.",
+        "Seu Congelamento é inconsistente para contar como controle garantido.",
+        "VEL base baixa.",
+        "Aliados muito rápidos ou com avanço de ação esgotam a duração do escudo cedo."
+      ]
+    },
+    "1105": {
+      "pros": [
+        "Disponível gratuitamente para todas as contas.",
+        "O Talento garante boa cura de emergência em alvos com PV baixo.",
+        "Suprema com custo de Energia muito baixo.",
+        "Cumpre bem o papel no início e meio da progressão."
+      ],
+      "cons": [
+        "Kit básico sofre nos conteúdos mais difíceis de fim de jogo.",
+        "Outros curandeiros restauram bem mais PV.",
+        "Não consegue curar com frequência suficiente sob pressão pesada.",
+        "Quase toda alternativa de sustentação entrega mais utilidade geral."
+      ]
+    },
+    "1106": {
+      "pros": [
+        "Reduz fortemente a DEF de todos os inimigos em área.",
+        "Gera Pontos de Perícia de forma constante ao longo da luta.",
+        "A penalidade da Suprema pode ficar ativa quase 100% do tempo.",
+        "Encaixa em praticamente qualquer composição."
+      ],
+      "cons": [
+        "Para acompanhar outros debuffers, depende muito do Cone Resolução Brilha Como Pérolas de Suor."
+      ]
+    },
+    "1107": {
+      "pros": [
+        "Consegue atingir um teto de dano bem alto.",
+        "Aguenta muito dano para uma atacante.",
+        "A maioria dos ataques acontece fora do próprio turno, estendendo a duração de buffs."
+      ],
+      "cons": [
+        "Seu dano oscila bastante conforme o padrão dos inimigos.",
+        "Inimigos lentos ou passivos dão poucas janelas de contra-ataque."
+      ]
+    },
+    "1108": {
+      "pros": [
+        "Quebra Tenacidade de Vento com boa eficiência.",
+        "Seus DoTs entregam dano constante.",
+        "Os Eidolons trazem saltos de poder expressivos.",
+        "Pode gerar Pontos de Perícia quando a equipe precisa."
+      ],
+      "cons": [
+        "Leva um tempo para atingir seu pico de dano.",
+        "Exige bastante investimento para render bem.",
+        "Poucas opções gratuitas de Cone de Luz combinam com ele."
+      ]
+    },
+    "1109": {
+      "pros": [
+        "Causa dano respeitável em alvo único.",
+        "As próprias habilidades regeneram bastante Energia.",
+        "O rastro A6 avança sua ação, deixando-a mais rápida do que parece.",
+        "Reduz boa quantidade de Tenacidade contra um alvo."
+      ],
+      "cons": [
+        "Joga quase como Caça com explosão ocasional apesar de ser da Destruição.",
+        "Precisa que Queimadura entre no alvo para entregar o máximo.",
+        "Otimização extra acrescenta pouco além do desempenho base.",
+        "Existem opções mais versáteis para uso geral."
+      ]
+    },
+    "1110": {
+      "pros": [
+        "Restaura PV de toda a equipe com boa regularidade.",
+        "Melhora o desempenho da Yunli, principalmente sem o Cone Assinatura dela.",
+        "O rastro A6 transforma a Lynx em ótima geradora de Pontos de Perícia.",
+        "A Suprema limpa penalidades de todo o time.",
+        "É difícil de derrubar.",
+        "Supera a Natasha e é bem mais fácil de obter que opções 5★."
+      ],
+      "cons": [
+        "Precisa do rastro A6 para atingir sua eficiência real.",
+        "A limpeza em área ficar presa na Suprema pode faltar em momentos críticos.",
+        "Usar a cura de emergência cedo demais desperdiça rodadas de regeneração."
+      ]
+    },
+    "1111": {
+      "pros": [
+        "Causa alto dano contra um único inimigo.",
+        "Pode detonar o próprio Sangramento para antecipar o dano.",
+        "Futuros especialistas em Sangramento podem abrir novas duplas.",
+        "A Suprema aumenta o dano recebido pelo alvo, ajudando todo o time.",
+        "Não depende de atributos de CRIT, facilitando a build."
+      ],
+      "cons": [
+        "Sem ataques em área, ajuda pouco para limpar ondas antes do chefe.",
+        "O teto baseado no ATQ limita o Sangramento por PV máximo devido aos atributos base de 4★."
+      ]
+    },
+    "1112": {
+      "pros": [
+        "Excelente suporte ofensivo para times de Ataque Extra.",
+        "Oferece um multiplicador raro de vulnerabilidade a Ataque Extra.",
+        "Reduz Tenacidade acima da média.",
+        "Consegue adaptar a rotação e gastar poucos Pontos de Perícia.",
+        "Causa bom dano pessoal, especialmente ao lado de outros atacantes de Extra."
+      ],
+      "cons": [
+        "A escolha aleatória do alvo de Prova de Dívida pode atrapalhar.",
+        "Regenera Energia devagar.",
+        "Outros suportes entregam mais fora de times de Ataque Extra.",
+        "Seu dano pessoal cai bastante sem colegas de Ataque Extra.",
+        "Ataca apenas um inimigo por vez, limitando seu impacto em área."
+      ]
+    },
+    "1201": {
+      "pros": [
+        "Boa atacante versátil entre as personagens 4★.",
+        "Seus fortes auto-buffs de dano a tornam bastante autossuficiente."
+      ],
+      "cons": [
+        "Às vezes depende da Suprema para compensar azar nas peças.",
+        "Consome muita Energia e Pontos de Perícia.",
+        "Pede alto investimento e demora para atingir seu potencial.",
+        "Os auto-buffs altos reduzem o ganho relativo de buffs parecidos dos suportes."
+      ]
+    },
+    "1202": {
+      "pros": [
+        "Aumenta bastante o ATQ, o bônus de dano e o ritmo ofensivo do aliado.",
+        "Gera grande sobra de Pontos de Perícia.",
+        "A Suprema oferece recarga de Energia direta muito valiosa.",
+        "Os Eidolons melhoram bastante o kit."
+      ],
+      "cons": [
+        "Todos os buffs são de alvo único, favorecendo times de um só hypercarry."
+      ]
+    },
+    "1203": {
+      "pros": [
+        "Entrega altíssimo volume de cura com pouquíssima manutenção.",
+        "A Suprema remove bônus de múltiplos inimigos ao mesmo tempo.",
+        "Resiste muito bem a efeitos de controle.",
+        "Gera abundância de Pontos de Perícia para o time.",
+        "Segue extremamente confiável para manter a equipe viva."
+      ],
+      "cons": [
+        "Sustentações mais novas entregam mais utilidade ofensiva junto da proteção.",
+        "Não tem um botão de cura de emergência sob demanda fora da recarga automática.",
+        "Escalar com ATQ deixa seu PV base menor que o de curandeiros de PV."
+      ]
+    },
+    "1204": {
+      "pros": [
+        "Combina fortes ataques em área com bom dano focado.",
+        "Consegue atuar em todos os modos de jogo.",
+        "Cada golpe do Senhor dos Raios conta separadamente para reduzir Tenacidade.",
+        "Relíquias e suportes recentes (como Sunday) elevaram muito seu patamar."
+      ],
+      "cons": [
+        "Sofrer controle de grupo pode fazer o Senhor dos Raios perder uma rodada inteira.",
+        "Sem o Sunday o desempenho cai bastante, já que nenhum outro buffer cobre igual."
+      ]
+    },
+    "1205": {
+      "pros": [
+        "Entrega dano forte e consistente em vários modos.",
+        "Recupera boa parte dos próprios PV com frequência.",
+        "Atrai ataques e absorve dano com facilidade.",
+        "Escala 100% com PV máximos.",
+        "Rotação extremamente econômica em Pontos de Perícia.",
+        "Funciona tanto como DPS principal quanto como segundo atacante.",
+        "Encaixa em uma grande variedade de composições."
+      ],
+      "cons": [
+        "Seu teto sobe bastante apenas com investimento muito alto.",
+        "A provocação aumentada não garante 100% que os inimigos não acertarão aliados mais frágeis."
+      ]
+    },
+    "1206": {
+      "pros": [
+        "Pressiona inimigos rapidamente logo após a Quebra de Fraqueza.",
+        "Age mais rápido do que os atributos base sugerem.",
+        "Possui bons multiplicadores iniciais.",
+        "Ganha bastante força com Eidolons."
+      ],
+      "cons": [
+        "Poucas Quebras reduzem tanto sua velocidade quanto seu dano.",
+        "Ataca apenas um inimigo por vez.",
+        "Enquanto a Tenacidade está intacta, parte do dano depende de sorte.",
+        "Sem Eidolons pode consumir muitos Pontos de Perícia."
+      ]
+    },
+    "1207": {
+      "pros": [
+        "Entrega bônus ofensivos expressivos de ATQ e CRIT.",
+        "Nas mãos de quem domina a ordem de turnos, gera ótimos picos de dano.",
+        "Reduz bastante Tenacidade com o Básico reforçado."
+      ],
+      "cons": [
+        "Difícil de jogar até no nível básico.",
+        "Raramente entra entre as duas primeiras escolhas de suporte de um carry.",
+        "Extrair todo o potencial exige ajuste fino rigoroso de VEL.",
+        "Contribui pouco no início da conta.",
+        "A recarga de Energia depende muito do rastro A6."
+      ]
+    },
+    "1208": {
+      "pros": [
+        "Reduz drasticamente o dano recebido pela equipe.",
+        "Alto PV máximo a torna muito difícil de derrubar.",
+        "Concede Chance de CRIT e PV Máximo ao time enquanto a Matriz está ativa.",
+        "Cada uso da Perícia renova a proteção contra controle de grupo."
+      ],
+      "cons": [
+        "Rende menos no começo porque exige upar o kit inteiro.",
+        "Chefes mais novos causam dano muito mais pesado; golpes em área extremos podem sobrecarregá-la.",
+        "Com investimento modesto, a cura da Suprema pode não bastar para manter aliados cheios."
+      ]
+    },
+    "1209": {
+      "pros": [
+        "Os bônus embutidos de CRIT facilitam a progressão inicial.",
+        "O Ataque Extra oferece algum controle via Congelamento.",
+        "Lida confortavelmente com inimigos fracos a Gelo."
+      ],
+      "cons": [
+        "Dano estritamente preso a um único alvo.",
+        "Exige alto investimento e um escudeiro obrigatório para ser competitivo.",
+        "Manter o Talento ativo consome muitos recursos.",
+        "Excesso inevitável de atributos deixa o dano abaixo do esperado."
+      ]
+    },
+    "1210": {
+      "pros": [
+        "Mantém continuamente uma penalidade forte de vulnerabilidade útil para quase todo time.",
+        "Permite ajustar o consumo de Pontos de Perícia.",
+        "Contribui com dano respeitável para uma unidade de suporte.",
+        "Detona todas as Queimaduras ativas na Suprema.",
+        "Contra alvo único consegue gerar Pontos de Perícia de forma estável."
+      ],
+      "cons": [
+        "Pede investimento incomumente alto para uma suporte.",
+        "A vulnerabilidade escala menos do que redução de DEF acumulada.",
+        "Bater todas as metas de atributos deixa pouco espaço para sobrevivência."
+      ]
+    },
+    "1211": {
+      "pros": [
+        "Cura de forma confiável ao receber golpes e reduz o dano sofrido.",
+        "Ressuscita um aliado após uma derrota inesperada.",
+        "Restaura PV rapidamente em emergências.",
+        "Normalmente gera mais Pontos de Perícia do que gasta."
+      ],
+      "cons": [
+        "Não consegue remover penalidades ou controle de grupo — grande limitação.",
+        "Oferece pouca utilidade além de manter o time vivo.",
+        "Não impede um golpe fatal único se o resgate já tiver sido gasto.",
+        "É facilmente substituída assim que chega uma sustentação mais completa."
+      ]
+    },
+    "1212": {
+      "pros": [
+        "Mantém gasto baixo de Pontos de Perícia.",
+        "Escalar com PV melhora tanto o dano quanto a resistência em combate.",
+        "Os bônus naturais de CRIT facilitam muito a montagem de relíquias."
+      ],
+      "cons": [
+        "Excesso de Chance de CRIT reduz o aproveitamento de certos suportes.",
+        "Mesmo usando os suportes mais disputados, pode ter dificuldade para justificar a vaga.",
+        "O Cone Assinatura da Hyacine faz enorme diferença como parceria."
+      ]
+    },
+    "1213": {
+      "pros": [
+        "Bom dano contínuo e explosivo contra um alvo ou trio adjacente.",
+        "Rastros menores ajudam a atingir metas de atributos.",
+        "Permite ajustar a rotação conforme os Pontos de Perícia disponíveis."
+      ],
+      "cons": [
+        "Usar o nível máximo de aprimoramento toda rodada monopoliza SP e limita o time.",
+        "Sofre bastante sem Sparkle ou Sunday com Cone Assinatura S1.",
+        "Exige ajuste fino em cada composição.",
+        "Boa gestão de recursos pede planejamento de várias ações à frente."
+      ]
+    },
+    "1214": {
+      "pros": [
+        "Converte Efeito de Quebra em um grande bônus permanente de dano.",
+        "Brilha contra alvos fracos a Quântico e mantém dano estável fora disso.",
+        "Suprema e E2 reduzem Tenacidade ignorando tipo de Fraqueza.",
+        "Seu dano cresce bastante quando o time reduz muita Tenacidade.",
+        "Pode causar Quebra Quântica em inimigos de qualquer Fraqueza."
+      ],
+      "cons": [
+        "Falta total de correspondência elemental custa bastante dano.",
+        "Inimigos lentos demoram mais para recuperar a Tenacidade, reduzindo seus ciclos.",
+        "Parceiros que não reduzem Tenacidade enfraquecem seu desempenho.",
+        "Exige bastante investimento para começar a render e otimizar."
+      ]
+    },
+    "1215": {
+      "pros": [
+        "Recupera grande volume de Pontos de Perícia para o time.",
+        "Buffa bem um aliado enquanto ajuda o grupo inteiro.",
+        "O uso frequente de Perícia garante ótima regeneração de Energia."
+      ],
+      "cons": [
+        "Fora a VEL, seus atributos base baixos a deixam vulnerável.",
+        "A marca precisa de preparação antes de entregar o bônus completo.",
+        "A Suprema continua cara apesar da boa geração de Energia.",
+        "Apenas um aliado recebe o buff da Suprema."
+      ]
+    },
+    "1217": {
+      "pros": [
+        "A Suprema restaura porcentagem da Energia máxima de toda a equipe.",
+        "Concede forte bônus de ATQ para todo o time.",
+        "Limpa penalidades com altíssima frequência.",
+        "A cura passiva funciona sem gastar Pontos de Perícia extras.",
+        "O E1 adiciona um aumento valioso de VEL% para todos.",
+        "Relativamente acessível pela loja de 5★.",
+        "Capacidade de abastecer Supremas caras garante longevidade no meta."
+      ],
+      "cons": [
+        "Pode sofrer para segurar dano explosivo muito alto.",
+        "Não previne um golpe letal único.",
+        "Aliados sem Energia padrão ou que não escalam com ATQ aproveitam pouco os buffs.",
+        "Curas de emergência consomem rápido os Pontos de Perícia.",
+        "Usar a Suprema com regularidade depende de aliados rápidos e Energia ao sofrer hits."
+      ]
+    },
+    "1218": {
+      "pros": [
+        "Aumenta bastante o dano sofrido tanto por alvos únicos quanto por grupos.",
+        "Vulnerabilidade extra a dano de Suprema fortalece carries focados em Suprema.",
+        "Mantém as penalidades ativas quase 100% do tempo com facilidade.",
+        "Aplica penalidades até no turno dos inimigos.",
+        "Novas ondas e invocações inimigas herdam as penalidades automaticamente.",
+        "Rotação extremamente simples."
+      ],
+      "cons": [
+        "Fora de times da Acheron, os principais suportes de Harmonia costumam superá-lo.",
+        "VEL base abaixo da média.",
+        "Ajuda menos carries de Suprema que não conseguem cobrir a própria Energia."
+      ]
+    },
+    "1220": {
+      "pros": [
+        "Sistema especial de carga recompensa times que atacam com altíssima frequência.",
+        "Muitas combinações de equipe funcionam bem.",
+        "Parceiros de Ataque Extra compensam seu foco em alvo único.",
+        "Armazena até duas Supremas completas mais uma carga extra.",
+        "Reduz muita Tenacidade mesmo sem ser focada em Quebra."
+      ],
+      "cons": [
+        "Precisa de colegas para cobrir dano em área, já que ataca um alvo por vez.",
+        "Depende de outro atacante frequente/Ataque Extra para lançar Supremas em ritmo alto."
+      ]
+    },
+    "1221": {
+      "pros": [
+        "Excelente carry versátil para vários cenários.",
+        "Boa regeneração de Energia permite usar a Suprema regularmente.",
+        "Causa alto dano tanto contra um alvo quanto contra grupos.",
+        "Os contra-ataques aproveitam a VEL inimiga, reduzindo dependência de VEL própria.",
+        "Possui autocura e resistência a controle de grupo.",
+        "O sistema de acúmulos de Energia evita desperdício de recarga."
+      ],
+      "cons": [
+        "Errar o tempo do contra-ataque aprimorado desperdiça muito dano.",
+        "Contra-ataques consistentes dependem bastante de provocação extra (Lynx ou Cone Assinatura).",
+        "O rendimento despenca quando os inimigos param de atacá-la."
+      ]
+    },
+    "1222": {
+      "pros": [
+        "Entrega cura forte e constante para toda a equipe.",
+        "Redução de Tenacidade excepcional, superando até o Gallagher.",
+        "Aumenta muito o Dano de Quebra recebido pelos inimigos.",
+        "Os Extras do Fuyuan combinam cura, redução de Tenacidade e limpeza em área.",
+        "Escalar com ATQ e Efeito de Quebra permite contribuir com ótimo dano.",
+        "Tem cura e limpeza rápidas para emergências.",
+        "Mantém ótimo fluxo de Energia.",
+        "Sinergia incomparável com equipes de Quebra."
+      ],
+      "cons": [
+        "Gera menos Pontos de Perícia sobrando que outros curandeiros, complicando certos times.",
+        "Manter a penalidade da Suprema ativa exige VEL alta."
+      ]
+    },
+    "1223": {
+      "pros": [
+        "Rivaliza com a Topaz como suporte de Ataque Extra.",
+        "Reduz muita Tenacidade para alguém fora do arquétipo de Quebra.",
+        "Passa boa parte da luta fora de campo sem poder ser atingido.",
+        "Rotação neutra em Pontos de Perícia.",
+        "Encaixa facilmente em quase qualquer time de Ataque Extra.",
+        "Eidolons escalam muito bem e o mais importante vem cedo.",
+        "Acessível e simples de jogar."
+      ],
+      "cons": [
+        "Costuma faltar Energia em algumas rotações.",
+        "Sem cobertura em área por ser da Caça.",
+        "Valor de suporte cai muito fora de times de Ataque Extra.",
+        "Poucos Cones de Caça de suporte fora dos 5★ limitados."
+      ]
+    },
+    "1224": {
+      "pros": [
+        "Combina suporte flexível com forte dano pessoal.",
+        "Funciona bem tanto com os principais carries quanto com suportes.",
+        "Escala bem e conta com Ataques Extras e avanço próprio.",
+        "Pode ser montada para CRIT ou para Superquebra.",
+        "Obtida gratuitamente com todos os Eidolons."
+      ],
+      "cons": [
+        "Gerenciar as rotações ideais pode exigir atenção.",
+        "Cada estilo de jogo exige um conjunto de relíquias diferente."
+      ]
+    },
+    "1225": {
+      "pros": [
+        "Adiciona Exo-Tenacidade, permitindo quebrar os inimigos duas vezes.",
+        "Permite que um aliado reduza Tenacidade ignorando o tipo de Fraqueza.",
+        "Habilita Superquebra só por estar em campo.",
+        "Concede grande bônus de Efeito de Quebra para a equipe.",
+        "Aplica atraso adicional sem custo em inimigos já quebrados.",
+        "Reduz a DEF inimiga.",
+        "Libera a Desbravadora para usar outros Caminhos fora da Harmonia."
+      ],
+      "cons": [
+        "O multiplicador próprio de Superquebra fica atrás da Desbravadora da Harmonia.",
+        "A Suprema custa caro para um retorno modesto.",
+        "A redução de DEF exige Acerto de Efeito para entrar com consistência.",
+        "Os Básicos Aprimorados fazem pouca diferença prática.",
+        "Antes do E6, a Perícia beneficia apenas um aliado por vez."
+      ]
+    },
+    "1301": {
+      "pros": [
+        "Melhor curandeiro 4★ do jogo.",
+        "Cura confiável e competitiva mesmo no fim de jogo.",
+        "Reduz quantidade excepcional de Tenacidade.",
+        "Aumenta o Dano de Quebra recebido pelos inimigos.",
+        "O rastro A4 acelera seus turnos e mantém a Suprema sempre girando.",
+        "Aplica até duas penalidades úteis para parceiros.",
+        "Gera grande sobra de Pontos de Perícia.",
+        "Eidolons trazem melhorias muito relevantes."
+      ],
+      "cons": [
+        "A cura passiva depende de uma penalidade no inimigo que pode expirar rápido contra alvos muito velozes."
+      ]
+    },
+    "1302": {
+      "pros": [
+        "Dois custos de Suprema permitem gastar menos Energia para finalizar ondas quase limpas.",
+        "O Talento cobre boa parte da necessidade de Chance de CRIT.",
+        "Pode atuar como carry principal ou bateria de Energia para A Herta."
+      ],
+      "cons": [
+        "Seus ataques têm multiplicadores base baixos.",
+        "Fora de Pura Ficção, seu papel principal vira parceiro da A Herta.",
+        "Mesmo em Pura Ficção, seu dano como carry solo pode ficar curto.",
+        "Outros parceiros limitados da Erudição também buffam o dano da A Herta, o que ele não faz."
+      ]
+    },
+    "1303": {
+      "pros": [
+        "Concede bônus valioso de Eficiência de Quebra de Fraqueza.",
+        "Entrega PEN de RES para toda a equipe.",
+        "Bônus de VEL global permanente.",
+        "Seus buffs beneficiam uma enorme variedade de personagens.",
+        "Peça central em times de Superquebra.",
+        "Continua forte em outros arquétipos mesmo quando não é a primeira opção.",
+        "Quebras mais rápidas também protegem o time reduzindo a pressão inimiga."
+      ],
+      "cons": [
+        "Atingir todo o teto de buffs exige bom investimento em Efeito de Quebra.",
+        "O dano de Quebra dela pode roubar o abate final de carries que precisam finalizar alvos."
+      ]
+    },
+    "1304": {
+      "pros": [
+        "Mantém escudos fortes ativos com altíssima confiabilidade.",
+        "Ajuda o time a resistir a efeitos de controle e penalidades.",
+        "Costuma gerar bastante Pontos de Perícia e permite ajustar a rotação.",
+        "Suprema e Ataques Extras reduzem boa quantidade de Tenacidade.",
+        "Primeira escolha de proteção para times de Ataque Extra."
+      ],
+      "cons": [
+        "A Suprema penaliza apenas um inimigo.",
+        "Seu dano pessoal e contribuição ofensiva são modestos.",
+        "A renovação automática de escudos depende de ataques em área inimigos ou Extras aliados.",
+        "Sofre mais quando os inimigos focam repetidamente um único aliado."
+      ]
+    },
+    "1305": {
+      "pros": [
+        "Causa alto dano contra alvos individuais.",
+        "Os Ataques Extras drenam bastante Tenacidade.",
+        "Combina com vários conjuntos de relíquias fortes.",
+        "Tem alguma capacidade de lidar com múltiplos inimigos.",
+        "Chance de CRIT nos rastros alivia a exigência de substats."
+      ],
+      "cons": [
+        "Multiplicadores ficaram atrás de DPS mais recentes.",
+        "A Suprema exige bastante Energia.",
+        "Extras garantidos exigem pelo menos 3 penalidades no alvo.",
+        "Capacidade limitada de trocar de alvo o mantém preso ao foco em alvo único."
+      ]
+    },
+    "1306": {
+      "pros": [
+        "Forte amplificação via vulnerabilidade inimiga e PEN de RES de Todos os Tipos.",
+        "A Suprema fornece grande volume de Pontos de Perícia mesmo com excesso.",
+        "Concede alto Dano CRIT e avança a ação de um aliado em 50%.",
+        "Os bônus da Perícia duram duas rodadas completas.",
+        "Boa gestão de Energia.",
+        "Suporta com folga carries ou times inteiros que devoram Pontos de Perícia.",
+        "Seus bônus combinam especialmente bem com unidades de Euforia.",
+        "Eidolons entregam ótimo valor."
+      ],
+      "cons": [
+        "O avanço de ação é de 50%, abaixo do avanço completo de 100%.",
+        "Não substitui o Sunday quando o carry precisa de recarga direta de Energia."
+      ]
+    },
+    "1307": {
+      "pros": [
+        "Dano Contínuo alto e constante que ignora parte da DEF inimiga.",
+        "Reduz DEF inimiga, aumenta dano sofrido e concede bônus de dano à equipe.",
+        "Ganha embalo rápido e mantém o ritmo na luta.",
+        "Arcana pode atingir escalonamento altíssimo de ATQ.",
+        "Arcana conta como todos os tipos de DoT, habilitando diversas sinergias.",
+        "Novos inimigos já entram recebendo DoT e redução de DEF sem custo.",
+        "Excelente contra grupos e continua forte contra alvo único.",
+        "Também pode atuar como suporte geral de penalidades."
+      ],
+      "cons": [
+        "Seu time de teto máximo ainda pede Kafka e idealmente Hysilens.",
+        "Maximizar o rastro A6 e o dano geral exige bastante investimento em Acerto de Efeito."
+      ]
+    },
+    "1308": {
+      "pros": [
+        "A Suprema atinge todos os inimigos e finaliza em ricochetes, brilhando na maioria das lutas.",
+        "Dois aliados de Inexistência dão multiplicador independente permanente de 1,6x, somado a +90% de Dano após a Suprema.",
+        "Durante a Suprema, ignora Tipo de Fraqueza e reduz 20% de RES.",
+        "Deixa os suportes de Harmonia mais disputados livres para o segundo time.",
+        "A Técnica elimina inimigos comuns instantaneamente e causa dano pesado em chefes."
+      ],
+      "cons": [
+        "Precisa de 2 parceiros de Inexistência (em E0) para liberar o bônus máximo, de preferência limitados.",
+        "Seus multiplicadores ficaram atrás de DPS mais recentes.",
+        "Poucos Cones gratuitos encaixam bem; a Assinatura torna a rotação muito mais estável.",
+        "A necessidade constante de penalidades restringe a escolha de sustentação."
+      ]
+    },
+    "1309": {
+      "pros": [
+        "Suporte ofensivo excepcional para times de Ataque Extra.",
+        "A Suprema avança a ação de toda a equipe em 100%.",
+        "Imune a efeitos de controle durante o Concerto.",
+        "Adiciona dano pessoal muito relevante.",
+        "Exige poucos Pontos de Perícia.",
+        "Simples de buildar."
+      ],
+      "cons": [
+        "A Suprema custa 160 de Energia.",
+        "A geração de Energia pode oscilar bastante conforme o time.",
+        "O combate automático usa a Suprema na hora e pode desperdiçar o avanço de ação."
+      ]
+    },
+    "1310": {
+      "pros": [
+        "Entrega fortíssimo dano de Superquebra.",
+        "Implanta Fraqueza a Fogo em vários inimigos repetidamente.",
+        "Reduz grande quantidade de Tenacidade por padrão.",
+        "Boa resistência facilita até composições sem sustentação.",
+        "Age com altíssima frequência graças a avanços internos e bônus de VEL.",
+        "Cobre a própria necessidade de Energia.",
+        "Forma um time acessível e eficiente com Desbravadora da Harmonia, Ruan Mei e Gallagher."
+      ],
+      "cons": [
+        "A diferença do time acessível para o time premium é enorme.",
+        "Consome os Pontos de Perícia da equipe muito rápido.",
+        "Barras de Tenacidade modernas tornam A Dália quase indispensável.",
+        "Os melhores resultados exigem relíquias muito bem otimizadas."
+      ]
+    },
+    "1312": {
+      "pros": [
+        "Excelente para aplicar Congelamento nos inimigos.",
+        "Consegue pressionar bem um alvo isolado.",
+        "Reduz boa quantidade de Tenacidade.",
+        "Os Eidolons entregam ganhos altos."
+      ],
+      "cons": [
+        "O rendimento cai contra grupos de inimigos.",
+        "Os ricochetes da Suprema podem cair nos alvos errados.",
+        "Equilibrar seus atributos em relíquias é trabalhoso.",
+        "Pouco incentivo prático para investir recursos nele."
+      ]
+    },
+    "1313": {
+      "pros": [
+        "A Perícia avança a ação de um aliado (e invocação) em 100%.",
+        "Entrega bônus fortes e duradouros de CRIT e Dano, fáceis de renovar.",
+        "Suporta vários ajustes de VEL para maximizar o dano do time.",
+        "A Suprema restaura no mínimo 40 de Energia ao aliado.",
+        "Mesmo sem Assinatura é econômico em SP; com ela gera sobra de Pontos de Perícia.",
+        "Amplifica diretamente invocações e Memoespíritos.",
+        "Aliados com invocações recebem bônus extras.",
+        "A Perícia limpa penalidades antes do turno avançado, evitando desperdício por controle.",
+        "Ganha ainda mais valor a cada novo personagem com invocação."
+      ],
+      "cons": [
+        "Pode faltar Energia sem um Cone de Luz que ajude na recarga.",
+        "A recarga de Energia não é aproveitada por carries com recursos alternativos (como Acheron e Feixiao).",
+        "Apenas um grupo restrito de personagens aproveita 100% da parte de invocações."
+      ]
+    },
+    "1314": {
+      "pros": [
+        "Uma das opções mais fortes de todo o jogo para Pura Ficção.",
+        "Sinergia excelente com atacantes em área e Extras em área.",
+        "Concede grande aumento fixo de VEL (+30) a um aliado.",
+        "Encaixa com facilidade em times de dano em área.",
+        "Parceira de destaque para A Herta."
+      ],
+      "cons": [
+        "Sem A Herta, rende abaixo de outros 5★ limitados fora de Pura Ficção.",
+        "Seu dano pode oscilar bastante conforme o número de inimigos.",
+        "Atuar bem contra poucos alvos depende muito do E1."
+      ]
+    },
+    "1315": {
+      "pros": [
+        "Especialista em altíssimo Dano de Quebra contra alvo único.",
+        "Drena enormes quantidades de Tenacidade por rodada.",
+        "Tanto a Técnica quanto a Suprema implantam Fraqueza Física.",
+        "Baixa dependência de ATQ e CRIT abre espaço para atributos defensivos.",
+        "Atrasar ações inimigas permite rodar sem sustentação em várias lutas.",
+        "Muitos parceiros fortes são fáceis de obter."
+      ],
+      "cons": [
+        "Acumular cargas de Truque de Bolso no início da luta leva tempo.",
+        "Os poucos substitutos competitivos para o Cone Assinatura têm condições pesadas.",
+        "Inimigos que trancam a barra de Tenacidade travam seu plano de jogo."
+      ]
+    },
+    "1317": {
+      "pros": [
+        "Causa alto Dano de Quebra em área.",
+        "Quebras frequentes aliviam muito a pressão sobre a sustentação.",
+        "O kit base causa tanto Quebra comum quanto Superquebra.",
+        "Aumenta passivamente o Dano de Quebra sofrido pelos inimigos."
+      ],
+      "cons": [
+        "A maior parte do dano depende de manter a Suprema ativa.",
+        "A Suprema custa 140 de Energia enquanto cada Básico Aprimorado devolve só 20.",
+        "Precisa quebrar elites ou chefes repetidamente para sustentar a Energia.",
+        "Sofre contra poucos alvos, especialmente chefes com barras de Tenacidade gigantes.",
+        "Não implanta Fraqueza e perde metade da redução de Tenacidade fora do elemento.",
+        "A Quebra Imaginária causa pouco dano direto comparada a outros elementos."
+      ]
+    }
+  }
+}

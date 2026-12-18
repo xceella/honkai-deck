@@ -19,9 +19,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./css/styles.css?v=17" />
-  <link rel="stylesheet" href="./css/extras.css?v=17" />
-  <link rel="stylesheet" href="./css/hsr-gradients.css?v=17" />
+  <link rel="stylesheet" href="./css/styles.css?v=18" />
+  <link rel="stylesheet" href="./css/extras.css?v=18" />
+  <link rel="stylesheet" href="./css/hsr-gradients.css?v=18" />
+  <link rel="stylesheet" href="./css/planner.css?v=18" />
 </head>
 <body>
   <!-- Fundo Cósmico: Nebulosas + Campo de Estrelas -->
@@ -37,7 +38,7 @@
   <!-- Barra Superior Fixa -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="#roster" class="brand" data-tab-link="roster">
+      <a href="#planner" class="brand" data-tab-link="planner">
         <img src="./assets/icon.svg" alt="" class="brand-mark" width="28" height="28" />
         <div class="brand-text">
           <span class="brand-title">Honkai Deck</span>
@@ -46,7 +47,7 @@
       </a>
 
       <nav class="main-nav" aria-label="Navegação principal">
-        <button class="nav-tab" data-tab="planner" type="button">
+        <button class="nav-tab is-active" data-tab="planner" type="button">
           <span>Planejador</span>
         </button>
         <button class="nav-tab" data-tab="roster" type="button">
@@ -55,7 +56,7 @@
         <button class="nav-tab" data-tab="cones" type="button">
           <span>Cones</span>
         </button>
-        <button class="nav-tab is-active" data-tab="relics" type="button">
+        <button class="nav-tab" data-tab="relics" type="button">
           <span>Relíquias e Ornamentos</span>
         </button>
       </nav>
@@ -78,173 +79,18 @@
 
   <!-- Conteúdo Principal -->
   <main class="app-main">
-    <!-- Aba 4: Relíquias e Ornamentos -->
-    <section id="view-relics" class="tab-view is-active" aria-labelledby="relics-heading">
-      <div class="section-header">
-        <h1 id="relics-heading" class="section-title">Relíquias e Ornamentos</h1>
-        <p class="section-subtitle">
-          Catálogo completo com efeitos de 2p/4p, regras do motor e contagem das peças no seu cofre.
-        </p>
-      </div>
-
-      <div class="catalog-toolbar glass-panel">
-        <div class="segmented-control" role="tablist" aria-label="Tipo de equipamento">
-          <button class="seg-btn is-active" id="filter-cavern" data-relic-type="cavern" role="tab" aria-selected="true" type="button">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z" />
-            </svg>
-            <span>Relíquias <small>(4p)</small></span>
-            <span class="seg-count" id="count-cavern">0</span>
-          </button>
-          <button class="seg-btn" id="filter-planar" data-relic-type="planar" role="tab" aria-selected="false" type="button">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="7" />
-              <ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-24 12 12)" />
-            </svg>
-            <span>Ornamentos <small>(2p)</small></span>
-            <span class="seg-count" id="count-planar">0</span>
-          </button>
-        </div>
-
-        <div class="toolbar-right">
-          <label class="search-box" aria-label="Buscar relíquias ou efeitos">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.6-3.6" />
-            </svg>
-            <input type="search" id="relic-search-input" placeholder="Buscar conjunto, peça ou efeito (ex: VEL, CRIT, Quebra)..." autocomplete="off" />
-          </label>
-
-          <div class="filter-popover-wrap">
-            <button class="btn-chip" id="btn-relic-filters" type="button" aria-expanded="false" aria-controls="relic-filter-panel">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path d="M3 6h18M6 12h12M10 18h4" />
-              </svg>
-              <span>Filtros</span>
-              <span class="seg-count" id="relic-filter-badge" hidden>0</span>
-            </button>
-
-            <div class="filter-panel glass-panel" id="relic-filter-panel" hidden>
-              <div class="filter-group">
-                <div class="filter-group-label">Ordenar por</div>
-                <div class="filter-options-row">
-                  <button class="filter-opt is-active" data-relic-sort="newest" type="button">Mais recentes</button>
-                  <button class="filter-opt" data-relic-sort="classic" type="button">Ordem clássica</button>
-                  <button class="filter-opt" data-relic-sort="name" type="button">Nome (A–Z)</button>
-                </div>
-              </div>
-
-              <div class="filter-group">
-                <div class="filter-group-label">Exibir</div>
-                <div class="filter-options-row">
-                  <button class="filter-opt is-active" data-relic-scope="all" type="button">Todos</button>
-                  <button class="filter-opt" data-relic-scope="motor" type="button">Com regra no motor</button>
-                  <button class="filter-opt" data-relic-scope="vault" type="button">No meu cofre</button>
-                </div>
-              </div>
-
-              <div class="filter-panel-footer">
-                <button class="btn-link" id="btn-relic-filters-reset" type="button">Limpar filtros</button>
-                <button class="btn-chip is-active" id="btn-relic-filters-close" type="button">Concluir</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="relic-active-chips" class="active-filters-bar" hidden></div>
-      <div id="relics-status" class="status-banner" hidden></div>
-      <div id="relics-grid" class="relics-grid" aria-live="polite"></div>
-    </section>
-
-    <!-- Aba 3: Cones de Luz -->
-    <section id="view-cones" class="tab-view" aria-labelledby="cones-heading">
-      <div class="section-header">
-        <h1 id="cones-heading" class="section-title">Cones de Luz</h1>
-        <p class="section-subtitle">
-          Atributos base Nv. 80, escalonamento interativo S1–S5 e controle de posse na sua conta.
-        </p>
-      </div>
-
-      <div class="catalog-toolbar catalog-toolbar-stacked glass-panel">
-        <div class="toolbar-row">
-          <label class="search-box search-box-wide" aria-label="Buscar cones de luz">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.6-3.6" />
-            </svg>
-            <input type="search" id="cone-search-input" placeholder="Buscar cone, passiva ou efeito (ex: Energia, DEF, CRIT)..." autocomplete="off" />
-          </label>
-
-          <div class="toolbar-right toolbar-right-compact">
-            <span class="toolbar-counter" id="cones-result-count">0 cones</span>
-
-            <div class="filter-popover-wrap">
-              <button class="btn-chip" id="btn-cone-filters" type="button" aria-expanded="false" aria-controls="cone-filter-panel">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M3 6h18M6 12h12M10 18h4" />
-                </svg>
-                <span>Filtros</span>
-                <span class="seg-count" id="cone-filter-badge" hidden>0</span>
-              </button>
-
-              <div class="filter-panel glass-panel" id="cone-filter-panel" hidden>
-                <div class="filter-group">
-                  <div class="filter-group-label">Raridade</div>
-                  <div class="filter-options-row">
-                    <button class="filter-opt is-active" data-cone-rarity="all" type="button">Todos <span class="opt-count" id="count-cones-all">0</span></button>
-                    <button class="filter-opt" data-cone-rarity="5" type="button"><span class="star-5">5★</span> <span class="opt-count" id="count-cones-5">0</span></button>
-                    <button class="filter-opt" data-cone-rarity="4" type="button"><span class="star-4">4★</span> <span class="opt-count" id="count-cones-4">0</span></button>
-                    <button class="filter-opt" data-cone-rarity="3" type="button"><span class="star-3">3★</span> <span class="opt-count" id="count-cones-3">0</span></button>
-                  </div>
-                </div>
-
-                <div class="filter-group">
-                  <div class="filter-group-label">Posse na conta</div>
-                  <div class="filter-options-row">
-                    <button class="filter-opt is-active" data-cone-owned="all" type="button">Todos</button>
-                    <button class="filter-opt" data-cone-owned="owned" type="button">Minha conta <span class="opt-count" id="count-cones-owned">0</span></button>
-                  </div>
-                </div>
-
-                <div class="filter-group">
-                  <div class="filter-group-label">Ordenar por</div>
-                  <div class="filter-options-row">
-                    <button class="filter-opt is-active" data-cone-sort="rarity" type="button">Raridade</button>
-                    <button class="filter-opt" data-cone-sort="newest" type="button">Mais recentes</button>
-                    <button class="filter-opt" data-cone-sort="name" type="button">Nome (A–Z)</button>
-                  </div>
-                </div>
-
-                <div class="filter-panel-footer">
-                  <button class="btn-link" id="btn-cone-filters-reset" type="button">Limpar filtros</button>
-                  <button class="btn-chip is-active" id="btn-cone-filters-close" type="button">Concluir</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="path-filter-bar" id="cone-path-filters" role="group" aria-label="Filtrar por Caminho"></div>
-      </div>
-
-      <div id="cone-active-chips" class="active-filters-bar" hidden></div>
-      <div id="cones-status" class="status-banner" hidden></div>
-      <div id="cones-grid" class="cones-grid" aria-live="polite"></div>
-      <div id="cones-load-more-wrap" class="load-more-wrap" hidden>
-        <button class="btn-chip" id="btn-cones-load-more" type="button">Carregar mais cones</button>
-      </div>
+    <!-- Aba 1: Planejador (Bancada de Times) -->
+    <section id="view-planner" class="tab-view is-active" aria-label="Planejador de Times">
+      <div id="planner-team-bar" class="planner-team-bar glass-panel"></div>
+      <div id="planner-status" class="status-banner" hidden></div>
+      <div id="planner-conflicts" class="planner-conflicts" hidden></div>
+      <div id="planner-bench" class="planner-bench"></div>
+      <div id="planner-interactions" class="planner-interactions" hidden></div>
+      <div id="planner-summary" class="planner-summary" hidden></div>
     </section>
 
     <!-- Aba 2: Elenco -->
-    <section id="view-roster" class="tab-view" aria-labelledby="roster-heading">
-      <div class="section-header">
-        <h1 id="roster-heading" class="section-title">Elenco</h1>
-        <p class="section-subtitle">
-          Personagens com atributos base Nv. 80, escalonamento, subtipos, Prós e Contras, Cone Assinatura, habilidades e Eidolons.
-        </p>
-      </div>
-
+    <section id="view-roster" class="tab-view" aria-label="Elenco">
       <div class="catalog-toolbar catalog-toolbar-stacked glass-panel">
         <div class="toolbar-row">
           <label class="search-box search-box-wide" aria-label="Buscar personagens">
@@ -317,16 +163,148 @@
       </div>
     </section>
 
-    <!-- Aba 1: Planejador / Bancada (Etapa 5) -->
-    <section id="view-planner" class="tab-view" aria-labelledby="planner-heading">
-      <div class="placeholder-card glass-panel">
-        <div class="section-eyebrow">ETAPA 5 DO ROADMAP</div>
-        <h1 id="planner-heading" class="section-title">Planejador — Bancada de Times</h1>
-        <p class="section-subtitle">
-          O coração matemático do Honkai Deck: 4 cards lado a lado com atributos vivos, repasse dinâmico em tempo real, alertas de Cones/Relíquias que não acumulam, Vínculos &amp; Interações (Cyrene, Aha, duplas), cálculo de Valor de Ação (AV) e sincronização com o Google Drive.
-        </p>
-        <div class="roadmap-pill">Próximo passo após validar o Elenco</div>
+    <!-- Aba 3: Cones de Luz -->
+    <section id="view-cones" class="tab-view" aria-label="Cones de Luz">
+      <div class="catalog-toolbar catalog-toolbar-stacked glass-panel">
+        <div class="toolbar-row">
+          <label class="search-box search-box-wide" aria-label="Buscar cones de luz">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.6-3.6" />
+            </svg>
+            <input type="search" id="cone-search-input" placeholder="Buscar cone, passiva ou efeito (ex: Energia, DEF, CRIT)..." autocomplete="off" />
+          </label>
+
+          <div class="toolbar-right toolbar-right-compact">
+            <span class="toolbar-counter" id="cones-result-count">0 cones</span>
+
+            <div class="filter-popover-wrap">
+              <button class="btn-chip" id="btn-cone-filters" type="button" aria-expanded="false" aria-controls="cone-filter-panel">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M3 6h18M6 12h12M10 18h4" />
+                </svg>
+                <span>Filtros</span>
+                <span class="seg-count" id="cone-filter-badge" hidden>0</span>
+              </button>
+
+              <div class="filter-panel glass-panel" id="cone-filter-panel" hidden>
+                <div class="filter-group">
+                  <div class="filter-group-label">Raridade</div>
+                  <div class="filter-options-row">
+                    <button class="filter-opt is-active" data-cone-rarity="all" type="button">Todos <span class="opt-count" id="count-cones-all">0</span></button>
+                    <button class="filter-opt" data-cone-rarity="5" type="button"><span class="star-5">5★</span> <span class="opt-count" id="count-cones-5">0</span></button>
+                    <button class="filter-opt" data-cone-rarity="4" type="button"><span class="star-4">4★</span> <span class="opt-count" id="count-cones-4">0</span></button>
+                    <button class="filter-opt" data-cone-rarity="3" type="button"><span class="star-3">3★</span> <span class="opt-count" id="count-cones-3">0</span></button>
+                  </div>
+                </div>
+
+                <div class="filter-group">
+                  <div class="filter-group-label">Posse na conta</div>
+                  <div class="filter-options-row">
+                    <button class="filter-opt is-active" data-cone-owned="all" type="button">Todos</button>
+                    <button class="filter-opt" data-cone-owned="owned" type="button">Minha conta <span class="opt-count" id="count-cones-owned">0</span></button>
+                  </div>
+                </div>
+
+                <div class="filter-group">
+                  <div class="filter-group-label">Ordenar por</div>
+                  <div class="filter-options-row">
+                    <button class="filter-opt is-active" data-cone-sort="rarity" type="button">Raridade</button>
+                    <button class="filter-opt" data-cone-sort="newest" type="button">Mais recentes</button>
+                    <button class="filter-opt" data-cone-sort="name" type="button">Nome (A–Z)</button>
+                  </div>
+                </div>
+
+                <div class="filter-panel-footer">
+                  <button class="btn-link" id="btn-cone-filters-reset" type="button">Limpar filtros</button>
+                  <button class="btn-chip is-active" id="btn-cone-filters-close" type="button">Concluir</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="path-filter-bar" id="cone-path-filters" role="group" aria-label="Filtrar por Caminho"></div>
       </div>
+
+      <div id="cone-active-chips" class="active-filters-bar" hidden></div>
+      <div id="cones-status" class="status-banner" hidden></div>
+      <div id="cones-grid" class="cones-grid" aria-live="polite"></div>
+      <div id="cones-load-more-wrap" class="load-more-wrap" hidden>
+        <button class="btn-chip" id="btn-cones-load-more" type="button">Carregar mais cones</button>
+      </div>
+    </section>
+
+    <!-- Aba 4: Relíquias e Ornamentos -->
+    <section id="view-relics" class="tab-view" aria-label="Relíquias e Ornamentos">
+      <div class="catalog-toolbar glass-panel">
+        <div class="segmented-control" role="tablist" aria-label="Tipo de equipamento">
+          <button class="seg-btn is-active" id="filter-cavern" data-relic-type="cavern" role="tab" aria-selected="true" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z" />
+            </svg>
+            <span>Relíquias <small>(4p)</small></span>
+            <span class="seg-count" id="count-cavern">0</span>
+          </button>
+          <button class="seg-btn" id="filter-planar" data-relic-type="planar" role="tab" aria-selected="false" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="7" />
+              <ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-24 12 12)" />
+            </svg>
+            <span>Ornamentos <small>(2p)</small></span>
+            <span class="seg-count" id="count-planar">0</span>
+          </button>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="search-box" aria-label="Buscar relíquias ou efeitos">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.6-3.6" />
+            </svg>
+            <input type="search" id="relic-search-input" placeholder="Buscar conjunto, peça ou efeito (ex: VEL, CRIT, Quebra)..." autocomplete="off" />
+          </label>
+
+          <div class="filter-popover-wrap">
+            <button class="btn-chip" id="btn-relic-filters" type="button" aria-expanded="false" aria-controls="relic-filter-panel">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M3 6h18M6 12h12M10 18h4" />
+              </svg>
+              <span>Filtros</span>
+              <span class="seg-count" id="relic-filter-badge" hidden>0</span>
+            </button>
+
+            <div class="filter-panel glass-panel" id="relic-filter-panel" hidden>
+              <div class="filter-group">
+                <div class="filter-group-label">Ordenar por</div>
+                <div class="filter-options-row">
+                  <button class="filter-opt is-active" data-relic-sort="newest" type="button">Mais recentes</button>
+                  <button class="filter-opt" data-relic-sort="classic" type="button">Ordem clássica</button>
+                  <button class="filter-opt" data-relic-sort="name" type="button">Nome (A–Z)</button>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <div class="filter-group-label">Exibir</div>
+                <div class="filter-options-row">
+                  <button class="filter-opt is-active" data-relic-scope="all" type="button">Todos</button>
+                  <button class="filter-opt" data-relic-scope="motor" type="button">Com regra no motor</button>
+                  <button class="filter-opt" data-relic-scope="vault" type="button">No meu cofre</button>
+                </div>
+              </div>
+
+              <div class="filter-panel-footer">
+                <button class="btn-link" id="btn-relic-filters-reset" type="button">Limpar filtros</button>
+                <button class="btn-chip is-active" id="btn-relic-filters-close" type="button">Concluir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="relic-active-chips" class="active-filters-bar" hidden></div>
+      <div id="relics-status" class="status-banner" hidden></div>
+      <div id="relics-grid" class="relics-grid" aria-live="polite"></div>
     </section>
   </main>
 
@@ -369,7 +347,7 @@
         <div class="info-row">
           <div>
             <strong>Sua Conta (my_account.json)</strong>
-            <p class="muted" id="sync-account-meta">Salvo localmente neste navegador. Integração com Google Drive entra na Etapa 5.</p>
+            <p class="muted" id="sync-account-meta">Salvo localmente neste navegador. Integração com Google Drive entra na próxima etapa.</p>
           </div>
           <div class="btn-group">
             <button class="btn-chip" id="btn-export-account" type="button">Exportar JSON</button>
@@ -401,6 +379,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=17"></script>
+  <script type="module" src="./js/app.js?v=18"></script>
 </body>
 </html>

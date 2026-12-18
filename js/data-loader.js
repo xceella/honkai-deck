@@ -5,6 +5,7 @@ const DATA_BASES = [
 
 const COMPACT_CACHE_PREFIX = 'honkai_deck_norm_v3_';
 const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 5; // 5 dias
+const memoryCompactCache = new Map();
 
 (function cleanupLegacyCache() {
   try {
@@ -60,11 +61,13 @@ export async function fetchCatalogJson(relativePath) {
 }
 
 export function readCompactCache(key) {
+  if (memoryCompactCache.has(key)) return memoryCompactCache.get(key);
   try {
     const raw = localStorage.getItem(COMPACT_CACHE_PREFIX + key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && Date.now() - parsed.ts < CACHE_TTL_MS && parsed.data) {
+      memoryCompactCache.set(key, parsed.data);
       return parsed.data;
     }
   } catch (_) {}
@@ -72,6 +75,7 @@ export function readCompactCache(key) {
 }
 
 export function writeCompactCache(key, data) {
+  memoryCompactCache.set(key, data);
   try {
     localStorage.setItem(COMPACT_CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data }));
   } catch (_) {}
@@ -84,6 +88,7 @@ export async function loadLocalJson(path) {
 }
 
 export function clearCatalogCache() {
+  memoryCompactCache.clear();
   try {
     Object.keys(localStorage)
       .filter((k) => k.startsWith(COMPACT_CACHE_PREFIX) || k.startsWith('honkai_deck_cache_'))
@@ -94,7 +99,20 @@ export function clearCatalogCache() {
 export function loadAccountData() {
   try {
     const raw = localStorage.getItem('honkai_deck_account_v1');
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        version: 1,
+        updatedAt: null,
+        uid: '',
+        relicVault: [],
+        characters: {},
+        cones: {},
+        teams: [],
+        goals: [],
+        ...parsed
+      };
+    }
   } catch (_) {}
   return {
     version: 1,
@@ -103,6 +121,7 @@ export function loadAccountData() {
     relicVault: [],
     characters: {},
     cones: {},
+    teams: [],
     goals: []
   };
 }

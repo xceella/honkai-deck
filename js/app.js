@@ -9,6 +9,7 @@ import {
 import { createRelicsController } from './relics-view.js';
 import { createConesController } from './cones-view.js';
 import { createRosterController } from './roster-view.js';
+import { createPlannerController } from './planner-view.js';
 
 let account = loadAccountData();
 
@@ -79,8 +80,22 @@ const rosterController = createRosterController({
   openConeById: (id) => conesController.openConeById(id)
 });
 
+const plannerController = createPlannerController({
+  getAccount: () => account,
+  persistAccount,
+  openDrawer,
+  closeDrawer,
+  ensureCatalogsLoaded: async () => {
+    await Promise.all([
+      relicsController.load(),
+      conesController.load(),
+      rosterController.load()
+    ]);
+  }
+});
+
 function switchTab(tabName) {
-  const valid = ['planner', 'roster', 'cones', 'relics'].includes(tabName) ? tabName : 'relics';
+  const valid = ['planner', 'roster', 'cones', 'relics'].includes(tabName) ? tabName : 'planner';
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.tab === valid);
   });
@@ -91,6 +106,7 @@ function switchTab(tabName) {
     history.replaceState(null, '', `#${valid}`);
   }
 
+  if (valid === 'planner') plannerController.load();
   if (valid === 'cones') conesController.load();
   if (valid === 'roster') rosterController.load();
 }
@@ -126,6 +142,7 @@ function setupModals() {
     await relicsController.load({ forceRefresh: true });
     if (conesController.isLoaded()) await conesController.load({ forceRefresh: true });
     if (rosterController.isLoaded()) await rosterController.load({ forceRefresh: true });
+    if (plannerController.isLoaded()) await plannerController.load({ forceRefresh: true });
   });
 
   document.getElementById('btn-export-account')?.addEventListener('click', () => {
@@ -149,6 +166,7 @@ function setupModals() {
       relicsController.render();
       if (conesController.isLoaded()) conesController.render();
       if (rosterController.isLoaded()) rosterController.render();
+      if (plannerController.isLoaded()) plannerController.render();
       syncModal.hidden = true;
     } catch (err) {
       alert(`Arquivo JSON inválido: ${err.message}`);
@@ -174,7 +192,7 @@ async function bootstrap() {
   });
 
   const initialHash = window.location.hash.replace('#', '');
-  switchTab(initialHash || 'relics');
+  switchTab(initialHash || 'planner');
 
   try {
     const manifest = await loadLocalJson('./data/manifest.json');

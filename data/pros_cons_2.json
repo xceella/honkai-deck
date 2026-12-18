@@ -1,0 +1,549 @@
+{
+  "version": "1.0.0",
+  "part": 2,
+  "characters": {
+    "1321": {
+      "pros": [
+        "Principal escolha de suporte e sub-DPS para equipes de Quebra.",
+        "Habilita Dano de Superquebra durante todo o combate.",
+        "Concede fortes bônus de Quebra para toda a equipe.",
+        "Reduz grande quantidade de Tenacidade e oferece +50% de Eficiência de Quebra.",
+        "Implantação confiável de Fraqueza mantém o dano de Tenacidade constante.",
+        "Consegue ativar Superquebra mesmo quando o inimigo tranca a barra de Tenacidade.",
+        "O Ataque Extra do Talento recupera Pontos de Perícia regularmente.",
+        "Investimento adicional entrega ótimo retorno."
+      ],
+      "cons": [
+        "Os Cones de Luz mais acessíveis são escassos ou disputados por outros personagens.",
+        "Tem pouca utilidade fora de composições de Quebra.",
+        "Não torna times de Quebra mais baratos de montar.",
+        "Chegou em uma janela de meta logo antes da virada da versão 4.x."
+      ]
+    },
+    "1401": {
+      "pros": [
+        "Atinge todos os inimigos enquanto concentra enorme dano no alvo prioritário.",
+        "Gerencia bem a Energia apesar de a Suprema custar 220.",
+        "A Suprema avança a própria ação em 100%.",
+        "Funciona bem com a maioria dos parceiros da Erudição, incluindo 4★.",
+        "Seus altos multiplicadores próprios fazem buffs externos renderem ainda mais."
+      ],
+      "cons": [
+        "Acumula cargas mais devagar em lutas com poucos inimigos.",
+        "Precisa dividir bem os Pontos de Perícia com o parceiro de Erudição, principalmente sem o Cone Assinatura."
+      ]
+    },
+    "1402": {
+      "pros": [
+        "Lançar a Suprema avança a própria ação em 100%.",
+        "Rotação direta e intuitiva.",
+        "Entrega altíssimo dano sustentado geral.",
+        "Os Básicos Aprimorados mantêm o gasto de Pontos de Perícia baixo.",
+        "Cada ataque conjunto aciona efeitos ao acertar duas vezes (como o dano extra da Robin).",
+        "Concede enormes bônus próprios de ATQ e VEL."
+      ],
+      "cons": [
+        "A Suprema custa 350 de Energia.",
+        "Seu dano cai bruscamente se sair da postura entre Supremas.",
+        "Seu time ideal é composto quase só por unidades premium.",
+        "Ficar sem o Sunday custa uma fatia muito grande do seu dano.",
+        "E1 e Cone Assinatura resolvem gargalos importantes do kit, criando um grande degrau de investimento."
+      ]
+    },
+    "1403": {
+      "pros": [
+        "Escala seu dano com PV máximos, ficando resistente.",
+        "Contribuição de dano excepcional para uma unidade da Harmonia.",
+        "Concede o raro e poderoso bônus de PEN de RES.",
+        "Gasto modesto de Pontos de Perícia.",
+        "Dispara Ataques Extras com altíssima regularidade.",
+        "Retroalimentação excelente com atacantes em área.",
+        "Encaixa em praticamente qualquer composição.",
+        "Rotação simples de aprender."
+      ],
+      "cons": [
+        "Atingir o pico de dano pessoal exige bom investimento.",
+        "Depende de atacantes em área para manter a Suprema sempre carregada.",
+        "Também depende de atacantes em área para maximizar seu dano próprio."
+      ]
+    },
+    "1404": {
+      "pros": [
+        "Entrega excelente volume de dano.",
+        "Altíssima resistência à morte e imunidade a controle de grupo em combate.",
+        "Constrói uma reserva enorme de PV máximos que também alimenta seu dano.",
+        "Consegue provocar inimigos por longos períodos.",
+        "Receber ataques frequentes mantém sua Energia fluindo.",
+        "O próprio kit eleva fortemente os atributos usados para bater e resistir.",
+        "Encaixa em várias composições, inclusive times sem sustentação dedicada.",
+        "Já entrega alto rendimento e tem grande espaço para evoluir com futuros parceiros."
+      ],
+      "cons": [
+        "Cones gratuitos ficam bem atrás do Cone Assinatura.",
+        "Durante Vingança, o modo automático deixa apenas a Suprema sob controle manual.",
+        "A automação forçada dificulta lidar com certas mecânicas específicas de chefes."
+      ]
+    },
+    "1405": {
+      "pros": [
+        "Pode atuar como carry principal ou como segundo DPS/sub-DPS.",
+        "Aplica rapidamente todas as 7 Fraquezas nos inimigos, permitindo que todos contribuam para Quebra.",
+        "Excelente dano de PV e Tenacidade contra alvo único para um personagem da Erudição.",
+        "Controle confiável capaz de interromper ações extras inimigas.",
+        "Consegue encaixar um ATQ Básico em ciclos de Suprema de 2 rodadas.",
+        "Encaixa especialmente bem em composições de topo."
+      ],
+      "cons": [
+        "Seu dano cresce relativamente pouco com alvos adicionais para os padrões da Erudição.",
+        "Sofre concorrência tanto na implantação de Fraqueza quanto na vaga de segundo Erudição."
+      ]
+    },
+    "1406": {
+      "pros": [
+        "Combina suporte ofensivo e dano secundário em quase qualquer equipe.",
+        "Aura sempre ativa faz os inimigos receberem +40% de dano.",
+        "Registra o dano do grupo e converte em um grande pico de Dano Verdadeiro.",
+        "VEL altíssima e baixo consumo de Pontos de Perícia a tornam muito eficiente.",
+        "Boa parte do dano vem do Talento, aliviando a dependência de atributos ofensivos.",
+        "Reduz bastante Tenacidade para uma unidade de suporte.",
+        "Tem grande margem de otimização conforme o jogador domina o timing."
+      ],
+      "cons": [
+        "Seus ataques comuns contribuem pouco sem investimento muito pesado.",
+        "Atingir eficiência máxima exige metas de VEL excepcionalmente altas.",
+        "O combate automático desperdiça boa parte do potencial do registro de dano.",
+        "Exige decisões conscientes na hora de detonar a Suprema."
+      ]
+    },
+    "1407": {
+      "pros": [
+        "Adapta-se muito bem entre dano em área e ataques em ricochete.",
+        "Drena Tenacidade inimiga com rapidez.",
+        "Reserva gigantesca de PV a torna extremamente resistente.",
+        "Receber ataques frequentes melhora ainda mais seu rendimento.",
+        "O Memoespírito protege aliados de golpes fatais e cura a equipe ao partir.",
+        "Rotação neutra em Pontos de Perícia.",
+        "Concede PEN de RES de Todos os Tipos para a equipe enquanto o campo está ativo.",
+        "Pode iniciar o combate com o dragão já invocado.",
+        "Sistema especial de carga permite usar a Suprema com alta regularidade."
+      ],
+      "cons": [
+        "Opções gratuitas de Cone de Luz são fracas.",
+        "Tanto Castorice quanto seus parceiros pedem relíquias bem otimizadas.",
+        "O efeito de resgate fatal só funciona sob condições específicas.",
+        "Sustentação baseada em escudos é incompatível com sua mecânica de PV."
+      ]
+    },
+    "1408": {
+      "pros": [
+        "Combina um plano de jogo direto com poder ofensivo excepcional.",
+        "Frequentemente entrega seu melhor resultado rodando sem sustentação dedicada.",
+        "Possui boas opções acessíveis de parceiros para contas F2P.",
+        "Consegue extrair 100% de valor de buffs curtos que normalmente expirariam rápido.",
+        "A transformação na Suprema eleva drasticamente sua presença e resistência em campo.",
+        "Resiste a golpes fatais e fica imune a controle de grupo durante a postura.",
+        "Multiplicadores altos fazem cada buff aliado render muito.",
+        "Devastador contra alvo único.",
+        "Grande margem de crescimento com futuros suportes."
+      ],
+      "cons": [
+        "Em lutas longas após várias transformações, os aliados podem ficar com PV e Energia baixos.",
+        "Seu teto depende bastante de excelentes relíquias.",
+        "Uma provocação mal cronometrada pode se voltar contra a rotação.",
+        "Contra grupos grandes, o dano pode se espalhar para inimigos secundários."
+      ]
+    },
+    "1409": {
+      "pros": [
+        "Excelente cura tanto direta quanto automática.",
+        "Eleva os PV máximos de toda a equipe.",
+        "Causa dano surpreendentemente alto com 100% de Chance de CRIT garantida.",
+        "Limpa penalidades de todo o time com facilidade.",
+        "VEL base altíssima e escalonamento direto ao empilhar ainda mais VEL.",
+        "Parceria de ouro para atacantes que escalam com PV.",
+        "Conta com uma ótima opção gratuita de Cone de Luz."
+      ],
+      "cons": [
+        "Curar grandes quantidades imediatamente consome Pontos de Perícia.",
+        "Seu dano e maiores benefícios dependem bastante de manter a Suprema ativa.",
+        "O Cone Assinatura representa um ganho expressivo em várias composições."
+      ]
+    },
+    "1410": {
+      "pros": [
+        "Causa alto Dano Contínuo (DoT).",
+        "Capaz de aplicar os quatro tipos elementais de DoT.",
+        "Reduz DEF e aumenta o dano recebido de todos os inimigos com consistência.",
+        "Ataques dos aliados acumulam DoTs automaticamente.",
+        "Reduz fortemente o ATQ inimigo.",
+        "A Suprema detona DoTs ativos com 150% de eficiência.",
+        "Lançar a Suprema devolve Ponto de Perícia, suavizando a rotação.",
+        "Grande potencial de crescimento dentro de equipes de DoT."
+      ],
+      "cons": [
+        "Depende fortemente da Kafka para atingir seu auge.",
+        "Os DoTs precisam de algum tempo para escalar ao máximo.",
+        "Precisa reaplicar DoTs quando chefes trocam de fase.",
+        "Exige meta muito alta de Acerto de Efeito."
+      ]
+    },
+    "1412": {
+      "pros": [
+        "Potencializa enormemente carries focados em dano de Perícia.",
+        "Permite que um aliado encadeie duas Perícias com força total.",
+        "Seus efeitos passivos adicionam bastante ATQ e dano extra.",
+        "Concede aumento fixo de VEL para ela e para o aliado marcado.",
+        "Boa gestão de Energia.",
+        "O E1 tem valor especialmente alto ao lado do Phainon.",
+        "Novos atacantes de Perícia ampliam ainda mais suas opções de time."
+      ],
+      "cons": [
+        "A maioria dos bônus exige ataques classificados especificamente como Dano de Perícia.",
+        "Causa pouco dano direto próprio.",
+        "Jogar no nível ótimo costuma gastar Ponto de Perícia toda rodada.",
+        "Atualmente é a melhor parceira para um grupo relativamente restrito de carries."
+      ]
+    },
+    "1413": {
+      "pros": [
+        "Entrega dano excepcional em todos os modos de fim de jogo.",
+        "Reserva enorme de PV também alimenta diretamente seus ataques.",
+        "Buffa fortemente o próprio dano e o de todos os Memoespíritos aliados.",
+        "A Suprema faz os inimigos receberem mais dano.",
+        "Pode liderar um time da Recordação ou atuar como segunda atacante.",
+        "Gera mais Pontos de Perícia sobrando do que o esperado.",
+        "Já entrega ótimo rendimento mesmo com execução básica.",
+        "Escala excepcionalmente bem com investimento e domínio avançado."
+      ],
+      "cons": [
+        "Opções gratuitas de Cone de Luz são fracas.",
+        "Extrair os últimos pontos percentuais de dano exige boa execução.",
+        "Quase todos os seus efeitos de suporte são voltados apenas para Memoespíritos."
+      ]
+    },
+    "1414": {
+      "pros": [
+        "Excelente proteção baseada em escudos.",
+        "Efeitos passivos mantêm escudos fortes ativos continuamente.",
+        "Concede bônus expressivos para aliados que escalam com ATQ.",
+        "Entrega ao parceiro vinculado um aumento raro de multiplicador de dano.",
+        "Permite que o aliado vinculado aproveite efeitos que exigem ter uma invocação.",
+        "Gerencia bem tanto Energia quanto Pontos de Perícia.",
+        "Esteve disponível gratuitamente no lançamento.",
+        "Investimento extra no kit traz bom retorno.",
+        "Eleva ainda mais o valor dos buffs do Sunday."
+      ],
+      "cons": [
+        "Escalar com ATQ reduz a lista de Cones de Luz da Preservação compatíveis.",
+        "Carries que escalam com outros atributos (PV, DEF) aproveitam bem menos os buffs.",
+        "Seu suporte ofensivo perde impacto em times com vários atacantes dividindo o dano."
+      ]
+    },
+    "1415": {
+      "pros": [
+        "Peça definitiva para fechar equipes dos Herdeiros de Chrysos.",
+        "Concede passivamente bônus de Dano e Dano Verdadeiro extra para todo o grupo.",
+        "Cada Herdeiro de Chrysos recebe uma Ode exclusiva feita sob medida.",
+        "Compete no topo contra qualquer suporte dentro de times de Herdeiros.",
+        "Sua primeira Suprema carrega imediatamente as Supremas dos três aliados.",
+        "Eleva muito o teto de equipes bem investidas dos Herdeiros."
+      ],
+      "cons": [
+        "Em E0, começa devagar se o time inteiro não for composto por Herdeiros de Chrysos.",
+        "Perde boa parte do valor quando o carry principal não pertence ao grupo.",
+        "Carregar a primeira Suprema consome bastante Pontos de Perícia.",
+        "Resolver a partida lenta via Eidolons exige chegar ao E2."
+      ]
+    },
+    "1501": {
+      "pros": [
+        "Gera grandes volumes de pontos de Piada para equipes de Euforia.",
+        "Funciona bem tanto contra alvo único quanto contra grupos.",
+        "O Básico Aprimorado alcança multiplicadores altíssimos.",
+        "Seu dano cresce bastante conforme a luta avança.",
+        "Reduz mais Tenacidade do que o esperado.",
+        "Concede Dano CRIT para a equipe.",
+        "Fica ainda mais forte com mais aliados da Euforia e pode atuar como sub-DPS no futuro."
+      ],
+      "cons": [
+        "Perder Yao Guang e Sparkle reduz drasticamente seu desempenho.",
+        "Consome enorme quantidade de Pontos de Perícia.",
+        "Substitutos para o Cone Assinatura são fracos."
+      ]
+    },
+    "1502": {
+      "pros": [
+        "Cria Instantes Aha extras sem gastar pontos de Piada.",
+        "Gera pontos de Piada com consistência sem precisar gastar SP.",
+        "É positiva em Pontos de Perícia, gerando 1 ponto extra na Perícia de Euforia.",
+        "Amplifica dano de forma ampla via vulnerabilidade e PEN de RES de Todos os Tipos.",
+        "Eleva a Euforia total do time e adiciona acertos extras de Dano de Euforia.",
+        "Tendência de permanecer peça-chave conforme o arquétipo de Euforia cresce.",
+        "Exige pouco investimento para já funcionar bem."
+      ],
+      "cons": [
+        "A Suprema custa 180 de Energia.",
+        "Fora de times de Euforia, suportes tradicionais de Harmonia e Inexistência costumam entregar mais.",
+        "Precisa de colegas de Euforia para liberar todo o seu potencial."
+      ]
+    },
+    "1503": {
+      "pros": [
+        "Entrega buffs fortes para uma equipe 100% de Euforia.",
+        "Combina cura, escudos, mitigação e limpeza, oferecendo proteção excelente.",
+        "A Suprema avança um aliado e concede um turno extra.",
+        "Habilita mecânicas especiais dos carries de Euforia atuais e futuros.",
+        "Aproveitar atributos ofensivos de um aliado permite causar dano respeitável.",
+        "Recupera Energia com altíssima eficiência.",
+        "Em time completo de Euforia, pode adaptar o alvo da Suprema conforme a necessidade.",
+        "Compete com as sustentações de topo, liberando-as para o outro lado.",
+        "Os primeiros investimentos adicionais trazem ótimo retorno."
+      ],
+      "cons": [
+        "Exige pelo menos quatro unidades de Euforia para entregar 100% do valor, restringindo bastante a montagem.",
+        "Escolher o alvo errado na Suprema pode quebrar a rotação, exigindo boa leitura."
+      ]
+    },
+    "1504": {
+      "pros": [
+        "Causa dano pesado em um alvo prioritário.",
+        "Ataca com altíssima frequência, incluindo muitos Ataques Extras.",
+        "Entrega fortes bônus gerais para o time e amplifica bem o próprio dano.",
+        "Converte muito bem cada Ponto de Perícia gasto em dano.",
+        "Alternar entre carry e suporte garante excelente flexibilidade de equipe.",
+        "Recupera Energia com eficiência e desperdiça pouco dano em inimigos quase derrotados."
+      ],
+      "cons": [
+        "É relativamente frágil se ficar exposto.",
+        "Não altera profundamente o jeito de jogar dos times de Ataque Extra.",
+        "Depende de ataques frequentes dos aliados para maximizar sua geração de Energia."
+      ]
+    },
+    "1505": {
+      "pros": [
+        "Excelente carry da Euforia tanto contra grupos quanto contra alvos isolados.",
+        "Atinge o teto de dano rapidamente e o sustenta com facilidade.",
+        "Desempenho base muito consistente.",
+        "Seu pico de dano está entre os maiores do jogo.",
+        "Alcança ótimos atributos com várias combinações de build.",
+        "Acessível para iniciantes e muito recompensadora no jogo avançado.",
+        "Times acessíveis já rendem bem e aceita parceiros fora do padrão.",
+        "Investimento adicional gera saltos excepcionais e tem grande margem com futuros lançamentos."
+      ],
+      "cons": [
+        "Maximizar o Dano de Euforia ainda pede parceiros do mesmo Caminho para manter cargas fluindo.",
+        "Seu foco em carry único conflita com certos aliados de Euforia.",
+        "Ignorar atributos defensivos pode deixá-la surpreendentemente frágil."
+      ]
+    },
+    "1506": {
+      "pros": [
+        "Excelente dano em todos os tipos de encontro.",
+        "Causa exclusivamente Dano de Euforia nos ataques aprimorados.",
+        "Possui VEL excepcionalmente alta.",
+        "Mais resistente do que parece.",
+        "Usa Pontos de Perícia com eficiência e pode recuperá-los durante a luta.",
+        "Ótima gestão de recursos dentro de equipes de Euforia.",
+        "O ataque principal evita desperdiçar dano em alvos quase derrotados.",
+        "Investimento adicional traz ganhos sólidos."
+      ],
+      "cons": [
+        "Precisa de colegas de Euforia para atingir sua força total.",
+        "Outros Cones funcionam, mas o Cone Assinatura torna 200 de VEL bem mais alcançável.",
+        "Ainda conta com um leque reduzido de parceiros ideais."
+      ]
+    },
+    "1507": {
+      "pros": [
+        "Um dos melhores suportes universais de todo o elenco.",
+        "Também compete muito bem como DPS dedicado.",
+        "Encaixa em uma variedade incomum de composições.",
+        "Combina grande reserva de PV com redução de dano para altíssima durabilidade.",
+        "Sobrevive repetidamente a golpes que seriam fatais.",
+        "Aumento de provocação ajuda a proteger aliados mais frágeis.",
+        "Sua forte amplificação de dano é fácil de manter ativa.",
+        "Aplica penalidades em ritmo altíssimo — parceiro número um da Acheron.",
+        "Gerencia Energia com muita eficiência e escala muito bem com investimento."
+      ],
+      "cons": [
+        "Atingir a execução ótima exige prática.",
+        "Muitos times da conta vão disputar a vaga dele."
+      ]
+    },
+    "1508": {
+      "pros": [
+        "Principal suporte do Archer, trazendo vantagens de Pontos de Perícia e um forte ataque conjunto em área.",
+        "Compartilha automaticamente seus grandes bônus pessoais com o Archer.",
+        "Forma com o Archer uma dupla autossuficiente que deixa as outras duas vagas bem flexíveis.",
+        "Concede ótimo bônus de Dano CRIT conforme o time gasta ou recupera SP.",
+        "Causa dano pessoal acima do esperado.",
+        "Rende bem tanto contra grupos quanto contra alvo único.",
+        "Reduz mais Tenacidade do que parece e escala bem com investimento."
+      ],
+      "cons": [
+        "Em E0 tem uso muito limitado longe do Archer.",
+        "Melhorias na própria amplificação de dano ficam presas em Eidolons.",
+        "Acionar os ataques conjuntos com regularidade exige ajuste fino de VEL."
+      ]
+    },
+    "1509": {
+      "pros": [
+        "Funciona como co-carry e suporte ideal da Saber: entrega Energia, dobra o multiplicador final da Suprema dela e libera Extra conjunto.",
+        "Seus bônus passivos favorecem muito aliados com reservas altas de Energia máxima.",
+        "Causa dano muito sólido nos seus times preferidos.",
+        "Seus golpes ignoram parte da DEF inimiga.",
+        "Drena mais Tenacidade do que sua função sugere.",
+        "Rotação neutra em Pontos de Perícia.",
+        "Ações dos aliados acumulam sua VEL gratuitamente e multiplicadores pessoais são altos.",
+        "Foi disponibilizado gratuitamente na versão 4.4."
+      ],
+      "cons": [
+        "Sofre para competir como carry principal em E0.",
+        "Deixa o time da Saber mais complexo de pilotar.",
+        "Sua geração de Energia varia conforme a quantidade de Energia gasta pelos colegas.",
+        "Precisa cumprir uma preparação inicial antes de liberar a Perícia.",
+        "Sua VEL oscila bastante durante o combate."
+      ]
+    },
+    "1510": {
+      "pros": [
+        "Brilha contra grupos e continua eficiente contra um único inimigo.",
+        "Duas formas oferecem padrões de dano e auto-buffs adaptáveis.",
+        "Muitos dos seus parceiros viáveis são fáceis de obter.",
+        "Introduz a mecânica de Perícias de Assistência.",
+        "Base acessível para jogar com ótima profundidade para quem quer otimizar.",
+        "Investimento adicional gera retornos excepcionais.",
+        "A Suprema reduz desperdício de dano em inimigos quase derrotados."
+      ],
+      "cons": [
+        "O Cone Assinatura está bem à frente das alternativas.",
+        "Dominar a troca entre as duas formas no mesmo time exige prática.",
+        "Seus melhores parceiros premium também são muito disputados em outros times."
+      ]
+    },
+    "1511": {
+      "pros": [
+        "Excelente peça final para elevar uma equipe de Euforia já montada.",
+        "Cada aliado de Euforia recebe um buff exclusivo sob medida para o kit.",
+        "Libera a Desbravadora para trocar de Caminho.",
+        "Passivo global acelera o Instante Aha mesmo fora da luta, e a Suprema pode avançá-lo novamente.",
+        "Contribui com dano excepcionalmente alto para um suporte.",
+        "Buffs entram rápido e são fáceis de manter.",
+        "Investimento adicional traz ótimos ganhos."
+      ],
+      "cons": [
+        "Entrega pouco para equipes construídas em torno de outros Caminhos.",
+        "É um investimento de luxo para fechar Euforia; ao começar do zero, outros tiros têm prioridade.",
+        "Como o valor depende dos buffs específicos por aliado, desempenho e dificuldade variam conforme o time."
+      ]
+    },
+    "1512": {
+      "pros": [
+        "Consegue suportar praticamente qualquer composição.",
+        "Compete com os principais suportes nos times mais fortes do meta.",
+        "Distribui com facilidade uma grande variedade de buffs para toda a equipe.",
+        "A Suprema permite escolher o momento exato de avançar ações e restaurar Energia.",
+        "Libera a Desbravadora da Recordação para outro time ou para trocar para Euforia.",
+        "Contribui com dano respeitável.",
+        "Recupera Energia com boa eficiência e fica imune a controle enquanto dança.",
+        "Investimento adicional oferece ótimo retorno."
+      ],
+      "cons": [
+        "Há pouca interação ativa entre uma Suprema e outra.",
+        "A força dos buffs depende de quão rápido o time acumula e mantém cargas.",
+        "Gerar sobra de Pontos de Perícia exige o Cone Assinatura."
+      ]
+    },
+    "1513": {
+      "pros": [
+        "Forte candidato à vaga principal de DPS da Euforia.",
+        "Lida muito bem tanto com grupos quanto com inimigos isolados.",
+        "Pode atuar 100% como atacante de Ataque Extra quando está sem outros colegas de Euforia.",
+        "Age muito rápido e converte VEL extra diretamente em poder.",
+        "Boa execução eleva bastante seu teto de dano.",
+        "Amplo leque de parceiros compatíveis dentro e fora da Euforia.",
+        "Boa geração de Energia com baixo custo de oportunidade para usar corda de Energia.",
+        "Investimento alto gera ganhos excepcionais."
+      ],
+      "cons": [
+        "A dificuldade de pilotar varia bastante conforme o encontro e o time.",
+        "Quer usar Perícia toda rodada, consumindo Pontos de Perícia.",
+        "Atingir o teto completo exige relíquias exigentes."
+      ]
+    },
+    "8002": {
+      "pros": [
+        "Cobre várias funções básicas de dano no início do jogo.",
+        "Todos os Eidolons são desbloqueados gratuitamente na progressão.",
+        "Pode curar a equipe fora de combate com a Técnica."
+      ],
+      "cons": [
+        "Outras formas da Desbravadora (Harmonia, Recordação, Euforia) são muito mais fortes.",
+        "O dano fica muito para trás após o início do jogo.",
+        "O Talento demora para acumular e o kit traz poucos buffs relevantes.",
+        "Tentar fazer um pouco de tudo deixa o resultado mediano em cada papel."
+      ]
+    },
+    "8004": {
+      "pros": [
+        "Entrega escudos constantes e suporte defensivo honesto.",
+        "Aceita várias builds com investimento alto.",
+        "Reduz mais Tenacidade do que a maioria dos suportes.",
+        "A provocação em área pode neutralizar certos ataques inimigos."
+      ],
+      "cons": [
+        "Outras formas da Desbravadora têm prioridade muito maior.",
+        "Perde espaço rápido assim que chegam sustentações 5★.",
+        "Cada provocação exige gastar Ponto de Perícia."
+      ]
+    },
+    "8006": {
+      "pros": [
+        "Peça fundamental e gratuita para equipes de Quebra e Superquebra.",
+        "Reduz enorme quantidade de Tenacidade Imaginária.",
+        "Atraso de ação de 30% mantém inimigos quebrados fora de combate por mais tempo.",
+        "A Suprema pode ficar ativa quase 100% do tempo.",
+        "Todos os Eidolons são gratuitos e trazem grandes ganhos.",
+        "Concede alto Efeito de Quebra para o grupo sem custo extra."
+      ],
+      "cons": [
+        "Causa muito pouco dano antes da Quebra de Fraqueza.",
+        "Precisa de colegas especialistas em Quebra para aproveitar o kit completo.",
+        "Perde eficiência contra inimigos sem Fraqueza Imaginária.",
+        "O rastro A2 perde força contra grupos grandes.",
+        "Seu melhor desempenho historicamente pede parceiros limitados de Quebra."
+      ]
+    },
+    "8008": {
+      "pros": [
+        "Suporte fortíssimo e acessível gratuitamente.",
+        "Adapta-se a uma enorme variedade de composições.",
+        "Avança aliados em 100% com frequência sem gastar Pontos de Perícia.",
+        "O bônus de Dano Verdadeiro multiplica de forma independente o dano final do carry.",
+        "Aumenta passivamente o Dano CRIT de todo o time.",
+        "A Técnica garante vantagem logo no início do combate e tem grande margem de otimização."
+      ],
+      "cons": [
+        "O avanço de ação de Mem pode disparar em um momento inconveniente se não for bem cronometrado.",
+        "Causa pouco dano direto próprio.",
+        "Usar esta forma impede usar outras formas da Desbravadora simultaneamente."
+      ]
+    },
+    "8010": {
+      "pros": [
+        "Concede a um aliado uma ativação gratuita da Perícia de Euforia.",
+        "Fornece bom volume de pontos de Piada.",
+        "Entrega fortes bônus de Dano CRIT e Euforia para um aliado.",
+        "Aplica vulnerabilidade leve de forma consistente.",
+        "Gerencia Energia com eficiência e contribui com dano respeitável para suporte.",
+        "Porta de entrada gratuita e acessível para times de Euforia, com ótimo teto no jogo avançado."
+      ],
+      "cons": [
+        "Disputa o slot da Desbravadora com a forma da Recordação.",
+        "Supremas frequentes exigem VEL alta.",
+        "Tem dificuldade para suportar dois carries ao mesmo tempo.",
+        "Exige algum aprendizado inicial e tem pouca utilidade fora de times de Euforia."
+      ]
+    }
+  }
+}

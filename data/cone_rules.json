@@ -1,21 +1,128 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "cones": {
-    "21016": {
-      "tags": ["Avanço de Ação em Equipe", "Valor de Ação (AV)", "S1–S5: 16%–24%"],
-      "engineNote": "Dança! Dança! Dança!: avança a ação de todos os aliados após a Perícia Suprema. Entra diretamente no simulador de linha do tempo (Ciclo 0 / AV)."
-    },
     "21015": {
-      "tags": ["Redução de DEF", "Inexistência", "12%–16% DEF"],
-      "engineNote": "Resolução Brilha Como Pérolas de Suor: aplica redução de DEF cumulativa com outras fontes de redução/ignorar DEF na camada de defesa."
+      "tags": ["Redução de DEF", "Não Acumula"],
+      "stackKey": "lc_pearls_ensnare",
+      "nonStackLabel": "Enredamento (Redução de DEF)",
+      "teamEffects": [
+        { "stat": "defShred", "values": [12, 13, 14, 15, 16] }
+      ],
+      "engineNote": "Aplica Enredamento (-12% a -16% DEF). Dois personagens com este Cone não acumulam a redução de DEF no mesmo alvo."
+    },
+    "21023": {
+      "tags": ["Buff Aleatório Equipe", "Não Acumula"],
+      "stackKey": "lc_carve_moon",
+      "nonStackLabel": "Esculpir a Lua (Aura de Equipe)",
+      "teamEffects": [
+        { "stat": "atkPct", "values": [10, 12.5, 15, 17.5, 20] }
+      ],
+      "engineNote": "Concede um bônus aleatório para toda a equipe (ATQ%, Dano CRIT ou Reg. Energia). Efeitos do mesmo tipo não podem ser acumulados."
+    },
+    "21032": {
+      "tags": ["ATQ% em Equipe", "Não Acumula"],
+      "stackKey": "lc_planetary_or_harmony",
+      "nonStackLabel": "Aura de Equipe (Mesmo Tipo)",
+      "engineNote": "Efeitos passivos de equipe idênticos não acumulam quando equipados em duplicidade."
+    },
+    "23011": {
+      "tags": ["PV Máximo", "Dano em Equipe", "Não Acumula"],
+      "stackKey": "lc_she_already_shut_her_eyes",
+      "nonStackLabel": "Ela Já Fechou os Olhos (Dano Equipe)",
+      "teamEffects": [
+        { "stat": "dmgBonus", "values": [9, 10.5, 12, 13.5, 15] }
+      ],
+      "engineNote": "Aumenta o Dano causado por todos os aliados ao reduzir PV. Passiva de equipe não acumulável em duplicidade."
+    },
+    "23017": {
+      "tags": ["ATQ% em Equipe", "Regeneração de Energia"],
+      "stackKey": "lc_night_of_fright",
+      "nonStackLabel": "Noite de Pavor (ATQ Equipe)",
+      "teamEffects": [
+        { "stat": "atkPct", "values": [12, 14, 16, 18, 20] }
+      ],
+      "engineNote": "Ao curar aliados, aumenta o ATQ em até 5 acúmulos. Efeitos do mesmo cone não acumulam."
+    },
+    "23019": {
+      "tags": ["Dano em Equipe", "Recupera SP", "Não Acumula"],
+      "stackKey": "lc_past_self_in_mirror",
+      "nonStackLabel": "Meu Passado no Espelho (Dano Equipe)",
+      "teamEffects": [
+        { "stat": "dmgBonus", "values": [24, 28, 32, 36, 40] }
+      ],
+      "engineNote": "Concede +24% a +40% de Dano para todos os aliados após a Suprema. Não acumula com outra cópia."
+    },
+    "23021": {
+      "tags": ["CRIT em Equipe", "Não Acumula"],
+      "stackKey": "lc_earthly_escapade",
+      "nonStackLabel": "Fuga Terrena (Máscara CRIT)",
+      "teamEffects": [
+        { "stat": "critRate", "values": [10, 11, 12, 13, 14] },
+        { "stat": "critDmg", "values": [28, 35, 42, 49, 56] }
+      ],
+      "engineNote": "Enquanto o portador possui Máscara, todos os aliados recebem +10%–14% Chance de CRIT e +28%–56% Dano CRIT. Não acumula."
+    },
+    "23026": {
+      "tags": ["Dano em Equipe", "Energia"],
+      "stackKey": "lc_flowing_nightglow",
+      "nonStackLabel": "Luzes Noturnas Fluentes (Cadenza)",
+      "teamEffects": [
+        { "stat": "dmgBonus", "values": [24, 28, 32, 36, 40] }
+      ],
+      "engineNote": "Ao usar a Suprema, aumenta o Dano causado por toda a equipe em +24% a +40%."
+    },
+    "23029": {
+      "tags": ["Vulnerabilidade", "Não Acumula"],
+      "stackKey": "lc_those_many_springs",
+      "nonStackLabel": "Aquelas Muitas Primaveras (Vulnerabilidade)",
+      "teamEffects": [
+        { "stat": "vuln", "values": [24, 28, 32, 36, 40] }
+      ],
+      "engineNote": "Aplica Sem Defesa/Encurralado aumentando o dano sofrido pelos inimigos em até 24%–40%. Não acumula com outra cópia."
     },
     "23034": {
-      "tags": ["Regeneração de Energia", "Geração de Ponto de Perícia", "+45% Dano (S1)"],
-      "engineNote": "Uma Aterrisagem Fundamentada (Sunday): regenera energia fixa, gera Pontos de Perícia a cada 2 usos e acumula bônus de Dano% no aliado alvo."
+      "tags": ["Dano Alvo Único", "Gera SP", "Energia"],
+      "targetEffects": [
+        { "stat": "dmgBonus", "values": [45, 54, 63, 72, 81] }
+      ],
+      "engineNote": "Aumenta o Dano do aliado alvo em até 3 acúmulos (+45% em S1) e recupera Pontos de Perícia."
     },
-    "23039": {
-      "tags": ["Escala de PV", "Consumo de PV", "Dano%"],
-      "engineNote": "Chama de Sangue, Incendeie Meu Caminho (Mydei): eleva PV Máximo e converte consumo de PV em amplificação massiva de Dano de Perícia/Suprema."
+    "23038": {
+      "tags": ["Dano CRIT em Equipe", "Não Acumula"],
+      "stackKey": "lc_if_time_were_a_flower",
+      "nonStackLabel": "Se o Tempo Fosse Uma Flor (Dano CRIT Equipe)",
+      "teamEffects": [
+        { "stat": "critDmg", "values": [48, 60, 72, 84, 96] }
+      ],
+      "engineNote": "Concede +48% a +96% de Dano CRIT para toda a equipe. Efeitos do mesmo tipo não podem ser acumulados."
+    },
+    "23042": {
+      "tags": ["VEL", "Vulnerabilidade", "Não Acumula"],
+      "stackKey": "lc_long_may_rainbows",
+      "nonStackLabel": "Que o Arco-Íris Permaneça no Céu (Vulnerabilidade)",
+      "teamEffects": [
+        { "stat": "vuln", "values": [18, 22.5, 27, 31.5, 36] }
+      ],
+      "engineNote": "Aumenta a VEL do portador e faz inimigos receberem +18%–36% de Dano após o Memoespírito atacar. Não acumula."
+    },
+    "23043": {
+      "tags": ["VEL", "Redução de DEF", "Não Acumula"],
+      "stackKey": "lc_lies_dance_on_breeze",
+      "nonStackLabel": "Mentiras Dançam na Brisa (Redução de DEF)",
+      "teamEffects": [
+        { "stat": "defShred", "values": [24, 28, 32, 36, 40] }
+      ],
+      "engineNote": "Reduz a DEF inimiga em até 24%–40% (16% + 8% com 170+ VEL). Efeitos do mesmo tipo não acumulam."
+    },
+    "23052": {
+      "tags": ["Vulnerabilidade", "Dano CRIT Equipe", "Não Acumula"],
+      "stackKey": "lc_this_love_forever",
+      "nonStackLabel": "Este Amor, Para Sempre (Aura Cyrene)",
+      "teamEffects": [
+        { "stat": "vuln", "values": [10, 12, 14, 16, 18] },
+        { "stat": "critDmg", "values": [16, 20, 24, 28, 32] }
+      ],
+      "engineNote": "Amplifica Vulnerabilidade e Dano CRIT de toda a equipe quando o Memoespírito atua. Não acumula em duplicidade."
     }
   }
 }

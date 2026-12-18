@@ -1,29 +1,92 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "sets": {
-    "110": {
-      "tags": ["Avanço de Ação -25% AV", "Pós-Suprema"],
-      "engineNote": "Águia da Linha do Crepúsculo: avança a ação do usuário em 25% após usar a Perícia Suprema. Entra diretamente no cálculo de Valor de Ação (AV) da Bancada."
+    "114": {
+      "tags": ["VEL em Equipe", "Não Acumula"],
+      "stackKey": "relic_messenger_4p",
+      "nonStackLabel": "Mensageiro 4p (+12% VEL em Equipe)",
+      "bonus2p": { "spdPct": 6 },
+      "team4p": { "spdPct": 12 },
+      "engineNote": "2p: +6% VEL. 4p: Ao usar Suprema em aliado, +12% VEL para toda a equipe por 1 rodada (não acumula com outro portador)."
+    },
+    "118": {
+      "tags": ["Efeito de Quebra Equipe", "Não Acumula"],
+      "stackKey": "relic_watchmaker_4p",
+      "nonStackLabel": "Relojoeiro 4p (+30% Efeito de Quebra)",
+      "bonus2p": { "breakEffect": 16 },
+      "team4p": { "breakEffect": 30 },
+      "engineNote": "2p: +16% Efeito de Quebra. 4p: Ao usar Suprema em aliado, +30% Efeito de Quebra para toda a equipe (não acumula)."
+    },
+    "121": {
+      "tags": ["VEL", "Dano CRIT Alvo Único"],
+      "bonus2p": { "spdPct": 6 },
+      "target4p": { "critDmg": 36 },
+      "engineNote": "2p: +6% VEL. 4p: Usar Perícia ou Suprema em 1 aliado concede +18% Dano CRIT (acumula até 2x = +36% no alvo)."
     },
     "122": {
-      "tags": ["Buff Alvo Único", "Dano CRIT acumulável", "Suporte"],
-      "engineNote": "Eremitão/Sacerdos: concede Dano CRIT acumulável (até 2 acúmulos) ao usar Perícia/Suprema em um aliado. Acumula entre suportes diferentes na Bancada."
+      "tags": ["Chance de CRIT", "Dano de Perícia/Suprema"],
+      "bonus2p": { "critRate": 8 },
+      "self4p": { "dmgBonus": 20 },
+      "engineNote": "2p: +8% Chance de CRIT. 4p: +20% Dano de Perícia e Suprema (+25% extra na próxima Perícia após Suprema)."
+    },
+    "123": {
+      "tags": ["ATQ%", "VEL", "Dano CRIT"],
+      "bonus2p": { "atkPct": 12 },
+      "self4p": { "critDmg": 30 },
+      "engineNote": "2p: +12% ATQ. 4p: Com Memoespírito em campo, +6% VEL e +30% Dano CRIT para portador e Memoespírito."
     },
     "124": {
-      "tags": ["Condicional de VEL", "Chance de CRIT em combate"],
-      "engineNote": "Poetisa: aplica redução de VEL base e concede +20% ou +32% de Chance de CRIT em combate conforme a VEL pré-batalha (<110 ou <95)."
+      "tags": ["Dano Quântico", "Chance de CRIT em Combate"],
+      "bonus2p": { "dmgBonus": 10 },
+      "self4p": { "critRate": 32 },
+      "engineNote": "2p: +10% Dano Quântico. 4p: Se VEL < 95 antes do combate, concede +32% Chance de CRIT em combate."
     },
-    "308": {
-      "tags": ["Avanço Inicial -40% AV", "Requer VEL ≥ 120"],
-      "engineNote": "Vonwacq: ativa avanço inicial de 40% na 1ª ação se VEL ≥ 120. Essencial para a linha do tempo de Ciclo 0 (150 AV)."
+    "125": {
+      "tags": ["VEL", "Cura", "Dano CRIT Equipe", "Não Acumula"],
+      "stackKey": "relic_warrior_goddess_4p",
+      "nonStackLabel": "Deusa Guerreira 4p (+15% Dano CRIT Equipe)",
+      "bonus2p": { "spdPct": 6 },
+      "team4p": { "critDmg": 15 },
+      "engineNote": "2p: +6% VEL. 4p: Ao curar aliados, concede +6% VEL ao portador e +15% Dano CRIT para toda a equipe (não acumula)."
     },
-    "314": {
-      "tags": ["Regra de Caminho", "+12% Chance CRIT"],
-      "engineNote": "Izumo: verifica automaticamente se existe outro aliado do mesmo Caminho na Bancada para liberar +12% de Chance de CRIT em combate."
+    "302": {
+      "tags": ["PV%", "ATQ% em Equipe"],
+      "bonus2p": { "hpPct": 12 },
+      "team2p": { "atkPct": 8 },
+      "engineNote": "2p: +12% PV Máximo. Com 120+ VEL, concede +8% ATQ para todos os aliados (acumula entre portadores)."
+    },
+    "306": {
+      "tags": ["Chance de CRIT", "Ataque Extra/Suprema"],
+      "bonus2p": { "critRate": 8 },
+      "self2p": { "dmgBonus": 15 },
+      "engineNote": "2p: +8% Chance de CRIT. Com 50%+ Chance de CRIT, +15% Dano de Suprema e Ataque Extra."
+    },
+    "309": {
+      "tags": ["Chance de CRIT", "Básico/Perícia"],
+      "bonus2p": { "critRate": 8 },
+      "self2p": { "dmgBonus": 20 },
+      "engineNote": "2p: +8% Chance de CRIT. Com 70%+ Chance de CRIT, +20% Dano de ATQ Básico e Perícia."
+    },
+    "310": {
+      "tags": ["RES a Efeito", "Dano CRIT em Equipe"],
+      "team2p": { "critDmg": 10 },
+      "engineNote": "2p: +10% RES a Efeito. Com 30%+ RES a Efeito, concede +10% Dano CRIT para toda a equipe (acumula)."
     },
     "317": {
-      "tags": ["Buff Posicional (Slot 1)", "+12% ATQ"],
-      "engineNote": "Lushaka: concede +12% de ATQ ao aliado posicionado no 1º slot da equipe (caso não seja o próprio portador). Empilha quando vários suportes usam Lushaka."
+      "tags": ["Reg. Energia", "ATQ% ao Slot 1"],
+      "target2p": { "atkPct": 12 },
+      "engineNote": "2p: +5% Reg. de Energia. Se o portador não for o 1º da formação, aumenta o ATQ do 1º aliado em +12% (acumula)."
+    },
+    "319": {
+      "tags": ["PV%", "Dano CRIT"],
+      "bonus2p": { "hpPct": 12 },
+      "self2p": { "critDmg": 28 },
+      "engineNote": "2p: +12% PV Máximo. Com 5.000+ PV, concede +28% Dano CRIT ao portador e seu Memoespírito."
+    },
+    "320": {
+      "tags": ["VEL", "Cura Realizada"],
+      "bonus2p": { "spdPct": 6 },
+      "engineNote": "2p: +6% VEL. Com 135/180+ VEL, aumenta a Cura Realizada em +12%/+20%."
     }
   }
 }

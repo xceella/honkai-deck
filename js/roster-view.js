@@ -37,13 +37,29 @@ function normalizeText(str = '') {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-function highlightNumbers(text = '') {
-  const safe = escapeHtml(text).replace(/\\n|\n/g, '<br>');
+function isFemaleTrailblazer(charId) {
+  const num = Number(charId);
+  return num >= 8000 && num % 2 === 0;
+}
+
+function cleanGameMarkup(text = '', charId = '') {
+  const female = isFemaleTrailblazer(charId);
+  return String(text)
+    .replace(/\{F#([^}]*)\}/g, female ? '$1' : '')
+    .replace(/\{M#([^}]*)\}/g, female ? '' : '$1')
+    .replace(/\{NICKNAME\}/g, female ? 'Desbravadora' : 'Desbravador')
+    .replace(/<\/?(?:unbreak|color[^>]*|i|b|u)>/gi, '');
+}
+
+function highlightNumbers(text = '', charId = '') {
+  const cleaned = cleanGameMarkup(text, charId);
+  const safe = escapeHtml(cleaned).replace(/\\n|\n/g, '<br>');
   return safe.replace(/(\d+(?:[.,]\d+)?%?)/g, '<span class="hl-num">$1</span>');
 }
 
-function formatSkillDesc(template = '', params = [], levelIndex = 0) {
-  const safe = escapeHtml(template).replace(/\\n|\n/g, '<br>');
+function formatSkillDesc(template = '', params = [], levelIndex = 0, charId = '') {
+  const cleaned = cleanGameMarkup(template, charId);
+  const safe = escapeHtml(cleaned).replace(/\\n|\n/g, '<br>');
   const row = Array.isArray(params?.[levelIndex])
     ? params[levelIndex]
     : Array.isArray(params?.[params.length - 1])
@@ -533,10 +549,10 @@ export function createRosterController({
                 <div class="eidolon-detail-head">
                   <div>
                     <span class="piece-slot-label">${escapeHtml(activeSkill.type_text || activeSkill.type || 'Habilidade')}</span>
-                    <h4 class="cone-passive-title" style="margin:2px 0 0;">${escapeHtml(activeSkill.name)}</h4>
+                    <h4 class="cone-passive-title" style="margin:2px 0 0;">${escapeHtml(cleanGameMarkup(activeSkill.name, char.id))}</h4>
                   </div>
                 </div>
-                <p class="cone-passive-desc" style="margin-top:8px;">${formatSkillDesc(activeSkill.desc, activeSkill.params, targetIdx)}</p>
+                <p class="cone-passive-desc" style="margin-top:8px;">${formatSkillDesc(activeSkill.desc, activeSkill.params, targetIdx, char.id)}</p>
               </div>
             </div>
           `;
@@ -565,7 +581,7 @@ export function createRosterController({
                   .map((r) => {
                     const unlocked = isOwned && r.rank <= ownedEidolon;
                     return `
-                      <button class="e-tab ${r.rank === activeRankObj.rank ? 'is-active' : ''} ${unlocked ? 'is-unlocked' : ''}" data-e-tab="${r.rank}" type="button" title="${escapeHtml(r.name)}">
+                      <button class="e-tab ${r.rank === activeRankObj.rank ? 'is-active' : ''} ${unlocked ? 'is-unlocked' : ''}" data-e-tab="${r.rank}" type="button" title="${escapeHtml(cleanGameMarkup(r.name, char.id))}">
                         ${r.icon ? `<img src="${getAssetUrl(r.icon)}" data-fallback="${getAssetUrl(r.icon, true)}" alt="" loading="lazy" />` : ''}
                         <span>E${r.rank}</span>
                       </button>
@@ -575,10 +591,10 @@ export function createRosterController({
               </div>
               <div class="eidolon-detail">
                 <div class="eidolon-detail-head">
-                  <h4 class="cone-passive-title" style="margin:0;">E${activeRankObj.rank} • ${escapeHtml(activeRankObj.name)}</h4>
+                  <h4 class="cone-passive-title" style="margin:0;">E${activeRankObj.rank} • ${escapeHtml(cleanGameMarkup(activeRankObj.name, char.id))}</h4>
                   ${isOwned && activeRankObj.rank <= ownedEidolon ? '<span class="badge-vault has-items">Desbloqueado</span>' : ''}
                 </div>
-                <p class="cone-passive-desc" style="margin-top:8px;">${highlightNumbers(activeRankObj.desc || '')}</p>
+                <p class="cone-passive-desc" style="margin-top:8px;">${highlightNumbers(activeRankObj.desc || '', char.id)}</p>
               </div>
             </div>
           `;

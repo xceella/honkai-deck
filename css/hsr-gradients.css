@@ -1,17 +1,17 @@
 /* Honkai: Star Rail • Paleta oficial aproximada em sRGB (v4.7)
    Inclui gradientes verticais para números de combate (.hsr-numero)
-   e adaptações de alta legibilidade para termos em texto corrido (.hl-el-*). */
+   e versões saturadas com glow suave para alta legibilidade em texto corrido (.hl-el-*). */
 :root {
-  /* Euforia (2 referências de captura + versão horizontal para texto corrido) */
+  /* Euforia (2 referências de captura + versão iridescente saturada para texto corrido) */
   --hsr-euforia-sparxie: linear-gradient(180deg, #EB73CF 0%, #F991F2 14%, #C09BE8 30%, #ABE9FF 46%, #ECF7FA 56%, #FFF2CA 73%, #FFE4B8 81%, #FA9BC8 94%, #E986B9 100%);
   --hsr-euforia-yao-guang: linear-gradient(180deg, #BDE5E6 0%, #D7F1F2 14%, #FAFBFA 32%, #FBF9D9 57%, #F3E8CF 69%, #E5BECF 82%, #DEA2D8 94%, #E5A1DC 100%);
-  --hsr-euforia-inline: linear-gradient(95deg, #EB73CF 0%, #C09BE8 24%, #ABE9FF 48%, #FFF2CA 74%, #FA9BC8 100%);
+  --hsr-euforia-inline: linear-gradient(95deg, #FF5CD6 0%, #B87CFF 24%, #4AD9FF 50%, #FFE066 76%, #FF6BB8 100%);
 
-  /* Dano Verdadeiro */
+  /* Dano Verdadeiro (captura + versão multicolorida saturada para texto corrido) */
   --hsr-verdadeiro: linear-gradient(180deg, #C9DCFA 0%, #D4D9FA 26%, #DFD5FC 48%, #EACFFA 75%, #F2CAF5 100%);
-  --hsr-verdadeiro-inline: linear-gradient(110deg, #C9DCFA 0%, #D4D9FA 32%, #DFD5FC 58%, #F2CAF5 100%);
+  --hsr-verdadeiro-inline: linear-gradient(100deg, #60C5FF 0%, #8FA8FF 32%, #C48CFF 66%, #FF85E8 100%);
 
-  /* 7 Elementos — Base e Destaque */
+  /* 7 Elementos — Base e Destaque (para números de combate) */
   --hsr-fisico: linear-gradient(180deg, #E1DEE5 0%, #E1DEE5 100%);
   --hsr-fisico-destaque: linear-gradient(180deg, #E1DEE5 0%, #EFEFF3 50%, #FDFDFF 100%);
 
@@ -104,7 +104,7 @@
 
 /* =========================================================
    Realce de Texto Corrido (Habilidades, Eidolons, Cones, Relíquias)
-   Gradientes multi-cor com suporte a quebra de linha limpa
+   Gradientes saturados + glow suave para contraste nítido no fundo escuro
    ========================================================= */
 .hl-grad {
   font-weight: 700;
@@ -119,59 +119,72 @@
     background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 7px var(--hl-glow, rgba(255, 255, 255, 0.25)));
   }
 }
 
-/* Elementos: gradiente vertical sutil (topo colorido -> base luminosa) */
+/* 7 Elementos — saturados sem lavar para branco na base */
 .hl-el-physical {
-  color: #E1DEE5;
-  --hl-bg: var(--hsr-fisico-destaque);
+  color: #E8E5F0;
+  --hl-bg: linear-gradient(180deg, #E2DEE9 0%, #FFFFFF 100%);
+  --hl-glow: rgba(226, 222, 233, 0.34);
 }
 
 .hl-el-fire {
-  color: #DE506B;
-  --hl-bg: var(--hsr-fogo-destaque);
+  color: #FF4D6D;
+  --hl-bg: linear-gradient(180deg, #FF4769 0%, #FF8295 100%);
+  --hl-glow: rgba(255, 71, 105, 0.48);
 }
 
 .hl-el-ice {
-  color: #8FD7FA;
-  --hl-bg: var(--hsr-gelo-destaque);
+  color: #38BDF8;
+  --hl-bg: linear-gradient(180deg, #38BDF8 0%, #93E4FF 100%);
+  --hl-glow: rgba(56, 189, 248, 0.48);
 }
 
 .hl-el-lightning {
-  color: #C86BE5;
-  --hl-bg: var(--hsr-raio-destaque);
+  color: #D946EF;
+  --hl-bg: linear-gradient(180deg, #D946EF 0%, #F194FF 100%);
+  --hl-glow: rgba(217, 70, 239, 0.48);
 }
 
 .hl-el-wind {
-  color: #75F0B4;
-  --hl-bg: var(--hsr-vento-destaque);
+  color: #22E59B;
+  --hl-bg: linear-gradient(180deg, #22E59B 0%, #86F7CA 100%);
+  --hl-glow: rgba(34, 229, 155, 0.44);
 }
 
 .hl-el-quantum {
-  color: #A092F1;
-  --hl-bg: var(--hsr-quantico-destaque);
+  color: #818CF8;
+  --hl-bg: linear-gradient(180deg, #7C87FF 0%, #BFAFFF 100%);
+  --hl-glow: rgba(124, 135, 255, 0.52);
 }
 
 .hl-el-imaginary {
-  color: #F9E78F;
-  --hl-bg: var(--hsr-imaginario-destaque);
+  color: #FACC15;
+  --hl-bg: linear-gradient(180deg, #FACC15 0%, #FEF08A 100%);
+  --hl-glow: rgba(250, 204, 21, 0.42);
 }
 
-/* Multi-cor: Dano Verdadeiro (azul pálido -> lilás rosado) */
+/* Multi-cor em destaque máximo: Dano Verdadeiro (azul celeste -> lilás -> rosa-lavanda) */
 .hl-el-true {
-  color: #C9DCFA;
+  font-weight: 800;
+  color: #8FA8FF;
   --hl-bg: var(--hsr-verdadeiro-inline);
+  --hl-glow: rgba(176, 138, 255, 0.62);
 }
 
-/* Multi-cor: Dano de Euforia (faixas iridescentes em 95deg para aparecer todas as cores na palavra) */
+/* Multi-cor em destaque máximo: Dano de Euforia (espectro iridescente completo) */
 .hl-el-elation {
-  color: #EB73CF;
+  font-weight: 800;
+  color: #FF5CD6;
   --hl-bg: var(--hsr-euforia-inline);
+  --hl-glow: rgba(255, 108, 214, 0.58);
 }
 
-/* Cura (verde-limão) */
+/* Cura (verde-limão vibrante) */
 .hl-el-heal {
-  color: #DFF96F;
-  --hl-bg: var(--hsr-cura);
+  color: #C4F952;
+  --hl-bg: linear-gradient(180deg, #B8F946 0%, #E6FF78 100%);
+  --hl-glow: rgba(184, 249, 70, 0.44);
 }

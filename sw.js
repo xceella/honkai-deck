@@ -1,4 +1,4 @@
-const CACHE_NAME = 'honkai-deck-v6';
+const CACHE_NAME = 'honkai-deck-v7';
 const STATIC_ASSETS = [
   './',
   './index.html',

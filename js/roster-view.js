@@ -1,4 +1,5 @@
 import {
+  bindImageFallbacks,
   fetchCatalogJson,
   getAssetUrl,
   loadLocalJson,
@@ -116,7 +117,6 @@ export function createRosterController({
   let signatureCones = {};
   let charRules = {};
 
-  // Dados detalhados carregados sob demanda (apenas ao abrir a gaveta)
   let ranksCache = null;
   let ranksPromise = null;
   let skillsCache = null;
@@ -128,8 +128,8 @@ export function createRosterController({
   let activeElement = 'all';
   let activePath = 'all';
   let activeRarity = 'all';
-  let ownedFilter = 'all'; // 'all' | 'owned' | 'missing'
-  let sortMode = 'name'; // Padrão: A–Z
+  let ownedFilter = 'all';
+  let sortMode = 'name';
   let searchQuery = '';
 
   let currentFiltered = [];
@@ -261,17 +261,8 @@ export function createRosterController({
       )
     ].join('');
 
-    [elementFiltersEl, pathFiltersEl].forEach((bar) => {
-      bar.querySelectorAll('img[data-fallback]').forEach((img) => {
-        img.addEventListener(
-          'error',
-          () => {
-            if (img.dataset.fallback && img.src !== img.dataset.fallback) img.src = img.dataset.fallback;
-          },
-          { once: true }
-        );
-      });
-    });
+    bindImageFallbacks(elementFiltersEl);
+    bindImageFallbacks(pathFiltersEl);
   }
 
   function syncFilterUI() {
@@ -339,10 +330,10 @@ export function createRosterController({
 
           <div class="char-top-badges">
             <span class="char-icon-badge" title="${escapeHtml(elObj?.name || char.element)}">
-              ${elObj?.icon ? `<img src="${getAssetUrl(elObj.icon)}" alt="" loading="lazy" decoding="async" />` : ''}
+              ${elObj?.icon ? `<img src="${getAssetUrl(elObj.icon)}" data-fallback="${getAssetUrl(elObj.icon, true)}" alt="" loading="lazy" decoding="async" />` : ''}
             </span>
             <span class="char-icon-badge" title="${escapeHtml(pathObj?.name || char.path)}">
-              ${pathObj?.icon ? `<img src="${getAssetUrl(pathObj.icon)}" alt="" loading="lazy" decoding="async" />` : ''}
+              ${pathObj?.icon ? `<img src="${getAssetUrl(pathObj.icon)}" data-fallback="${getAssetUrl(pathObj.icon, true)}" alt="" loading="lazy" decoding="async" />` : ''}
             </span>
           </div>
 
@@ -382,17 +373,7 @@ export function createRosterController({
     const fragmentHtml = slice.map((c) => buildCharCardHtml(c, ownedChars)).join('');
     gridEl.insertAdjacentHTML('beforeend', fragmentHtml);
     renderedCount += slice.length;
-
-    gridEl.querySelectorAll('img[data-fallback]:not([data-bound])').forEach((img) => {
-      img.dataset.bound = '1';
-      img.addEventListener(
-        'error',
-        () => {
-          if (img.dataset.fallback && img.src !== img.dataset.fallback) img.src = img.dataset.fallback;
-        },
-        { once: true }
-      );
-    });
+    bindImageFallbacks(gridEl);
 
     const remaining = currentFiltered.length - renderedCount;
     if (remaining > 0) {
@@ -483,13 +464,12 @@ export function createRosterController({
       const ownedCones = getAccount()?.cones || {};
       const sigOwned = sigConeId ? ownedCones[sigConeId] : null;
 
-      // Bloco Cone Assinatura
       const sigHtml = sigCone
         ? `
           <div>
             <h3 class="drawer-section-title">Cone Assinatura</h3>
             <button class="sig-cone-card" id="btn-open-sig-cone" type="button">
-              <img src="${getAssetUrl(sigCone.icon)}" alt="${escapeHtml(sigCone.name)}" onerror="this.src='${getAssetUrl(sigCone.icon, true)}'" />
+              <img src="${getAssetUrl(sigCone.icon)}" data-fallback="${getAssetUrl(sigCone.icon, true)}" alt="${escapeHtml(sigCone.name)}" />
               <div class="sig-cone-info">
                 <div class="sig-cone-top">
                   <span class="badge-brain">Assinatura</span>
@@ -507,7 +487,7 @@ export function createRosterController({
         `
         : '';
 
-      // Bloco Habilidades do Kit (abas com ícones oficiais, no mesmo padrão dos Eidolons)
+      // Bloco Habilidades do Kit (filtrando MazeNormal de exploração)
       let skillsHtml = `
         <div class="drawer-box">
           <p class="muted" style="margin:0;">Carregando habilidades...</p>
@@ -520,6 +500,7 @@ export function createRosterController({
           .map((sid) => skillsData[sid])
           .filter((sk) => {
             if (!sk || !sk.name || !sk.desc) return false;
+            if (sk.type === 'MazeNormal') return false;
             const key = `${sk.type_text || sk.type}_${sk.name}`;
             if (seenKeys.has(key)) return false;
             seenKeys.add(key);
@@ -541,7 +522,7 @@ export function createRosterController({
                   .map(
                     (sk, idx) => `
                       <button class="e-tab ${idx === selectedSkillIdx ? 'is-active' : ''}" data-skill-tab="${idx}" type="button" title="${escapeHtml(sk.type_text || sk.name)}">
-                        ${sk.icon ? `<img src="${getAssetUrl(sk.icon)}" alt="" loading="lazy" />` : ''}
+                        ${sk.icon ? `<img src="${getAssetUrl(sk.icon)}" data-fallback="${getAssetUrl(sk.icon, true)}" alt="" loading="lazy" />` : ''}
                         <span>${escapeHtml(shortSkillLabel(sk.type_text, sk.type))}</span>
                       </button>
                     `
@@ -585,7 +566,7 @@ export function createRosterController({
                     const unlocked = isOwned && r.rank <= ownedEidolon;
                     return `
                       <button class="e-tab ${r.rank === activeRankObj.rank ? 'is-active' : ''} ${unlocked ? 'is-unlocked' : ''}" data-e-tab="${r.rank}" type="button" title="${escapeHtml(r.name)}">
-                        ${r.icon ? `<img src="${getAssetUrl(r.icon)}" alt="" loading="lazy" />` : ''}
+                        ${r.icon ? `<img src="${getAssetUrl(r.icon)}" data-fallback="${getAssetUrl(r.icon, true)}" alt="" loading="lazy" />` : ''}
                         <span>E${r.rank}</span>
                       </button>
                     `;
@@ -604,7 +585,6 @@ export function createRosterController({
         }
       }
 
-      // Bloco Regras / Facção do Motor
       const ruleHtml = rule
         ? `
           <div class="drawer-box">
@@ -626,7 +606,7 @@ export function createRosterController({
 
       const bodyHtml = `
         <div class="char-drawer-hero">
-          <img class="char-drawer-art" src="${getAssetUrl(char.preview || char.icon)}" alt="${escapeHtml(char.displayName)}" onerror="this.src='${getAssetUrl(char.icon, true)}'" />
+          <img class="char-drawer-art" src="${getAssetUrl(char.preview || char.icon)}" data-fallback="${getAssetUrl(char.icon, true)}" alt="${escapeHtml(char.displayName)}" />
           <div class="char-stats-grid">
             <div class="stat-pill"><span>PV (Nv.80)</span><strong>${char.stats80.hp}</strong></div>
             <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${char.stats80.atk}</strong></div>
@@ -728,7 +708,6 @@ export function createRosterController({
 
     renderBody();
 
-    // Carrega habilidades e Eidolons em paralelo se ainda não estiverem em memória
     if (!ranksData || !skillsData) {
       const [r, s] = await Promise.all([ensureRanksLoaded(), ensureSkillsLoaded()]);
       ranksData = r;
@@ -743,7 +722,6 @@ export function createRosterController({
     syncFilterUI();
   }
 
-  // Eventos de UI
   elementFiltersEl.addEventListener('click', (e) => {
     const opt = e.target.closest('[data-roster-element]');
     if (!opt) return;

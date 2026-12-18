@@ -1,5 +1,6 @@
 import { initStarfield } from './starfield.js';
 import {
+  bindImageFallbacks,
   clearCatalogCache,
   loadAccountData,
   loadLocalJson,
@@ -20,15 +21,19 @@ const drawerBodyEl = document.getElementById('drawer-body');
 const closeDrawerBtn = document.getElementById('btn-close-drawer');
 
 function openDrawer({ icon, iconFallback, eyebrow, title, bodyHtml, onMounted }) {
+  drawerIconEl.style.visibility = 'visible';
   drawerIconEl.src = icon || '';
   drawerIconEl.onerror = () => {
     if (iconFallback && drawerIconEl.src !== iconFallback) {
       drawerIconEl.src = iconFallback;
+    } else {
+      drawerIconEl.style.visibility = 'hidden';
     }
   };
   drawerEyebrowEl.textContent = eyebrow || 'Detalhes';
   drawerTitleEl.textContent = title || '';
   drawerBodyEl.innerHTML = bodyHtml || '';
+  bindImageFallbacks(drawerBodyEl);
 
   backdropEl.hidden = false;
   drawerEl.classList.add('is-open');

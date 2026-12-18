@@ -1,12 +1,11 @@
 const DATA_BASES = [
-  'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/',
-  'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/'
+  'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/',
+  'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/'
 ];
 
 const COMPACT_CACHE_PREFIX = 'honkai_deck_norm_v3_';
 const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 5; // 5 dias
 
-// Limpa caches antigos pesados da v1/v2 automaticamente para liberar espaço
 (function cleanupLegacyCache() {
   try {
     Object.keys(localStorage)
@@ -19,6 +18,21 @@ export function getAssetUrl(relativePath, fallback = false) {
   if (!relativePath) return '';
   const clean = relativePath.replace(/^\/+/, '');
   return (fallback ? DATA_BASES[1] : DATA_BASES[0]) + clean;
+}
+
+export function bindImageFallbacks(root = document) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  root.querySelectorAll('img[data-fallback]:not([data-fb-bound])').forEach((img) => {
+    img.dataset.fbBound = '1';
+    img.addEventListener('error', () => {
+      if (!img.dataset.fbTried && img.dataset.fallback && img.src !== img.dataset.fallback) {
+        img.dataset.fbTried = '1';
+        img.src = img.dataset.fallback;
+      } else {
+        img.style.visibility = 'hidden';
+      }
+    });
+  });
 }
 
 async function fetchWithTimeout(url, timeoutMs = 12000) {
@@ -60,9 +74,7 @@ export function readCompactCache(key) {
 export function writeCompactCache(key, data) {
   try {
     localStorage.setItem(COMPACT_CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data }));
-  } catch (_) {
-    // Se armazenamento local estiver cheio, continua apenas em memória
-  }
+  } catch (_) {}
 }
 
 export async function loadLocalJson(path) {

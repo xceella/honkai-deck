@@ -6,9 +6,65 @@ import {
   saveAccountData
 } from './data-loader.js';
 import { createRelicsController } from './relics-view.js';
+import { createConesController } from './cones-view.js';
 
 let account = loadAccountData();
-const relicsController = createRelicsController({ getAccount: () => account });
+
+// Gaveta lateral compartilhada entre Relíquias, Cones e futuras abas
+const drawerEl = document.getElementById('detail-drawer');
+const backdropEl = document.getElementById('drawer-backdrop');
+const drawerIconEl = document.getElementById('drawer-icon');
+const drawerEyebrowEl = document.getElementById('drawer-eyebrow');
+const drawerTitleEl = document.getElementById('drawer-title');
+const drawerBodyEl = document.getElementById('drawer-body');
+const closeDrawerBtn = document.getElementById('btn-close-drawer');
+
+function openDrawer({ icon, iconFallback, eyebrow, title, bodyHtml, onMounted }) {
+  drawerIconEl.src = icon || '';
+  drawerIconEl.onerror = () => {
+    if (iconFallback && drawerIconEl.src !== iconFallback) {
+      drawerIconEl.src = iconFallback;
+    }
+  };
+  drawerEyebrowEl.textContent = eyebrow || 'Detalhes';
+  drawerTitleEl.textContent = title || '';
+  drawerBodyEl.innerHTML = bodyHtml || '';
+
+  backdropEl.hidden = false;
+  drawerEl.classList.add('is-open');
+  drawerEl.setAttribute('aria-hidden', 'false');
+
+  if (typeof onMounted === 'function') {
+    onMounted(drawerBodyEl);
+  }
+}
+
+function closeDrawer() {
+  drawerEl.classList.remove('is-open');
+  drawerEl.setAttribute('aria-hidden', 'true');
+  backdropEl.hidden = true;
+}
+
+closeDrawerBtn?.addEventListener('click', closeDrawer);
+backdropEl?.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeDrawer();
+});
+
+function persistAccount() {
+  saveAccountData(account);
+}
+
+const relicsController = createRelicsController({
+  getAccount: () => account,
+  openDrawer
+});
+
+const conesController = createConesController({
+  getAccount: () => account,
+  persistAccount,
+  openDrawer
+});
 
 function switchTab(tabName) {
   const valid = ['planner', 'roster', 'cones', 'relics'].includes(tabName) ? tabName : 'relics';
@@ -20,6 +76,10 @@ function switchTab(tabName) {
   });
   if (window.location.hash !== `#${valid}`) {
     history.replaceState(null, '', `#${valid}`);
+  }
+
+  if (valid === 'cones' && !conesController.isLoaded()) {
+    conesController.load();
   }
 }
 
@@ -52,6 +112,9 @@ function setupModals() {
     clearCatalogCache();
     syncModal.hidden = true;
     await relicsController.load({ forceRefresh: true });
+    if (conesController.isLoaded()) {
+      await conesController.load({ forceRefresh: true });
+    }
   });
 
   document.getElementById('btn-export-account')?.addEventListener('click', () => {
@@ -71,8 +134,9 @@ function setupModals() {
       const text = await file.text();
       const parsed = JSON.parse(text);
       account = { ...account, ...parsed };
-      saveAccountData(account);
+      persistAccount();
       relicsController.render();
+      if (conesController.isLoaded()) conesController.render();
       syncModal.hidden = true;
     } catch (err) {
       alert(`Arquivo JSON inválido: ${err.message}`);
@@ -100,7 +164,6 @@ async function bootstrap() {
   const initialHash = window.location.hash.replace('#', '');
   switchTab(initialHash || 'relics');
 
-  // Carrega manifesto local do cérebro
   try {
     const manifest = await loadLocalJson('./data/manifest.json');
     const verEl = document.getElementById('app-version-label');
@@ -113,7 +176,6 @@ async function bootstrap() {
 
   await relicsController.load();
 
-  // Registra Service Worker para PWA instalável
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }

@@ -30,10 +30,10 @@ function normalizeText(str = '') {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-export function createRelicsController({ getAccount }) {
+export function createRelicsController({ getAccount, openDrawer }) {
   let allSets = [];
   let relicRules = {};
-  let activeType = 'cavern'; // 'cavern' | 'planar'
+  let activeType = 'cavern';
   let sortNewestFirst = true;
   let searchQuery = '';
 
@@ -44,14 +44,6 @@ export function createRelicsController({ getAccount }) {
   const searchInput = document.getElementById('relic-search-input');
   const sortBtn = document.getElementById('btn-sort-relics');
   const sortLabel = document.getElementById('sort-relics-label');
-
-  const drawerEl = document.getElementById('relic-drawer');
-  const backdropEl = document.getElementById('drawer-backdrop');
-  const drawerIconEl = document.getElementById('drawer-set-icon');
-  const drawerTypeEl = document.getElementById('drawer-set-type');
-  const drawerTitleEl = document.getElementById('drawer-title');
-  const drawerBodyEl = document.getElementById('drawer-body');
-  const closeDrawerBtn = document.getElementById('btn-close-drawer');
 
   function setStatus(message = '', isError = false) {
     if (!message) {
@@ -74,7 +66,6 @@ export function createRelicsController({ getAccount }) {
   }
 
   function buildNormalizedSets(setsObj, relicsObj) {
-    // Agrupa peças por set_id deduplicando pelo slot (preferindo raridade mais alta)
     const piecesBySet = new Map();
     for (const relic of Object.values(relicsObj || {})) {
       if (!relic || !relic.set_id || !relic.type) continue;
@@ -197,7 +188,6 @@ export function createRelicsController({ getAccount }) {
       })
       .join('');
 
-    // Fallback automático de imagem caso o CDN falhe
     gridEl.querySelectorAll('img[data-fallback]').forEach((img) => {
       img.addEventListener(
         'error',
@@ -211,19 +201,12 @@ export function createRelicsController({ getAccount }) {
     });
   }
 
-  function openDrawer(setId) {
+  function showSetDrawer(setId) {
     const set = allSets.find((s) => s.id === String(setId));
     if (!set) return;
 
     const rule = relicRules[set.id];
     const vaultPieces = (getAccount().relicVault || []).filter((p) => String(p.setId) === set.id);
-
-    drawerIconEl.src = getAssetUrl(set.icon);
-    drawerIconEl.onerror = () => {
-      drawerIconEl.src = getAssetUrl(set.icon, true);
-    };
-    drawerTypeEl.textContent = set.type === 'planar' ? 'Ornamento Plano (2p)' : 'Conjunto de Relíquias (4p)';
-    drawerTitleEl.textContent = set.name;
 
     const effectsHtml = set.desc
       .map(
@@ -277,40 +260,32 @@ export function createRelicsController({ getAccount }) {
         </div>
       `;
 
-    drawerBodyEl.innerHTML = `
-      <div>
-        <h3 class="drawer-section-title">Efeitos Oficiais</h3>
-        <div class="drawer-box">${effectsHtml}</div>
-      </div>
-
-      <div>
-        <h3 class="drawer-section-title">Peças do Conjunto</h3>
-        <div class="pieces-detail-grid">${piecesHtml}</div>
-      </div>
-
-      <div>
-        <h3 class="drawer-section-title">Regras do Motor (Cérebro)</h3>
-        ${ruleHtml}
-      </div>
-
-      <div>
-        <h3 class="drawer-section-title">Seu Cofre (${vaultPieces.length})</h3>
-        ${vaultHtml}
-      </div>
-    `;
-
-    backdropEl.hidden = false;
-    drawerEl.classList.add('is-open');
-    drawerEl.setAttribute('aria-hidden', 'false');
+    openDrawer({
+      icon: getAssetUrl(set.icon),
+      iconFallback: getAssetUrl(set.icon, true),
+      eyebrow: set.type === 'planar' ? 'Ornamento Plano (2p)' : 'Conjunto de Relíquias (4p)',
+      title: set.name,
+      bodyHtml: `
+        <div>
+          <h3 class="drawer-section-title">Efeitos Oficiais</h3>
+          <div class="drawer-box">${effectsHtml}</div>
+        </div>
+        <div>
+          <h3 class="drawer-section-title">Peças do Conjunto</h3>
+          <div class="pieces-detail-grid">${piecesHtml}</div>
+        </div>
+        <div>
+          <h3 class="drawer-section-title">Regras do Motor (Cérebro)</h3>
+          ${ruleHtml}
+        </div>
+        <div>
+          <h3 class="drawer-section-title">Seu Cofre (${vaultPieces.length})</h3>
+          ${vaultHtml}
+        </div>
+      `
+    });
   }
 
-  function closeDrawer() {
-    drawerEl.classList.remove('is-open');
-    drawerEl.setAttribute('aria-hidden', 'true');
-    backdropEl.hidden = true;
-  }
-
-  // Eventos de UI
   document.querySelectorAll('[data-relic-type]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeType = btn.dataset.relicType;
@@ -336,13 +311,7 @@ export function createRelicsController({ getAccount }) {
 
   gridEl.addEventListener('click', (e) => {
     const card = e.target.closest('.relic-card');
-    if (card) openDrawer(card.dataset.setId);
-  });
-
-  closeDrawerBtn.addEventListener('click', closeDrawer);
-  backdropEl.addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDrawer();
+    if (card) showSetDrawer(card.dataset.setId);
   });
 
   async function load({ forceRefresh = false } = {}) {

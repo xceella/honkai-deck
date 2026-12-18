@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive" />
   <title>Honkai Deck — Catálogo &amp; Simulador HSR</title>
   <meta name="description" content="Honkai Deck — Simulador de times, catálogo oficial e gestão de conta para Honkai: Star Rail." />
   <meta name="theme-color" content="#070b18" />
@@ -74,7 +76,7 @@
 
   <!-- Conteúdo Principal -->
   <main class="app-main">
-    <!-- Aba 4: Relíquias e Ornamentos (Fase 1 Ativa) -->
+    <!-- Aba 4: Relíquias e Ornamentos -->
     <section id="view-relics" class="tab-view is-active" aria-labelledby="relics-heading">
       <div class="section-header">
         <div class="section-eyebrow">ACERVO OFICIAL • STARRAILRES PT-BR</div>
@@ -84,7 +86,6 @@
         </p>
       </div>
 
-      <!-- Barra de Controles (Estilo Star Rail Station refinado) -->
       <div class="catalog-toolbar glass-panel">
         <div class="segmented-control" role="tablist" aria-label="Tipo de equipamento">
           <button class="seg-btn is-active" id="filter-cavern" data-relic-type="cavern" role="tab" aria-selected="true" type="button">
@@ -119,23 +120,67 @@
         </div>
       </div>
 
-      <!-- Estado de Carregamento / Erro -->
       <div id="relics-status" class="status-banner" hidden></div>
-
-      <!-- Grade 2 Colunas -->
       <div id="relics-grid" class="relics-grid" aria-live="polite"></div>
     </section>
 
-    <!-- Aba 3: Cones (Próxima etapa) -->
+    <!-- Aba 3: Cones de Luz -->
     <section id="view-cones" class="tab-view" aria-labelledby="cones-heading">
-      <div class="placeholder-card glass-panel">
-        <div class="section-eyebrow">ETAPA 3 DO ROADMAP</div>
+      <div class="section-header">
+        <div class="section-eyebrow">ACERVO OFICIAL • STARRAILRES PT-BR</div>
         <h1 id="cones-heading" class="section-title">Cones de Luz</h1>
         <p class="section-subtitle">
-          Próxima aba a ser construída: grade horizontal compacta com filtros de Raridade e Caminho, escalonamento S1–S5, efeitos sem porcentagem e controle de quem equipa cada cone.
+          Todos os Cones de Luz com atributos base Nv. 80, escalonamento interativo S1–S5 e controle de posse na sua conta.
         </p>
-        <div class="roadmap-pill">Próximo passo após validar Relíquias e Ornamentos</div>
       </div>
+
+      <div class="catalog-toolbar catalog-toolbar-stacked glass-panel">
+        <div class="toolbar-row">
+          <div class="segmented-control" role="tablist" aria-label="Filtrar por raridade">
+            <button class="seg-btn is-active" data-cone-rarity="all" type="button">
+              <span>Todos</span>
+              <span class="seg-count" id="count-cones-all">0</span>
+            </button>
+            <button class="seg-btn" data-cone-rarity="5" type="button">
+              <span class="star-5">5★</span>
+              <span class="seg-count" id="count-cones-5">0</span>
+            </button>
+            <button class="seg-btn" data-cone-rarity="4" type="button">
+              <span class="star-4">4★</span>
+              <span class="seg-count" id="count-cones-4">0</span>
+            </button>
+            <button class="seg-btn" data-cone-rarity="3" type="button">
+              <span class="star-3">3★</span>
+              <span class="seg-count" id="count-cones-3">0</span>
+            </button>
+          </div>
+
+          <div class="toolbar-right">
+            <label class="search-box" aria-label="Buscar cones de luz">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.6-3.6" />
+              </svg>
+              <input type="search" id="cone-search-input" placeholder="Buscar cone, passiva ou efeito (ex: Energia, DEF, CRIT)..." autocomplete="off" />
+            </label>
+
+            <button class="btn-chip" id="btn-cone-owned-only" type="button" aria-pressed="false" title="Mostrar apenas cones que você possui">
+              <span>Minha conta</span>
+              <span class="seg-count" id="count-cones-owned">0</span>
+            </button>
+
+            <button class="btn-chip" id="btn-sort-cones" type="button" title="Alternar ordenação">
+              <span id="sort-cones-label">Raridade</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros Dinâmicos de Caminho (ícones oficiais do StarRailRes) -->
+        <div class="path-filter-bar" id="cone-path-filters" role="group" aria-label="Filtrar por Caminho"></div>
+      </div>
+
+      <div id="cones-status" class="status-banner" hidden></div>
+      <div id="cones-grid" class="cones-grid" aria-live="polite"></div>
     </section>
 
     <!-- Aba 2: Elenco (Etapa 4) -->
@@ -146,7 +191,7 @@
         <p class="section-subtitle">
           Catálogo completo de personagens em PT-BR com retratos oficiais, filtros por Elemento/Caminho/Posse, Eidolons e Perfis de Estilo da sua conta.
         </p>
-        <div class="roadmap-pill">Construído logo após Cones de Luz</div>
+        <div class="roadmap-pill">Próximo passo após validar Cones de Luz</div>
       </div>
     </section>
 
@@ -163,15 +208,15 @@
     </section>
   </main>
 
-  <!-- Gaveta Lateral: Detalhes do Conjunto de Relíquia/Ornamento -->
+  <!-- Gaveta Lateral Compartilhada (Detalhes de Relíquia/Ornamento ou Cone) -->
   <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
-  <aside id="relic-drawer" class="side-drawer glass-panel" aria-hidden="true" aria-labelledby="drawer-title">
+  <aside id="detail-drawer" class="side-drawer glass-panel" aria-hidden="true" aria-labelledby="drawer-title">
     <div class="drawer-header">
       <div class="drawer-title-group">
-        <img id="drawer-set-icon" src="" alt="" class="drawer-set-icon" />
+        <img id="drawer-icon" src="" alt="" class="drawer-set-icon" />
         <div>
-          <span id="drawer-set-type" class="drawer-eyebrow">Conjunto de Relíquias</span>
-          <h2 id="drawer-title" class="drawer-title">Nome do Conjunto</h2>
+          <span id="drawer-eyebrow" class="drawer-eyebrow">Detalhes</span>
+          <h2 id="drawer-title" class="drawer-title">Título</h2>
         </div>
       </div>
       <button class="icon-close" id="btn-close-drawer" type="button" aria-label="Fechar detalhes">&times;</button>

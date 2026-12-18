@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "cones": {
+    "21016": {
+      "tags": ["Avanço de Ação em Equipe", "Valor de Ação (AV)", "S1–S5: 16%–24%"],
+      "engineNote": "Dança! Dança! Dança!: avança a ação de todos os aliados após a Perícia Suprema. Entra diretamente no simulador de linha do tempo (Ciclo 0 / AV)."
+    },
+    "21015": {
+      "tags": ["Redução de DEF", "Inexistência", "12%–16% DEF"],
+      "engineNote": "Resolução Brilha Como Pérolas de Suor: aplica redução de DEF cumulativa com outras fontes de redução/ignorar DEF na camada de defesa."
+    },
+    "23034": {
+      "tags": ["Regeneração de Energia", "Geração de Ponto de Perícia", "+45% Dano (S1)"],
+      "engineNote": "Uma Aterrisagem Fundamentada (Sunday): regenera energia fixa, gera Pontos de Perícia a cada 2 usos e acumula bônus de Dano% no aliado alvo."
+    },
+    "23039": {
+      "tags": ["Escala de PV", "Consumo de PV", "Dano%"],
+      "engineNote": "Chama de Sangue, Incendeie Meu Caminho (Mydei): eleva PV Máximo e converte consumo de PV em amplificação massiva de Dano de Perícia/Suprema."
+    }
+  }
+}

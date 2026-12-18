@@ -429,6 +429,7 @@ export function createRosterController({
 
     let selectedEidolonTab = 1;
     let selectedSkillIdx = 0;
+    let selectedOdeIdx = 0;
     let ranksData = ranksCache;
     let skillsData = skillsCache;
 
@@ -511,7 +512,7 @@ export function createRosterController({
 
       if (skillsData) {
         const seenKeys = new Set();
-        const skillEntries = (char.skills || [])
+        const rawEntries = (char.skills || [])
           .map((sid) => skillsData[sid])
           .filter((sk) => {
             if (!sk || !sk.name || !sk.desc) return false;
@@ -522,9 +523,48 @@ export function createRosterController({
             return true;
           });
 
-        if (skillEntries.length) {
-          if (selectedSkillIdx >= skillEntries.length) selectedSkillIdx = 0;
-          const activeSkill = skillEntries[selectedSkillIdx];
+        // Agrupa Odes (ex.: Cyrene) em uma única aba "Odes" com seletor interno para não poluir
+        const odeEntries = rawEntries.filter((sk) => /^ode\b/i.test(cleanGameMarkup(sk.name, char.id).trim()));
+        const shouldGroupOdes = odeEntries.length >= 3;
+
+        const displayTabs = shouldGroupOdes
+          ? [
+              ...rawEntries.filter((sk) => !odeEntries.includes(sk)),
+              {
+                isOdeGroup: true,
+                name: 'Odes',
+                type_text: 'Odes do Memoespírito',
+                icon: odeEntries[0]?.icon || '',
+                odes: odeEntries
+              }
+            ]
+          : rawEntries;
+
+        if (displayTabs.length) {
+          if (selectedSkillIdx >= displayTabs.length) selectedSkillIdx = 0;
+          const activeTab = displayTabs[selectedSkillIdx];
+
+          let activeSkill = activeTab;
+          let odeSelectorHtml = '';
+
+          if (activeTab.isOdeGroup) {
+            if (selectedOdeIdx >= activeTab.odes.length) selectedOdeIdx = 0;
+            activeSkill = activeTab.odes[selectedOdeIdx];
+            odeSelectorHtml = `
+              <div class="ode-picker-row">
+                <label class="ode-picker-label" for="select-char-ode">Ode (${activeTab.odes.length})</label>
+                <select class="ode-select" id="select-char-ode">
+                  ${activeTab.odes
+                    .map(
+                      (ode, oIdx) =>
+                        `<option value="${oIdx}" ${oIdx === selectedOdeIdx ? 'selected' : ''}>${escapeHtml(cleanGameMarkup(ode.name, char.id))}</option>`
+                    )
+                    .join('')}
+                </select>
+              </div>
+            `;
+          }
+
           const targetIdx =
             activeSkill.type === 'Normal'
               ? Math.min(5, (activeSkill.params?.length || 1) - 1)
@@ -533,17 +573,18 @@ export function createRosterController({
           skillsHtml = `
             <div class="drawer-box">
               <div class="skill-tabs" role="tablist">
-                ${skillEntries
+                ${displayTabs
                   .map(
                     (sk, idx) => `
-                      <button class="e-tab ${idx === selectedSkillIdx ? 'is-active' : ''}" data-skill-tab="${idx}" type="button" title="${escapeHtml(cleanGameMarkup(sk.type_text || sk.name, char.id))}">
+                      <button class="e-tab ${idx === selectedSkillIdx ? 'is-active' : ''} ${sk.isOdeGroup ? 'e-tab-ode' : ''}" data-skill-tab="${idx}" type="button" title="${escapeHtml(cleanGameMarkup(sk.type_text || sk.name, char.id))}">
                         ${sk.icon ? `<img src="${getAssetUrl(sk.icon)}" data-fallback="${getAssetUrl(sk.icon, true)}" alt="" loading="lazy" />` : ''}
-                        <span>${escapeHtml(shortSkillLabel(sk.type_text, sk.type))}</span>
+                        <span>${sk.isOdeGroup ? `Odes (${sk.odes.length})` : escapeHtml(shortSkillLabel(sk.type_text, sk.type))}</span>
                       </button>
                     `
                   )
                   .join('')}
               </div>
+              ${odeSelectorHtml}
               <div class="eidolon-detail">
                 <div class="eidolon-detail-head">
                   <div>
@@ -698,6 +739,11 @@ export function createRosterController({
               selectedSkillIdx = Number(btn.dataset.skillTab);
               renderBody();
             });
+          });
+
+          bodyEl.querySelector('#select-char-ode')?.addEventListener('change', (e) => {
+            selectedOdeIdx = Number(e.target.value) || 0;
+            renderBody();
           });
 
           bodyEl.querySelectorAll('[data-e-tab]').forEach((btn) => {

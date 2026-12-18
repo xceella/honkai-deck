@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "groups": {
     "chrysos": { "label": "Herdeiro de Chrysos", "badge": "Chrysos", "color": "#e8be6b" },
     "collab":  { "label": "Parceria • Fate",     "badge": "Fate",    "color": "#f87171" }
@@ -81,6 +81,16 @@
       "engineNote": "Cyrene ativa Odes exclusivas para cada Herdeiro de Chrysos presente na bancada. O bloco de Odes aparece automaticamente no Planejador quando ela está no time."
     },
     "1508": { "group": "collab", "tags": ["Parceria"] },
-    "1509": { "group": "collab", "tags": ["Parceria"] }
+    "1509": { "group": "collab", "tags": ["Parceria"] },
+    "8007": {
+      "group": "chrysos",
+      "tags": ["Recordação", "Dano Verdadeiro", "Avanço 100%", "Memoespírito"],
+      "engineNote": "Desbravador (Recordação) conta como Herdeiro de Chrysos para os buffs e Odes da Cyrene, além de conceder Dano Verdadeiro e avanço de ação via Mem."
+    },
+    "8008": {
+      "group": "chrysos",
+      "tags": ["Recordação", "Dano Verdadeiro", "Avanço 100%", "Memoespírito"],
+      "engineNote": "Desbravadora (Recordação) conta como Herdeira de Chrysos para os buffs e Odes da Cyrene, além de conceder Dano Verdadeiro e avanço de ação via Mem."
+    }
   }
 }

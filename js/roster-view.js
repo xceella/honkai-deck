@@ -28,7 +28,6 @@ const TRAILBLAZER_PATHS = {
   '8010': 'Desbravadora'
 };
 
-// Mapeamento de palavras-chave nas Odes da Cyrene para identificar o retrato do Herdeiro
 const ODE_TARGET_HINTS = [
   { charId: '1415', shortName: 'Cyrene',        keywords: ['ego', 'cyrene', 'todas as vidas'] },
   { charId: '1404', shortName: 'Mydei',         keywords: ['conflito', 'mydei'] },
@@ -56,6 +55,14 @@ function normalizeText(str = '') {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
+}
+
+function roleClass(role = '') {
+  const r = normalizeText(role);
+  if (r.includes('sustent')) return 'role-sustain';
+  if (r.includes('suporte') && !r.includes('dano')) return 'role-support';
+  if (r.includes('dps')) return 'role-dps';
+  return '';
 }
 
 function shortSkillLabel(typeText = '', type = '') {
@@ -520,17 +527,52 @@ export function createRosterController({
         `
         : '';
 
-      const hasGroupOrRule = Boolean(rule && (rule.group || rule.tags?.length || rule.engineNote));
-      const ruleHtml = hasGroupOrRule
+      // Bloco Função, Subtipos & Escalonamento (100% dos 94 personagens)
+      const hasRule = Boolean(rule);
+      const ruleHtml = hasRule
         ? `
           <div>
-            <h3 class="drawer-section-title">Parceria &amp; Sinergias</h3>
+            <h3 class="drawer-section-title">Função, Subtipos &amp; Escalonamento</h3>
             <div class="drawer-box">
-              <div class="rule-chip-list">
+              <div class="kit-meta-header">
+                ${rule.role ? `<span class="role-pill ${roleClass(rule.role)}">${escapeHtml(rule.role)}</span>` : ''}
                 ${renderGroupTag(rule.group, false)}
-                ${(rule.tags || []).map((t) => `<span class="rule-chip">${escapeHtml(t)}</span>`).join('')}
               </div>
+
+              ${
+                rule.scaling?.length || rule.secondaryScaling?.length
+                  ? `
+                    <div class="scaling-row">
+                      <span class="scaling-label">Escala com</span>
+                      ${(rule.scaling || []).map((s) => `<span class="scaling-chip">${escapeHtml(s)}</span>`).join('')}
+                      ${(rule.secondaryScaling || []).map((s) => `<span class="scaling-chip-sec">${escapeHtml(s)}</span>`).join('')}
+                    </div>
+                  `
+                  : ''
+              }
+
+              ${
+                rule.subtypes?.length
+                  ? `
+                    <div class="rule-chip-list">
+                      ${rule.subtypes.map((t) => `<span class="rule-chip">${escapeHtml(t)}</span>`).join('')}
+                    </div>
+                  `
+                  : ''
+              }
+
               ${rule.engineNote ? `<p class="rule-note">${highlightGameText(rule.engineNote, char.id)}</p>` : ''}
+
+              ${
+                rule.condition
+                  ? `
+                    <div class="condition-callout">
+                      <strong>Condição &amp; Limite</strong>
+                      ${highlightGameText(rule.condition, char.id)}
+                    </div>
+                  `
+                  : ''
+              }
             </div>
           </div>
         `
@@ -966,7 +1008,10 @@ export function createRosterController({
         const groupObj = rule?.group ? charGroups[rule.group] : null;
         const extraTags = [
           ...(groupObj ? [groupObj.label, groupObj.badge] : []),
-          ...(rule?.tags || [])
+          ...(rule?.role ? [rule.role] : []),
+          ...(rule?.subtypes || []),
+          ...(rule?.scaling || []),
+          ...(rule?.secondaryScaling || [])
         ];
         const displayName = resolveDisplayName(c, pathName);
         const numericId = Number(c.id);
@@ -995,17 +1040,18 @@ export function createRosterController({
       const localPromises = Promise.all([
         loadLocalJson('./data/signature_cones.json').catch(() => ({ byCharacter: {} })),
         loadLocalJson('./data/character_rules.json').catch(() => ({ groups: {}, characters: {} })),
-        loadLocalJson('./data/character_pros_cons.json').catch(() => ({ characters: {} }))
+        loadLocalJson('./data/pros_cons_1.json').catch(() => ({ characters: {} })),
+        loadLocalJson('./data/pros_cons_2.json').catch(() => ({ characters: {} }))
       ]);
 
       if (!forceRefresh) {
         const cached = readCompactCache('roster');
         if (cached && Array.isArray(cached.characters) && cached.characters.length) {
-          const [sigObj, rulesObj, pcObj] = await localPromises;
+          const [sigObj, rulesObj, pc1, pc2] = await localPromises;
           signatureCones = sigObj.byCharacter || {};
           charGroups = rulesObj.groups || {};
           charRules = rulesObj.characters || {};
-          prosConsMap = pcObj.characters || {};
+          prosConsMap = { ...(pc1.characters || {}), ...(pc2.characters || {}) };
           hydrateFromCompact(cached);
           return { totalChars: allChars.length };
         }
@@ -1014,7 +1060,7 @@ export function createRosterController({
       renderSkeletons();
       setStatus('Carregando catálogo do Elenco...');
       try {
-        const [charsObj, promosObj, elementsObj, pathsObj, [sigObj, rulesObj, pcObj]] = await Promise.all([
+        const [charsObj, promosObj, elementsObj, pathsObj, [sigObj, rulesObj, pc1, pc2]] = await Promise.all([
           fetchCatalogJson('index_new/pt/characters.json'),
           fetchCatalogJson('index_new/pt/character_promotions.json'),
           fetchCatalogJson('index_new/pt/elements.json'),
@@ -1025,7 +1071,7 @@ export function createRosterController({
         signatureCones = sigObj.byCharacter || {};
         charGroups = rulesObj.groups || {};
         charRules = rulesObj.characters || {};
-        prosConsMap = pcObj.characters || {};
+        prosConsMap = { ...(pc1.characters || {}), ...(pc2.characters || {}) };
 
         const elements = Object.values(elementsObj || {})
           .filter((e) => e && e.id)

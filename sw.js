@@ -1,4 +1,4 @@
-const CACHE_NAME = 'honkai-deck-v8';
+const CACHE_NAME = 'honkai-deck-v9';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   './js/app.js',
   './js/starfield.js',
   './js/data-loader.js',
+  './js/text-format.js',
   './js/relics-view.js',
   './js/cones-view.js',
   './js/roster-view.js',
@@ -15,6 +16,7 @@ const STATIC_ASSETS = [
   './data/cone_rules.json',
   './data/signature_cones.json',
   './data/character_rules.json',
+  './data/character_pros_cons.json',
   './assets/icon.svg'
 ];
 

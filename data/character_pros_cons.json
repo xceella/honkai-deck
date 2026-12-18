@@ -1,0 +1,83 @@
+{
+  "version": "1.0.0",
+  "characters": {
+    "1308": {
+      "pros": [
+        "Suprema em área com dano explosivo de alvo múltiplo e finalização em ricochete, eficiente na maioria dos conteúdos.",
+        "Altíssimos auto-buffs: multiplicador independente de 1,6x com 2 aliados de Inexistência e +90% de Dano após a Suprema.",
+        "Ignora Tipo de Fraqueza e reduz 20% da RES de Todos os Tipos durante a Suprema, tornando-a muito versátil.",
+        "Não disputa os suportes de Harmonia mais concorridos da conta, liberando-os para o segundo time.",
+        "Técnica elimina inimigos comuns instantaneamente no mapa e acelera muito a exploração."
+      ],
+      "cons": [
+        "Exige 2 outros personagens de Inexistência (em E0) para liberar o teto do kit, preferindo unidades 5★ limitadas.",
+        "Sem o Cone Assinatura, as opções gratuitas geram menos acúmulos de Sonho Retalhado por turno.",
+        "Depende de aplicação frequente de penalidades, restringindo a escolha ideal de sustain."
+      ]
+    },
+    "1404": {
+      "pros": [
+        "Escala 100% com PV Máximo, ficando extremamente resistente e convertendo PV acima de 4.000 em até +48% de Chance de CRIT em combate.",
+        "Imune a controle de grupo em estado de Vingança e com mecânica de sobrevivência própria, reduzindo risco de morte.",
+        "Sinergia fortíssima com suportes de avanço de ação (Sunday) e buffers de PV Máximo (Hyacine) e Odes da Cyrene."
+      ],
+      "cons": [
+        "Consome muito PV próprio e exige um curandeiro consistente para manter o ciclo de carga acelerado.",
+        "No estado aprimorado age automaticamente, reduzindo o controle manual fino sobre a escolha do alvo em certas lutas."
+      ]
+    },
+    "1408": {
+      "pros": [
+        "Multiplicadores altíssimos no estado transformado, com enorme poder de limpeza em alvo único e em área.",
+        "Aproveita ao máximo suportes de buff de alvo único (Sunday, Bronya, Sparkle), convertendo cada habilidade recebida em carga.",
+        "A E2 entrega um salto expressivo de turnos extras e dano total por ciclo."
+      ],
+      "cons": [
+        "Exige composição dedicada para carregar a Suprema rapidamente sem perder ciclos no início do combate.",
+        "Como luta sozinho durante a transformação, depende de buffs bem sincronizados antes de ativar o estado."
+      ]
+    },
+    "1407": {
+      "pros": [
+        "Dano explosivo em área com Memoduende e redução de RES global enquanto o campo está ativo.",
+        "Escala com a variação de PV de toda a equipe, formando um núcleo muito coeso com Hyacine e Tribbie.",
+        "Alta versatilidade em Memória do Caos, Pura Ficção e Sombra Apocalíptica."
+      ],
+      "cons": [
+        "A drenagem constante de PV exige sustain capaz de curar a equipe inteira com frequência.",
+        "Opções de Cone de Luz de Recordação focados em PV ainda são mais restritas fora da Assinatura."
+      ]
+    },
+    "1409": {
+      "pros": [
+        "Eleva o PV Máximo de toda a equipe e combina cura contínua em área com excelente dano sub-DPS via Ica.",
+        "VEL base altíssima, facilitando atingir 200+ VEL em combate para gerar ações e pontos com facilidade.",
+        "Peça-chave para times de escaladores de PV (Castorice, Mydei) e composições de Recordação."
+      ],
+      "cons": [
+        "Consome Pontos de Perícia com frequência se precisar manter a cadência máxima de cura e carga de Ica.",
+        "Seu impacto ofensivo reduz em times tradicionais que escalam apenas com ATQ."
+      ]
+    },
+    "1415": {
+      "pros": [
+        "Ativa Odes exclusivas para cada Herdeiro de Chrysos no time, multiplicando a sinergia da facção inteira.",
+        "Entrega amplificação global forte e versatilidade para encaixar em vários arquétipos de Amphoreus."
+      ],
+      "cons": [
+        "Extrai seu potencial máximo especificamente ao lado de Herdeiros de Chrysos; em times sem eles perde parte dos efeitos exclusivos."
+      ]
+    },
+    "1313": {
+      "pros": [
+        "Avança em 100% tanto o aliado quanto sua invocação/Memoduende no mesmo turno.",
+        "Repassa grande quantidade de Dano CRIT, concede +20% de Chance de CRIT e regenera Energia na Suprema.",
+        "Com o Cone Assinatura, torna-se positivo em Pontos de Perícia e entrega mais +45% de Dano."
+      ],
+      "cons": [
+        "Sem o Cone Assinatura, o consumo de Pontos de Perícia exige mais cuidado na rotação do time.",
+        "Precisa de ajuste fino de VEL (-1 VEL em relação ao DPS ou 160+ VEL) para render o máximo."
+      ]
+    }
+  }
+}

@@ -5,42 +5,15 @@ import {
   readCompactCache,
   writeCompactCache
 } from './data-loader.js';
+import { escapeHtml, formatParameterizedDesc } from './text-format.js';
 
 const PAGE_SIZE = 36;
-
-function escapeHtml(str = '') {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 
 function normalizeText(str = '') {
   return String(str)
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
-}
-
-function formatConeDesc(template = '', params = [], rankIndex = 0) {
-  const safe = escapeHtml(template).replace(/\\n|\n/g, '<br>');
-  const row = Array.isArray(params?.[rankIndex]) ? params[rankIndex] : [];
-
-  return safe.replace(/#(\d+)\[(i|f\d+)\](%?)/g, (_match, idxStr, fmt, pct) => {
-    const rawVal = row[Number(idxStr) - 1];
-    if (typeof rawVal !== 'number') return _match;
-
-    const scaled = pct === '%' ? rawVal * 100 : rawVal;
-    let formatted;
-    if (fmt === 'i') {
-      formatted = String(Math.round(scaled));
-    } else {
-      const decimals = Number(fmt.slice(1)) || 1;
-      formatted = Number(scaled.toFixed(decimals)).toString().replace('.', ',');
-    }
-    return `<span class="hl-num">${formatted}${pct}</span>`;
-  });
 }
 
 function computeLevel80Stats(promoEntry) {
@@ -355,7 +328,7 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
 
       const bodyHtml = `
         <div class="cone-drawer-hero">
-          <img class="cone-drawer-art" src="${getAssetUrl(cone.preview || cone.icon)}" alt="${escapeHtml(cone.name)}" onerror="this.src='${getAssetUrl(cone.icon, true)}'" />
+          <img class="cone-drawer-art" src="${getAssetUrl(cone.preview || cone.icon)}" data-fallback="${getAssetUrl(cone.icon, true)}" alt="${escapeHtml(cone.name)}" />
           <div class="cone-stats-grid">
             <div class="stat-pill"><span>PV (Nv.80)</span><strong>${cone.stats80.hp}</strong></div>
             <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${cone.stats80.atk}</strong></div>
@@ -368,7 +341,7 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
           <div class="drawer-box">
             <div class="superimpose-tabs" role="tablist" aria-label="Sobreposição do Cone">${sButtons}</div>
             <h4 class="cone-passive-title">${escapeHtml(cone.skillName || cone.name)}</h4>
-            <p class="cone-passive-desc" id="drawer-cone-desc">${formatConeDesc(cone.skillDesc, cone.params, previewRank)}</p>
+            <p class="cone-passive-desc" id="drawer-cone-desc">${formatParameterizedDesc(cone.skillDesc, cone.params, previewRank)}</p>
           </div>
         </div>
 
@@ -420,7 +393,7 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
                 b.classList.toggle('is-active', Number(b.dataset.previewS) - 1 === previewRank);
               });
               const descEl = bodyEl.querySelector('#drawer-cone-desc');
-              if (descEl) descEl.innerHTML = formatConeDesc(cone.skillDesc, cone.params, previewRank);
+              if (descEl) descEl.innerHTML = formatParameterizedDesc(cone.skillDesc, cone.params, previewRank);
             });
           });
 

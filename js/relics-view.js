@@ -5,6 +5,7 @@ import {
   readCompactCache,
   writeCompactCache
 } from './data-loader.js';
+import { escapeHtml, highlightGameText } from './text-format.js';
 
 const SLOT_ORDER = ['HEAD', 'HAND', 'BODY', 'FOOT', 'NECK', 'OBJECT'];
 const SLOT_LABELS_PT = {
@@ -15,19 +16,6 @@ const SLOT_LABELS_PT = {
   NECK: 'Esfera Plana',
   OBJECT: 'Corda de Ligação'
 };
-
-function escapeHtml(str = '') {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function highlightEffectText(text = '') {
-  const safe = escapeHtml(text);
-  return safe.replace(/(\d+(?:[.,]\d+)?%?)/g, '<span class="hl-num">$1</span>');
-}
 
 function normalizeText(str = '') {
   return String(str)
@@ -40,8 +28,8 @@ export function createRelicsController({ getAccount, openDrawer }) {
   let allSets = [];
   let relicRules = {};
   let activeType = 'cavern';
-  let sortMode = 'newest'; // 'newest' | 'classic' | 'name'
-  let scopeFilter = 'all'; // 'all' | 'motor' | 'vault'
+  let sortMode = 'newest';
+  let scopeFilter = 'all';
   let searchQuery = '';
   let loadPromise = null;
 
@@ -218,7 +206,7 @@ export function createRelicsController({ getAccount, openDrawer }) {
           .map((d, idx) => `
             <div class="effect-line">
               <span class="effect-tag">${idx === 0 ? '2p' : '4p'}</span>
-              <span>${highlightEffectText(d)}</span>
+              <span>${highlightGameText(d)}</span>
             </div>
           `)
           .join('');
@@ -270,7 +258,7 @@ export function createRelicsController({ getAccount, openDrawer }) {
         (d, idx) => `
           <div class="effect-line" style="margin-bottom: ${idx === 0 && set.desc.length > 1 ? '10px' : '0'};">
             <span class="effect-tag">${idx === 0 ? '2p' : '4p'}</span>
-            <span>${highlightEffectText(d)}</span>
+            <span>${highlightGameText(d)}</span>
           </div>
         `
       )
@@ -280,7 +268,7 @@ export function createRelicsController({ getAccount, openDrawer }) {
       .map(
         (p) => `
           <div class="piece-detail-card">
-            <img src="${getAssetUrl(p.icon)}" alt="" loading="lazy" />
+            <img src="${getAssetUrl(p.icon)}" data-fallback="${getAssetUrl(p.icon, true)}" alt="" loading="lazy" />
             <div>
               <span class="piece-slot-label">${escapeHtml(p.slotLabel)}</span>
               <span class="piece-name-label">${escapeHtml(p.name)}</span>
@@ -349,7 +337,6 @@ export function createRelicsController({ getAccount, openDrawer }) {
     syncFilterUI();
   }
 
-  // Eventos de UI
   document.querySelectorAll('[data-relic-type]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeType = btn.dataset.relicType;

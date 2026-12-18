@@ -6,6 +6,12 @@ import {
   readCompactCache,
   writeCompactCache
 } from './data-loader.js';
+import {
+  cleanGameMarkup,
+  escapeHtml,
+  formatParameterizedDesc,
+  highlightGameText
+} from './text-format.js';
 
 const PAGE_SIZE = 35;
 
@@ -22,64 +28,11 @@ const TRAILBLAZER_PATHS = {
   '8010': 'Desbravadora'
 };
 
-function escapeHtml(str = '') {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 function normalizeText(str = '') {
   return String(str)
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
-}
-
-function isFemaleTrailblazer(charId) {
-  const num = Number(charId);
-  return num >= 8000 && num % 2 === 0;
-}
-
-function cleanGameMarkup(text = '', charId = '') {
-  const female = isFemaleTrailblazer(charId);
-  return String(text)
-    .replace(/\{F#([^}]*)\}/g, female ? '$1' : '')
-    .replace(/\{M#([^}]*)\}/g, female ? '' : '$1')
-    .replace(/\{NICKNAME\}/g, female ? 'Desbravadora' : 'Desbravador')
-    .replace(/<\/?(?:unbreak|color[^>]*|i|b|u)>/gi, '');
-}
-
-function highlightNumbers(text = '', charId = '') {
-  const cleaned = cleanGameMarkup(text, charId);
-  const safe = escapeHtml(cleaned).replace(/\\n|\n/g, '<br>');
-  return safe.replace(/(\d+(?:[.,]\d+)?%?)/g, '<span class="hl-num">$1</span>');
-}
-
-function formatSkillDesc(template = '', params = [], levelIndex = 0, charId = '') {
-  const cleaned = cleanGameMarkup(template, charId);
-  const safe = escapeHtml(cleaned).replace(/\\n|\n/g, '<br>');
-  const row = Array.isArray(params?.[levelIndex])
-    ? params[levelIndex]
-    : Array.isArray(params?.[params.length - 1])
-      ? params[params.length - 1]
-      : [];
-
-  return safe.replace(/#(\d+)\[(i|f\d+)\](%?)/g, (_match, idxStr, fmt, pct) => {
-    const rawVal = row[Number(idxStr) - 1];
-    if (typeof rawVal !== 'number') return _match;
-
-    const scaled = pct === '%' ? rawVal * 100 : rawVal;
-    let formatted;
-    if (fmt === 'i') {
-      formatted = String(Math.round(scaled));
-    } else {
-      const decimals = Number(fmt.slice(1)) || 1;
-      formatted = Number(scaled.toFixed(decimals)).toString().replace('.', ',');
-    }
-    return `<span class="hl-num">${formatted}${pct}</span>`;
-  });
 }
 
 function shortSkillLabel(typeText = '', type = '') {
@@ -132,6 +85,8 @@ export function createRosterController({
   let pathsMap = new Map();
   let signatureCones = {};
   let charRules = {};
+  let charGroups = {};
+  let prosConsMap = {};
 
   let ranksCache = null;
   let ranksPromise = null;
@@ -326,12 +281,18 @@ export function createRosterController({
     }
   }
 
+  function renderGroupTag(groupKey, compact = false) {
+    if (!groupKey || !charGroups[groupKey]) return '';
+    const g = charGroups[groupKey];
+    const text = compact ? g.badge || g.label : g.label;
+    return `<span class="tag-group" style="--grp-color: ${escapeHtml(g.color || '#d9b872')};">${escapeHtml(text)}</span>`;
+  }
+
   function buildCharCardHtml(char, ownedChars) {
     const elObj = elementsMap.get(char.element);
     const pathObj = pathsMap.get(char.path);
     const owned = ownedChars[char.id];
     const rule = charRules[char.id];
-    const isChrysos = rule?.factions?.includes('Herdeiro de Chrysos');
     const hasSig = Boolean(signatureCones[char.id]);
     const stars = '★'.repeat(char.rarity);
 
@@ -363,7 +324,7 @@ export function createRosterController({
 
           <div class="char-bottom-overlay">
             <div class="char-meta-tags">
-              ${isChrysos ? '<span class="tag-chrysos">Chrysos</span>' : ''}
+              ${renderGroupTag(rule?.group, true)}
               ${owned?.styleProfile ? `<span class="tag-profile">${escapeHtml(owned.styleProfile)}</span>` : ''}
             </div>
             <h2 class="char-name">${escapeHtml(char.displayName)}</h2>
@@ -463,6 +424,7 @@ export function createRosterController({
     const elObj = elementsMap.get(char.element);
     const pathObj = pathsMap.get(char.path);
     const rule = charRules[char.id];
+    const prosCons = prosConsMap[char.id] || null;
     const sigConeId = signatureCones[char.id] || null;
     const sigCone = sigConeId && typeof getConeById === 'function' ? await getConeById(sigConeId) : null;
 
@@ -503,7 +465,48 @@ export function createRosterController({
         `
         : '';
 
-      // Bloco Habilidades do Kit (filtrando MazeNormal de exploração)
+      // Bloco Facção / Parceria & Sinergias
+      const hasGroupOrRule = Boolean(rule && (rule.group || rule.tags?.length || rule.engineNote));
+      const ruleHtml = hasGroupOrRule
+        ? `
+          <div>
+            <h3 class="drawer-section-title">Facção, Parceria &amp; Motor</h3>
+            <div class="drawer-box">
+              <div class="rule-chip-list">
+                ${renderGroupTag(rule.group, false)}
+                ${(rule.tags || []).map((t) => `<span class="rule-chip">${escapeHtml(t)}</span>`).join('')}
+              </div>
+              ${rule.engineNote ? `<p class="rule-note">${highlightGameText(rule.engineNote, char.id)}</p>` : ''}
+            </div>
+          </div>
+        `
+        : '';
+
+      // Bloco + PRÓS e - CONTRAS
+      const prosConsHtml =
+        prosCons && (prosCons.pros?.length || prosCons.cons?.length)
+          ? `
+            <div>
+              <h3 class="drawer-section-title">Análise Rápida</h3>
+              <div class="pros-cons-grid">
+                <div class="pros-box">
+                  <span class="pc-badge pc-badge-pro">+ PRÓS</span>
+                  <ul>
+                    ${(prosCons.pros || []).map((item) => `<li>${highlightGameText(item, char.id)}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="cons-box">
+                  <span class="pc-badge pc-badge-con">− CONTRAS</span>
+                  <ul>
+                    ${(prosCons.cons || []).map((item) => `<li>${highlightGameText(item, char.id)}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          `
+          : '';
+
+      // Bloco Habilidades do Kit (filtrando MazeNormal)
       let skillsHtml = `
         <div class="drawer-box">
           <p class="muted" style="margin:0;">Carregando habilidades...</p>
@@ -552,7 +555,7 @@ export function createRosterController({
                     <h4 class="cone-passive-title" style="margin:2px 0 0;">${escapeHtml(cleanGameMarkup(activeSkill.name, char.id))}</h4>
                   </div>
                 </div>
-                <p class="cone-passive-desc" style="margin-top:8px;">${formatSkillDesc(activeSkill.desc, activeSkill.params, targetIdx, char.id)}</p>
+                <p class="cone-passive-desc" style="margin-top:8px;">${formatParameterizedDesc(activeSkill.desc, activeSkill.params, targetIdx, char.id)}</p>
               </div>
             </div>
           `;
@@ -594,24 +597,12 @@ export function createRosterController({
                   <h4 class="cone-passive-title" style="margin:0;">E${activeRankObj.rank} • ${escapeHtml(cleanGameMarkup(activeRankObj.name, char.id))}</h4>
                   ${isOwned && activeRankObj.rank <= ownedEidolon ? '<span class="badge-vault has-items">Desbloqueado</span>' : ''}
                 </div>
-                <p class="cone-passive-desc" style="margin-top:8px;">${highlightNumbers(activeRankObj.desc || '', char.id)}</p>
+                <p class="cone-passive-desc" style="margin-top:8px;">${highlightGameText(activeRankObj.desc || '', char.id)}</p>
               </div>
             </div>
           `;
         }
       }
-
-      const ruleHtml = rule
-        ? `
-          <div class="drawer-box">
-            <div class="rule-chip-list">
-              ${(rule.factions || []).map((f) => `<span class="rule-chip rule-chip-gold">${escapeHtml(f)}</span>`).join('')}
-              ${(rule.tags || []).map((t) => `<span class="rule-chip">${escapeHtml(t)}</span>`).join('')}
-            </div>
-            <p class="rule-note">${escapeHtml(rule.engineNote || '')}</p>
-          </div>
-        `
-        : '';
 
       const eButtons = [0, 1, 2, 3, 4, 5, 6]
         .map(
@@ -658,7 +649,9 @@ export function createRosterController({
 
         ${sigHtml}
 
-        ${ruleHtml ? `<div><h3 class="drawer-section-title">Papel &amp; Sinergias no Motor</h3>${ruleHtml}</div>` : ''}
+        ${ruleHtml}
+
+        ${prosConsHtml}
 
         <div>
           <h3 class="drawer-section-title">Habilidades do Kit</h3>
@@ -841,7 +834,11 @@ export function createRosterController({
       const elName = elementsMap.get(c.element)?.name || c.element || '';
       const pathName = pathsMap.get(c.path)?.name || c.path || '';
       const rule = charRules[c.id];
-      const extraTags = rule ? [...(rule.factions || []), ...(rule.tags || [])] : [];
+      const groupObj = rule?.group ? charGroups[rule.group] : null;
+      const extraTags = [
+        ...(groupObj ? [groupObj.label, groupObj.badge] : []),
+        ...(rule?.tags || [])
+      ];
       const displayName = resolveDisplayName(c, pathName);
       const numericId = Number(c.id);
       const sortKey = numericId >= 8000 ? 900 + (numericId - 8000) : numericId;
@@ -868,15 +865,18 @@ export function createRosterController({
     loadPromise = (async () => {
       const localPromises = Promise.all([
         loadLocalJson('./data/signature_cones.json').catch(() => ({ byCharacter: {} })),
-        loadLocalJson('./data/character_rules.json').catch(() => ({ characters: {} }))
+        loadLocalJson('./data/character_rules.json').catch(() => ({ groups: {}, characters: {} })),
+        loadLocalJson('./data/character_pros_cons.json').catch(() => ({ characters: {} }))
       ]);
 
       if (!forceRefresh) {
         const cached = readCompactCache('roster');
         if (cached && Array.isArray(cached.characters) && cached.characters.length) {
-          const [sigObj, rulesObj] = await localPromises;
+          const [sigObj, rulesObj, pcObj] = await localPromises;
           signatureCones = sigObj.byCharacter || {};
+          charGroups = rulesObj.groups || {};
           charRules = rulesObj.characters || {};
+          prosConsMap = pcObj.characters || {};
           hydrateFromCompact(cached);
           return { totalChars: allChars.length };
         }
@@ -885,7 +885,7 @@ export function createRosterController({
       renderSkeletons();
       setStatus('Carregando catálogo do Elenco...');
       try {
-        const [charsObj, promosObj, elementsObj, pathsObj, [sigObj, rulesObj]] = await Promise.all([
+        const [charsObj, promosObj, elementsObj, pathsObj, [sigObj, rulesObj, pcObj]] = await Promise.all([
           fetchCatalogJson('index_new/pt/characters.json'),
           fetchCatalogJson('index_new/pt/character_promotions.json'),
           fetchCatalogJson('index_new/pt/elements.json'),
@@ -894,7 +894,9 @@ export function createRosterController({
         ]);
 
         signatureCones = sigObj.byCharacter || {};
+        charGroups = rulesObj.groups || {};
         charRules = rulesObj.characters || {};
+        prosConsMap = pcObj.characters || {};
 
         const elements = Object.values(elementsObj || {})
           .filter((e) => e && e.id)

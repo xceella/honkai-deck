@@ -129,15 +129,27 @@ export function createPlannerController({
 
   function ensureTeams() {
     const account = getAccount();
+    let mutated = false;
     if (!Array.isArray(account.teams) || !account.teams.length) {
       account.teams = [createMydeiRealTeam()];
-      persistAccount();
+      mutated = true;
     }
-    account.teams.forEach((t) => {
+    const seenIds = new Set();
+    account.teams.forEach((t, idx) => {
+      if (!t.id || seenIds.has(String(t.id))) {
+        t.id = `team_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+        mutated = true;
+      } else if (typeof t.id !== 'string') {
+        t.id = String(t.id);
+        mutated = true;
+      }
+      seenIds.add(t.id);
       if (!t.enemy) t.enemy = { level: 95, res: 0, broken: false };
       if (!t.teamMode) t.teamMode = 'hypercarry';
     });
-    if (!activeTeamId || !account.teams.some((t) => t.id === activeTeamId)) {
+    if (mutated) persistAccount();
+
+    if (!activeTeamId || !account.teams.some((t) => String(t.id) === String(activeTeamId))) {
       activeTeamId = account.teams[0].id;
     }
     return account.teams;
@@ -145,7 +157,7 @@ export function createPlannerController({
 
   function getActiveTeam() {
     const teams = ensureTeams();
-    return teams.find((t) => t.id === activeTeamId) || teams[0];
+    return teams.find((t) => String(t.id) === String(activeTeamId)) || teams[0];
   }
 
   function saveAndRender() {
@@ -246,7 +258,6 @@ export function createPlannerController({
 
   // =========================================================
   // Janela Flutuante Enxuta: Apenas Camadas, Buffs & Debuffs
-  // (sem repetir a tabela de atributos que já está no card)
   // =========================================================
   function renderFloatingStatsWindow(evalResult) {
     if (!floatWinEl) return;
@@ -668,14 +679,14 @@ export function createPlannerController({
           ${teams
             .map(
               (t) => `
-                <button class="team-pill ${t.id === activeTeam.id ? 'is-active' : ''}" data-select-team="${escapeHtml(t.id)}" type="button">
+                <button class="team-pill ${String(t.id) === String(activeTeam.id) ? 'is-active' : ''}" data-select-team="${escapeHtml(t.id)}" type="button">
                   <span>${escapeHtml(t.name)}</span>
                 </button>
               `
             )
             .join('')}
           <button class="team-pill team-pill-add" id="btn-planner-new-team" type="button">+ Novo time</button>
-          <button class="team-pill" id="btn-load-mydei-preset" type="button" title="Abrir ou restaurar seu time real de Mydei (sem duplicar abas)">⚡ Meu Time Mydei</button>
+          <button class="team-pill" id="btn-load-mydei-preset" type="button" title="Abrir e restaurar os 4 personagens do seu time real de Mydei (sem duplicar abas)">⚡ Meu Time Mydei</button>
         </div>
 
         <div class="planner-team-actions">
@@ -684,7 +695,7 @@ export function createPlannerController({
             ${isDoubleDps ? 'Modo: Double DPS' : 'Modo: Carry Único'}
           </button>
           <button class="btn-chip" id="btn-planner-clear-team" type="button">Limpar</button>
-          ${teams.length > 1 ? '<button class="btn-chip btn-danger-soft" id="btn-planner-delete-team" type="button">Excluir</button>' : ''}
+          <button class="btn-chip btn-danger-soft" id="btn-planner-delete-team" type="button">Excluir</button>
         </div>
       </div>
 
@@ -1170,7 +1181,8 @@ export function createPlannerController({
   teamBarEl?.addEventListener('click', (e) => {
     const tab = e.target.closest('[data-select-team]');
     if (tab) {
-      activeTeamId = tab.dataset.selectTeam;
+      activeTeamId = String(tab.dataset.selectTeam);
+      floatingSlotIdx = null;
       render();
       return;
     }
@@ -1180,23 +1192,29 @@ export function createPlannerController({
       const next = createDefaultTeam(`Time ${teams.length + 1}`);
       teams.push(next);
       activeTeamId = next.id;
+      floatingSlotIdx = null;
       saveAndRender();
       return;
     }
 
     if (e.target.closest('#btn-load-mydei-preset')) {
       const teams = ensureTeams();
+      const preset = createMydeiRealTeam();
       const existing = teams.find(
         (t) => String(t.id || '').startsWith('team_mydei_real_') || t.name === 'Mydei • Conta Real'
       );
       if (existing) {
+        existing.name = preset.name;
+        existing.carrySlot = preset.carrySlot;
+        existing.teamMode = preset.teamMode;
+        existing.enemy = { ...preset.enemy };
+        existing.slots = preset.slots;
         activeTeamId = existing.id;
-        render();
-        return;
+      } else {
+        teams.push(preset);
+        activeTeamId = preset.id;
       }
-      const preset = createMydeiRealTeam();
-      teams.push(preset);
-      activeTeamId = preset.id;
+      floatingSlotIdx = null;
       saveAndRender();
       return;
     }
@@ -1219,9 +1237,19 @@ export function createPlannerController({
 
     if (e.target.closest('#btn-planner-delete-team')) {
       const account = getAccount();
-      if (account.teams.length <= 1) return;
-      account.teams = account.teams.filter((t) => t.id !== activeTeamId);
-      activeTeamId = account.teams[0].id;
+      const teams = ensureTeams();
+      const currentIdx = teams.findIndex((t) => String(t.id) === String(activeTeamId));
+
+      if (teams.length <= 1) {
+        const fresh = createDefaultTeam('Time 1');
+        account.teams = [fresh];
+        activeTeamId = fresh.id;
+      } else {
+        const removeIdx = currentIdx >= 0 ? currentIdx : 0;
+        teams.splice(removeIdx, 1);
+        const nextIdx = Math.min(removeIdx, teams.length - 1);
+        activeTeamId = teams[nextIdx].id;
+      }
       floatingSlotIdx = null;
       saveAndRender();
       return;
@@ -1380,7 +1408,6 @@ export function createPlannerController({
     }
   });
 
-  // Fechar automaticamente a janela flutuante ao clicar fora dela
   document.addEventListener('click', (e) => {
     if (floatingSlotIdx === null) return;
     if (e.target.closest('#planner-stats-float')) return;

@@ -23,15 +23,35 @@ const ELEMENT_CLASS_MAP = {
   Imaginary: 'hsr-imaginario-destaque'
 };
 
-const STAT_ROWS_META = [
-  { key: 'hp', label: 'PV', suffix: '', step: '1' },
-  { key: 'atk', label: 'ATQ', suffix: '', step: '1' },
-  { key: 'def', label: 'DEF', suffix: '', step: '1' },
-  { key: 'spd', label: 'VEL', suffix: '', step: '0.1' },
-  { key: 'critRate', label: 'Chance de CRIT', suffix: '%', step: '0.1' },
-  { key: 'critDmg', label: 'Dano CRIT', suffix: '%', step: '0.1' },
-  { key: 'breakEffect', label: 'Efeito de Quebra', suffix: '%', step: '0.1' }
-];
+const ELEMENT_DMG_META = {
+  Physical: { label: 'Dano Físico', icon: 'icon/property/IconPhysicalAddedRatio.png' },
+  Fire: { label: 'Dano de Fogo', icon: 'icon/property/IconFireAddedRatio.png' },
+  Ice: { label: 'Dano de Gelo', icon: 'icon/property/IconIceAddedRatio.png' },
+  Thunder: { label: 'Dano de Raio', icon: 'icon/property/IconThunderAddedRatio.png' },
+  Wind: { label: 'Dano de Vento', icon: 'icon/property/IconWindAddedRatio.png' },
+  Quantum: { label: 'Dano Quântico', icon: 'icon/property/IconQuantumAddedRatio.png' },
+  Imaginary: { label: 'Dano Imaginário', icon: 'icon/property/IconImaginaryAddedRatio.png' }
+};
+
+function getStatRowsMeta(element) {
+  const elemMeta = ELEMENT_DMG_META[element] || {
+    label: 'Bônus de Dano',
+    icon: 'icon/property/IconImaginaryAddedRatio.png'
+  };
+  return [
+    { key: 'hp', label: 'PV', icon: 'icon/property/IconMaxHP.png', suffix: '', step: '1' },
+    { key: 'atk', label: 'ATQ', icon: 'icon/property/IconAttack.png', suffix: '', step: '1' },
+    { key: 'def', label: 'DEF', icon: 'icon/property/IconDefence.png', suffix: '', step: '1' },
+    { key: 'spd', label: 'VEL', icon: 'icon/property/IconSpeed.png', suffix: '', step: '0.1' },
+    { key: 'critRate', label: 'Chance de CRIT', icon: 'icon/property/IconCriticalChance.png', suffix: '%', step: '0.1' },
+    { key: 'critDmg', label: 'Dano CRIT', icon: 'icon/property/IconCriticalDamage.png', suffix: '%', step: '0.1' },
+    { key: 'breakEffect', label: 'Efeito de Quebra', icon: 'icon/property/IconBreakUp.png', suffix: '%', step: '0.1' },
+    { key: 'err', label: 'Reg. de Energia', icon: 'icon/property/IconEnergyRecovery.png', suffix: '%', step: '0.1' },
+    { key: 'ehr', label: 'Acerto de Efeito', icon: 'icon/property/IconStatusProbability.png', suffix: '%', step: '0.1' },
+    { key: 'effRes', label: 'RES a Efeito', icon: 'icon/property/IconStatusResistance.png', suffix: '%', step: '0.1' },
+    { key: 'elemDmg', label: elemMeta.label, icon: elemMeta.icon, suffix: '%', step: '0.1' }
+  ];
+}
 
 function normalizeText(str = '') {
   return String(str)
@@ -160,13 +180,17 @@ export function createPlannerController({
     if (!hoverTipEl || !lastEvalResult) return;
     const s = lastEvalResult.slots[slotIdx];
     if (!s || !s.char) return;
-    const meta = STAT_ROWS_META.find((m) => m.key === statKey);
+    const rowsMeta = getStatRowsMeta(s.char.element);
+    const meta = rowsMeta.find((m) => m.key === statKey);
     if (!meta) return;
 
     const sources = s.statSources?.[statKey] || [];
     hoverTipEl.innerHTML = `
       <div class="tip-head">
-        <strong>${escapeHtml(s.char.displayName)} • ${escapeHtml(meta.label)}</strong>
+        <div class="tip-title-icon">
+          <img src="${getAssetUrl(meta.icon)}" data-fallback="${getAssetUrl(meta.icon, true)}" alt="" />
+          <strong>${escapeHtml(s.char.displayName)} • ${escapeHtml(meta.label)}</strong>
+        </div>
         <span>${fmtNum(s.build[statKey])}${meta.suffix} → ${fmtNum(s.combat[statKey])}${meta.suffix}</span>
       </div>
       ${
@@ -185,6 +209,7 @@ export function createPlannerController({
       }
     `;
     hoverTipEl.hidden = false;
+    bindImageFallbacks(hoverTipEl);
     positionTooltip(clientX, clientY);
   }
 
@@ -209,6 +234,9 @@ export function createPlannerController({
     positionTooltip(clientX, clientY);
   }
 
+  // =========================================================
+  // Janela Flutuante Completa de Fontes & Camadas
+  // =========================================================
   function renderFloatingStatsWindow(evalResult) {
     if (!floatWinEl) return;
     if (floatingSlotIdx === null) {
@@ -225,8 +253,9 @@ export function createPlannerController({
       return;
     }
 
+    const rowsMeta = getStatRowsMeta(s.char.element);
     const activeSources = s.statSources?.[focusedStatKey] || [];
-    const focusedMeta = STAT_ROWS_META.find((m) => m.key === focusedStatKey) || STAT_ROWS_META[0];
+    const focusedMeta = rowsMeta.find((m) => m.key === focusedStatKey) || rowsMeta[0];
 
     floatWinEl.hidden = false;
     floatWinEl.innerHTML = `
@@ -234,7 +263,7 @@ export function createPlannerController({
         <div class="float-win-title-group">
           <img src="${getAssetUrl(s.char.icon)}" data-fallback="${getAssetUrl(s.char.icon, true)}" alt="" />
           <div>
-            <span class="drawer-eyebrow">JANELA FLUTUANTE • ATRIBUTOS EM COMBATE</span>
+            <span class="drawer-eyebrow">DETALHAMENTO EM COMBATE • FONTES &amp; CAMADAS</span>
             <h3 class="float-win-title">${escapeHtml(s.char.displayName)} <small>E${s.slot.eidolon}</small></h3>
           </div>
         </div>
@@ -259,47 +288,53 @@ export function createPlannerController({
             <span>Atributo (passe/toque p/ origem)</span>
             <span>Ficha → Combate</span>
           </div>
-          ${STAT_ROWS_META.map((m) => {
-            const bVal = s.build[m.key];
-            const cVal = s.combat[m.key];
-            const srcCount = (s.statSources?.[m.key] || []).length;
-            const hasGain = Number((cVal - bVal).toFixed(1)) > 0.05;
-            const isOvercap = m.key === 'critRate' && cVal > 100.5 && s.char.id !== '1409';
-            const isSelected = focusedStatKey === m.key;
+          ${rowsMeta
+            .map((m) => {
+              const bVal = s.build[m.key];
+              const cVal = s.combat[m.key];
+              const srcCount = (s.statSources?.[m.key] || []).length;
+              const hasGain = Number((cVal - bVal).toFixed(1)) > 0.05;
+              const isOvercap = m.key === 'critRate' && cVal > 100.5 && s.char.id !== '1409';
+              const isSelected = focusedStatKey === m.key;
 
-            return `
-              <div
-                class="float-stat-row ${isSelected ? 'is-selected' : ''}"
-                data-float-stat-row="${m.key}"
-                data-slot="${s.index}"
-              >
-                <button class="float-stat-name" data-focus-stat="${m.key}" type="button">
-                  <span>${escapeHtml(m.label)}</span>
-                  ${srcCount ? `<span class="stat-src-count">${srcCount}</span>` : ''}
-                </button>
-                <div class="p-stat-values">
-                  <input
-                    type="number"
-                    class="p-stat-input"
-                    data-slot="${s.index}"
-                    data-stat="${m.key}"
-                    value="${bVal}"
-                    step="${m.step}"
-                    aria-label="${m.label} na ficha"
-                  />
-                  <span class="p-stat-arrow">→</span>
-                  <strong class="p-stat-combat ${hasGain ? 'has-gain' : ''} ${isOvercap ? 'is-overcap' : ''}">
-                    ${Math.round(cVal * 10) / 10}${m.suffix}
-                  </strong>
+              return `
+                <div
+                  class="float-stat-row ${isSelected ? 'is-selected' : ''}"
+                  data-float-stat-row="${m.key}"
+                  data-slot="${s.index}"
+                >
+                  <button class="float-stat-name" data-focus-stat="${m.key}" type="button">
+                    <img class="p-stat-icon" src="${getAssetUrl(m.icon)}" data-fallback="${getAssetUrl(m.icon, true)}" alt="" />
+                    <span>${escapeHtml(m.label)}</span>
+                    ${srcCount ? `<span class="stat-src-count">${srcCount}</span>` : ''}
+                  </button>
+                  <div class="p-stat-values">
+                    <input
+                      type="number"
+                      class="p-stat-input"
+                      data-slot="${s.index}"
+                      data-stat="${m.key}"
+                      value="${bVal}"
+                      step="${m.step}"
+                      aria-label="${m.label} na ficha"
+                    />
+                    <span class="p-stat-arrow">→</span>
+                    <strong class="p-stat-combat ${hasGain ? 'has-gain' : ''} ${isOvercap ? 'is-overcap' : ''}">
+                      ${Math.round(cVal * 10) / 10}${m.suffix}
+                    </strong>
+                  </div>
                 </div>
-              </div>
-            `;
-          }).join('')}
+              `;
+            })
+            .join('')}
         </div>
 
         <div class="float-sources-panel">
           <div class="float-sources-head">
-            <strong>Origem • ${escapeHtml(focusedMeta.label)}</strong>
+            <div class="tip-title-icon">
+              <img src="${getAssetUrl(focusedMeta.icon)}" data-fallback="${getAssetUrl(focusedMeta.icon, true)}" alt="" />
+              <strong>Origem • ${escapeHtml(focusedMeta.label)}</strong>
+            </div>
             <span>${activeSources.length} ${activeSources.length === 1 ? 'fonte' : 'fontes'}</span>
           </div>
           ${
@@ -731,6 +766,44 @@ export function createPlannerController({
     }
   }
 
+  function renderCardStatRow(s, m) {
+    const buildVal = s.build[m.key];
+    const combatVal = s.combat[m.key];
+    const diff = Number((combatVal - buildVal).toFixed(1));
+    const hasGain = diff > 0.05;
+    const isOvercap = m.key === 'critRate' && combatVal > 100.5 && s.char.id !== '1409';
+    const srcCount = (s.statSources?.[m.key] || []).length;
+
+    return `
+      <div
+        class="p-stat-row p-stat-row-interactive ${hasGain ? 'is-buffed' : ''}"
+        data-hover-slot="${s.index}"
+        data-hover-stat="${m.key}"
+      >
+        <div class="p-stat-label-wrap">
+          <img class="p-stat-icon" src="${getAssetUrl(m.icon)}" data-fallback="${getAssetUrl(m.icon, true)}" alt="" loading="lazy" />
+          <span class="p-stat-label">${escapeHtml(m.label)}</span>
+          ${srcCount ? `<span class="stat-src-count" title="${srcCount} fonte(s) em combate">${srcCount}</span>` : ''}
+        </div>
+        <div class="p-stat-values">
+          <input
+            type="number"
+            class="p-stat-input"
+            data-slot="${s.index}"
+            data-stat="${m.key}"
+            value="${buildVal}"
+            step="${m.step}"
+            aria-label="${m.label} na ficha"
+          />
+          <span class="p-stat-arrow">→</span>
+          <strong class="p-stat-combat ${hasGain ? 'has-gain' : ''} ${isOvercap ? 'is-overcap' : ''}">
+            ${Math.round(combatVal * 10) / 10}${m.suffix}
+          </strong>
+        </div>
+      </div>
+    `;
+  }
+
   function renderBench(evalResult) {
     benchEl.innerHTML = evalResult.slots
       .map((s) => {
@@ -752,6 +825,7 @@ export function createPlannerController({
         const relic1 = s.slot.relic1Id ? relicsMap.get(String(s.slot.relic1Id)) : null;
         const relic2 = s.slot.relic2Id && s.slot.relic2Id !== s.slot.relic1Id ? relicsMap.get(String(s.slot.relic2Id)) : null;
         const planar = s.slot.planarId ? relicsMap.get(String(s.slot.planarId)) : null;
+        const rowsMeta = getStatRowsMeta(s.char.element);
 
         const is4p = Boolean(relic1 && !relic2);
         const relicLabel = !relic1
@@ -867,16 +941,13 @@ export function createPlannerController({
                 : ''
             }
 
-            <div class="p-compact-stats">
-              <div class="p-mini-pills">
-                <span class="p-mini-pill" data-hover-slot="${s.index}" data-hover-stat="hp">PV <strong>${fmtNum(s.combat.hp)}</strong></span>
-                <span class="p-mini-pill" data-hover-slot="${s.index}" data-hover-stat="spd">VEL <strong>${fmtNum(s.combat.spd)}</strong></span>
-                <span class="p-mini-pill" data-hover-slot="${s.index}" data-hover-stat="critRate">CRIT <strong>${Math.round(s.combat.critRate)}%/${Math.round(s.combat.critDmg)}%</strong></span>
+            <!-- Tabela Completa de Atributos Estilo Enka com Ícones Oficiais do Jogo -->
+            <div class="p-stats-box">
+              <div class="p-stats-head">
+                <span>Atributo (passe p/ origem)</span>
+                <span>Ficha → Combate</span>
               </div>
-              <button class="p-open-float-btn ${isFloatOpen ? 'is-open' : ''}" data-open-float-stats="${s.index}" type="button">
-                <span>Stats em Combate (Janela)</span>
-                <span class="p-src-badge">${s.buffSources.length}</span>
-              </button>
+              ${rowsMeta.map((m) => renderCardStatRow(s, m)).join('')}
             </div>
 
             <div class="p-card-footer">
@@ -885,6 +956,10 @@ export function createPlannerController({
                 <span>Ciclo 0: <strong>${s.actionsCycle0}×</strong></span>
                 <span>2 Ciclos: <strong>${s.actionsCycle1}×</strong></span>
               </div>
+              <button class="p-open-float-btn ${isFloatOpen ? 'is-open' : ''}" data-open-float-stats="${s.index}" type="button">
+                <span>Fontes &amp; Camadas (Janela)</span>
+                <span class="p-src-badge">${s.buffSources.length}</span>
+              </button>
             </div>
           </article>
         `;
@@ -1242,19 +1317,30 @@ export function createPlannerController({
       team.slots[idx] = createEmptySlot();
       if (floatingSlotIdx === idx) floatingSlotIdx = null;
       saveAndRender();
+      return;
+    }
+
+    // No celular/toque: tocar no rótulo do stat mostra o tooltip ou abre na janela
+    const statRow = e.target.closest('.p-stat-row-interactive');
+    if (statRow && !e.target.closest('.p-stat-input')) {
+      showStatTooltip(Number(statRow.dataset.hoverSlot), statRow.dataset.hoverStat, e.clientX, e.clientY);
     }
   });
 
   benchEl?.addEventListener('mouseover', (e) => {
-    const pill = e.target.closest('[data-hover-stat]');
-    if (pill) {
-      showStatTooltip(Number(pill.dataset.hoverSlot), pill.dataset.hoverStat, e.clientX, e.clientY);
+    const row = e.target.closest('[data-hover-stat]');
+    if (row) {
+      showStatTooltip(Number(row.dataset.hoverSlot), row.dataset.hoverStat, e.clientX, e.clientY);
       return;
     }
     const setBtn = e.target.closest('[data-hover-set]');
     if (setBtn) {
       showSetTooltip(setBtn.dataset.hoverSet, e.clientX, e.clientY);
     }
+  });
+
+  benchEl?.addEventListener('mousemove', (e) => {
+    if (!hoverTipEl?.hidden) positionTooltip(e.clientX, e.clientY);
   });
 
   benchEl?.addEventListener('mouseout', (e) => {
@@ -1272,6 +1358,15 @@ export function createPlannerController({
     }
     if (e.target.matches('[data-slot-superimpose]')) {
       team.slots[Number(e.target.dataset.slotSuperimpose)].superimpose = Number(e.target.value) || 1;
+      saveAndRender();
+      return;
+    }
+    if (e.target.matches('.p-stat-input')) {
+      const idx = Number(e.target.dataset.slot);
+      const statKey = e.target.dataset.stat;
+      const raw = e.target.value.trim();
+      if (!team.slots[idx].stats) team.slots[idx].stats = {};
+      team.slots[idx].stats[statKey] = raw === '' ? null : Number(raw);
       saveAndRender();
     }
   });
@@ -1327,11 +1422,13 @@ export function createPlannerController({
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && floatingSlotIdx !== null) {
-      floatingSlotIdx = null;
-      floatWinEl.hidden = true;
+    if (e.key === 'Escape') {
       hideHoverTooltip();
-      if (lastEvalResult) renderBench(lastEvalResult);
+      if (floatingSlotIdx !== null) {
+        floatingSlotIdx = null;
+        floatWinEl.hidden = true;
+        if (lastEvalResult) renderBench(lastEvalResult);
+      }
     }
   });
 

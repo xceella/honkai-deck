@@ -1,7 +1,6 @@
-// Motor matemático v2.3 do Planejador (Bancada de Times)
-// Reavaliação reativa ao vivo, rastreamento de origem com nome do portador (ownerName),
-// buffs de equipe do Mortenax Blade (1507) e Robin Summeretto (1510),
-// suporte a Double DPS / sem carry forçado, e camadas separadas.
+// Motor matemático v2.4 do Planejador (Bancada de Times)
+// Atributos completos padrão Enka/in-game (PV, ATQ, DEF, VEL, CRIT, Quebra, Reg. Energia, Acerto, RES, Bônus Elemental),
+// correção de ID Amphoreus (323), rastreamento de origem com nome do portador e suporte a Double DPS.
 
 export const CYRENE_ODES_SUMMARY = {
   '1402': {
@@ -68,7 +67,11 @@ const STAT_BUCKET_KEY = {
   spdFlat: 'spd',
   critRate: 'critRate',
   critDmg: 'critDmg',
-  breakEffect: 'breakEffect'
+  breakEffect: 'breakEffect',
+  err: 'err',
+  ehr: 'ehr',
+  effRes: 'effRes',
+  dmgBonus: 'elemDmg'
 };
 
 export function createEmptySlot() {
@@ -87,7 +90,11 @@ export function createEmptySlot() {
       spd: null,
       critRate: null,
       critDmg: null,
-      breakEffect: null
+      breakEffect: null,
+      err: null,
+      ehr: null,
+      effRes: null,
+      elemDmg: null
     }
   };
 }
@@ -97,7 +104,7 @@ export function createDefaultTeam(name = 'Time 1') {
     id: `team_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     name,
     carrySlot: 0,
-    teamMode: 'hypercarry', // 'hypercarry' | 'double_dps'
+    teamMode: 'hypercarry',
     enemy: {
       level: 95,
       res: 0,
@@ -107,6 +114,7 @@ export function createDefaultTeam(name = 'Time 1') {
   };
 }
 
+// Preset real da conta (Drive): Mydei E1S1 + Tribbie E1S1 + Cyrene E2S1 + Hyacine E1S1
 export function createMydeiRealTeam() {
   return {
     id: `team_mydei_real_${Date.now()}`,
@@ -134,7 +142,11 @@ export function createMydeiRealTeam() {
           spd: 100,
           critRate: 54.4,
           critDmg: 202.6,
-          breakEffect: 23.9
+          breakEffect: 23.9,
+          err: 100,
+          ehr: 0,
+          effRes: 0,
+          elemDmg: 0
         }
       },
       {
@@ -152,7 +164,11 @@ export function createMydeiRealTeam() {
           spd: 90,
           critRate: 67.2,
           critDmg: 187.4,
-          breakEffect: 0
+          breakEffect: 0,
+          err: 119.4,
+          ehr: 0,
+          effRes: 0,
+          elemDmg: 10
         }
       },
       {
@@ -162,7 +178,7 @@ export function createMydeiRealTeam() {
         superimpose: 1,
         relic1Id: '127',
         relic2Id: null,
-        planarId: '324',
+        planarId: '323',
         stats: {
           hp: 6794,
           atk: 1422,
@@ -170,7 +186,11 @@ export function createMydeiRealTeam() {
           spd: 174.11,
           critRate: 41.7,
           critDmg: 170.8,
-          breakEffect: 0
+          breakEffect: 0,
+          err: 100,
+          ehr: 0,
+          effRes: 0,
+          elemDmg: 0
         }
       },
       {
@@ -188,7 +208,11 @@ export function createMydeiRealTeam() {
           spd: 211.13,
           critRate: 5,
           critDmg: 60,
-          breakEffect: 0
+          breakEffect: 0,
+          err: 119.4,
+          ehr: 0,
+          effRes: 29.2,
+          elemDmg: 0
         }
       }
     ]
@@ -197,7 +221,19 @@ export function createMydeiRealTeam() {
 
 export function estimateDefaultBuildStats(char, cone, rule) {
   if (!char) {
-    return { hp: 0, atk: 0, def: 0, spd: 0, critRate: 5, critDmg: 50, breakEffect: 0 };
+    return {
+      hp: 0,
+      atk: 0,
+      def: 0,
+      spd: 0,
+      critRate: 5,
+      critDmg: 50,
+      breakEffect: 0,
+      err: 100,
+      ehr: 0,
+      effRes: 0,
+      elemDmg: 0
+    };
   }
   const baseHp = (char.stats80?.hp || 1000) + (cone?.stats80?.hp || 0);
   const baseAtk = (char.stats80?.atk || 500) + (cone?.stats80?.atk || 0);
@@ -210,6 +246,7 @@ export function estimateDefaultBuildStats(char, cone, rule) {
   const isBreak = scales.some((s) => /Quebra/i.test(s));
   const isCritSupport = scales.some((s) => /Dano CRIT/i.test(s));
   const isDps = rule?.role === 'DPS' || rule?.role === 'Dano e suporte';
+  const isSupport = rule?.role === 'Suporte' || rule?.role === 'Sustentação';
   const isSlowBuild = char.id === '1404' || char.id === '1407';
 
   return {
@@ -219,7 +256,11 @@ export function estimateDefaultBuildStats(char, cone, rule) {
     spd: isSlowBuild ? baseSpd : Number((baseSpd + (isDps ? 25 : 34)).toFixed(1)),
     critRate: isDps && !isBreak ? 70 : 15,
     critDmg: isCritSupport ? 210 : isDps && !isBreak ? 160 : 60,
-    breakEffect: isBreak ? 200 : 15
+    breakEffect: isBreak ? 200 : 15,
+    err: isSupport ? 119.4 : 100,
+    ehr: 0,
+    effRes: isSupport ? 30 : 10,
+    elemDmg: isDps && !isHpScaler && !isBreak ? 38.8 : 0
   };
 }
 
@@ -239,7 +280,11 @@ function createLayerBucket(build) {
     critRate: build.critRate,
     critDmg: build.critDmg,
     breakEffect: build.breakEffect,
-    dmgBonus: 0,
+    err: build.err,
+    ehr: build.ehr,
+    effRes: build.effRes,
+    elemDmg: build.elemDmg,
+    dmgBonus: build.elemDmg,
     resPen: 0,
     resShred: 0,
     defShred: 0,
@@ -258,6 +303,10 @@ function createStatSources() {
     critRate: [],
     critDmg: [],
     breakEffect: [],
+    err: [],
+    ehr: [],
+    effRes: [],
+    elemDmg: [],
     other: []
   };
 }
@@ -411,7 +460,11 @@ export function evaluateTeam({
       spd: slot.stats?.spd ?? defaults.spd,
       critRate: slot.stats?.critRate ?? defaults.critRate,
       critDmg: slot.stats?.critDmg ?? defaults.critDmg,
-      breakEffect: slot.stats?.breakEffect ?? defaults.breakEffect
+      breakEffect: slot.stats?.breakEffect ?? defaults.breakEffect,
+      err: slot.stats?.err ?? defaults.err,
+      ehr: slot.stats?.ehr ?? defaults.ehr,
+      effRes: slot.stats?.effRes ?? defaults.effRes,
+      elemDmg: slot.stats?.elemDmg ?? defaults.elemDmg
     };
 
     const baseHp = (char?.stats80?.hp || 0) + (cone?.stats80?.hp || 0);
@@ -466,7 +519,16 @@ export function evaluateTeam({
       bucket.critDmg = round1(bucket.critDmg + value);
     } else if (stat === 'breakEffect') {
       bucket.breakEffect = round1(bucket.breakEffect + value);
-    } else if (['dmgBonus', 'resPen', 'resShred', 'defShred', 'defIgnore', 'vuln', 'trueDmg'].includes(stat)) {
+    } else if (stat === 'err') {
+      bucket.err = round1(bucket.err + value);
+    } else if (stat === 'ehr') {
+      bucket.ehr = round1(bucket.ehr + value);
+    } else if (stat === 'effRes') {
+      bucket.effRes = round1(bucket.effRes + value);
+    } else if (stat === 'dmgBonus') {
+      bucket.dmgBonus = round1(bucket.dmgBonus + value);
+      bucket.elemDmg = round1(bucket.elemDmg + value);
+    } else if (['resPen', 'resShred', 'defShred', 'defIgnore', 'vuln', 'trueDmg'].includes(stat)) {
       bucket[stat] = round1(bucket[stat] + value);
     }
   };
@@ -484,6 +546,9 @@ export function evaluateTeam({
       critRate: `+${cleanVal}% Chance de CRIT`,
       critDmg: `+${cleanVal}% Dano CRIT`,
       breakEffect: `+${cleanVal}% Efeito de Quebra`,
+      err: `+${cleanVal}% Reg. Energia`,
+      ehr: `+${cleanVal}% Acerto de Efeito`,
+      effRes: `+${cleanVal}% RES a Efeito`,
       dmgBonus: `+${cleanVal}% Dano`,
       resPen: `+${cleanVal}% PEN de RES`,
       resShred: `-${cleanVal}% RES`,
@@ -850,14 +915,12 @@ export function evaluateTeam({
     if (id === '1006') applyToTeam('defShred', 45, 'Suprema', name);
     if (id === '1218') applyToTeam('vuln', 35, 'Suprema', name);
 
-    // Mortenax Blade (1507) — buffs de equipe
     if (id === '1507') {
       applyToTeam('defShred', 30, 'Suprema', name);
       applyToTeam('vuln', 50, 'Suprema', name);
       applyToTeam('dmgBonus', 50, 'Zona', name);
     }
 
-    // Robin Summeretto (1510) — amplificação de equipe
     if (id === '1510') {
       applyToTeam('vuln', 24, 'Canção', name);
       applyToTeam('dmgBonus', 30, 'Canção', name);
@@ -889,7 +952,6 @@ export function evaluateTeam({
   for (const s of activeSlots) {
     const id = s.char.id;
     const e = Number(s.slot.eidolon) || 0;
-    const name = s.char.displayName;
 
     if (id === '1404') {
       const soloCr = Math.min(48, Math.max(0, Math.floor((s.build.hp - 4000) / 100) * 1.2));

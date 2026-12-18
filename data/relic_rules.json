@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.4.0",
   "sets": {
     "114": {
       "tags": ["VEL em Equipe", "Não Acumula"],
@@ -101,7 +101,7 @@
       "bonus2p": { "spdPct": 6 },
       "engineNote": "2p: +6% VEL. Com 135/180+ VEL, aumenta a Cura Realizada em +12%/+20%."
     },
-    "324": {
+    "323": {
       "tags": ["VEL em Equipe", "Memoespírito", "Não Acumula"],
       "stackKey": "planar_amphoreus_2p",
       "nonStackLabel": "Amphoreus, a Terra Eterna (+8% VEL Equipe)",

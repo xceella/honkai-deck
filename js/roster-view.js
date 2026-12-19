@@ -1,17 +1,11 @@
-import {
-  bindImageFallbacks,
-  fetchCatalogJson,
-  getAssetUrl,
-  loadLocalJson,
-  readCompactCache,
-  writeCompactCache
-} from './data-loader.js';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=28';
+import { loadCatalog } from './catalog-resolver.js?v=28';
 import {
   cleanGameMarkup,
   escapeHtml,
   formatParameterizedDesc,
   highlightGameText
-} from './text-format.js';
+} from './text-format.js?v=28';
 
 const PAGE_SIZE = 35;
 
@@ -108,22 +102,6 @@ function resolveOdeMeta(odeSkill, allChars, charId) {
   };
 }
 
-function computeCharLevel80Stats(promoEntry) {
-  const values = promoEntry?.values;
-  if (!Array.isArray(values) || !values.length) {
-    return { hp: 0, atk: 0, def: 0, spd: 0 };
-  }
-  const maxAsc = values[values.length - 1];
-  const calc = (stat) => (stat ? Math.floor((stat.base || 0) + (stat.step || 0) * 79) : 0);
-  const spd = maxAsc.spd ? Math.round((maxAsc.spd.base || 0) + (maxAsc.spd.step || 0) * 79) : 0;
-  return {
-    hp: calc(maxAsc.hp),
-    atk: calc(maxAsc.atk),
-    def: calc(maxAsc.def),
-    spd
-  };
-}
-
 function resolveDisplayName(charObj, pathName) {
   const raw = String(charObj.name || '');
   if (raw.includes('{NICKNAME}')) {
@@ -150,9 +128,7 @@ export function createRosterController({
   let prosConsMap = {};
 
   let ranksCache = null;
-  let ranksPromise = null;
   let skillsCache = null;
-  let skillsPromise = null;
 
   let loaded = false;
   let loadPromise = null;
@@ -220,6 +196,7 @@ export function createRosterController({
       delete account.characters[String(charId)];
     } else {
       account.characters[String(charId)] = {
+        ...account.characters[String(charId)],
         owned: true,
         eidolon: Math.min(6, Math.max(0, Number(data.eidolon) || 0)),
         level: Math.min(80, Math.max(1, Number(data.level) || 80)),
@@ -228,38 +205,6 @@ export function createRosterController({
     }
     persistAccount();
     render();
-  }
-
-  function ensureRanksLoaded() {
-    if (ranksCache) return Promise.resolve(ranksCache);
-    if (!ranksPromise) {
-      ranksPromise = fetchCatalogJson('index_new/pt/character_ranks.json')
-        .then((data) => {
-          ranksCache = data || {};
-          return ranksCache;
-        })
-        .catch(() => ({}))
-        .finally(() => {
-          ranksPromise = null;
-        });
-    }
-    return ranksPromise;
-  }
-
-  function ensureSkillsLoaded() {
-    if (skillsCache) return Promise.resolve(skillsCache);
-    if (!skillsPromise) {
-      skillsPromise = fetchCatalogJson('index_new/pt/character_skills.json')
-        .then((data) => {
-          skillsCache = data || {};
-          return skillsCache;
-        })
-        .catch(() => ({}))
-        .finally(() => {
-          skillsPromise = null;
-        });
-    }
-    return skillsPromise;
   }
 
   function buildQuickFilterBars() {
@@ -801,11 +746,11 @@ export function createRosterController({
         <div class="char-drawer-hero">
           <img class="char-drawer-art" src="${getAssetUrl(char.preview || char.icon)}" data-fallback="${getAssetUrl(char.icon, true)}" alt="${escapeHtml(char.displayName)}" />
           <div class="char-stats-grid">
-            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${char.stats80.hp}</strong></div>
-            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${char.stats80.atk}</strong></div>
-            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${char.stats80.def}</strong></div>
-            <div class="stat-pill"><span>VEL Base</span><strong>${char.stats80.spd}</strong></div>
-            <div class="stat-pill"><span>Energia</span><strong>${char.maxSp || '—'}</strong></div>
+            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${Math.floor(char.stats80.hp)}</strong></div>
+            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${Math.floor(char.stats80.atk)}</strong></div>
+            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${Math.floor(char.stats80.def)}</strong></div>
+            <div class="stat-pill"><span>VEL Base</span><strong>${Math.floor(char.stats80.spd)}</strong></div>
+            <div class="stat-pill"><span>Energia</span><strong>${char.maxSp || '0 (contador)'}</strong></div>
             <div class="stat-pill"><span>Elemento</span><strong style="font-size:0.86rem;">${escapeHtml(elObj?.name || char.element)}</strong></div>
           </div>
         </div>
@@ -889,12 +834,6 @@ export function createRosterController({
 
     renderBody();
 
-    if (!ranksData || !skillsData) {
-      const [r, s] = await Promise.all([ensureRanksLoaded(), ensureSkillsLoaded()]);
-      ranksData = r;
-      skillsData = s;
-      renderBody();
-    }
   }
 
   function closeFilterPanel() {
@@ -1040,78 +979,17 @@ export function createRosterController({
     if (loadPromise && !forceRefresh) return loadPromise;
 
     loadPromise = (async () => {
-      const localPromises = Promise.all([
-        loadLocalJson('./data/signature_cones.json').catch(() => ({ byCharacter: {} })),
-        loadLocalJson('./data/character_rules.json').catch(() => ({ groups: {}, characters: {} })),
-        loadLocalJson('./data/pros_cons_1.json').catch(() => ({ characters: {} })),
-        loadLocalJson('./data/pros_cons_2.json').catch(() => ({ characters: {} }))
-      ]);
-
-      if (!forceRefresh) {
-        const cached = readCompactCache('roster');
-        if (cached && Array.isArray(cached.characters) && cached.characters.length) {
-          const [sigObj, rulesObj, pc1, pc2] = await localPromises;
-          signatureCones = sigObj.byCharacter || {};
-          charGroups = rulesObj.groups || {};
-          charRules = rulesObj.characters || {};
-          prosConsMap = { ...(pc1.characters || {}), ...(pc2.characters || {}) };
-          hydrateFromCompact(cached);
-          return { totalChars: allChars.length };
-        }
-      }
-
       renderSkeletons();
       setStatus('Carregando catálogo do Elenco...');
       try {
-        const [charsObj, promosObj, elementsObj, pathsObj, [sigObj, rulesObj, pc1, pc2]] = await Promise.all([
-          fetchCatalogJson('index_new/pt/characters.json'),
-          fetchCatalogJson('index_new/pt/character_promotions.json'),
-          fetchCatalogJson('index_new/pt/elements.json'),
-          fetchCatalogJson('index_new/pt/paths.json'),
-          localPromises
-        ]);
-
-        signatureCones = sigObj.byCharacter || {};
-        charGroups = rulesObj.groups || {};
-        charRules = rulesObj.characters || {};
-        prosConsMap = { ...(pc1.characters || {}), ...(pc2.characters || {}) };
-
-        const elements = Object.values(elementsObj || {})
-          .filter((e) => e && e.id)
-          .map((e) => ({
-            id: e.id,
-            name: e.name || e.id,
-            color: e.color || '#ffffff',
-            icon: e.icon || ''
-          }));
-
-        const paths = Object.values(pathsObj || {})
-          .filter((p) => p && p.id)
-          .map((p) => ({
-            id: p.id,
-            name: p.name || p.text || p.id,
-            icon: p.icon || ''
-          }));
-
-        const characters = Object.values(charsObj || {})
-          .filter((c) => c && c.id && c.name && !isMaleTrailblazer(c.id))
-          .map((c) => ({
-            id: String(c.id),
-            name: c.name,
-            rarity: Number(c.rarity) || 4,
-            element: c.element || '',
-            path: c.path || '',
-            maxSp: Number(c.max_sp) || 0,
-            icon: c.icon || '',
-            preview: c.preview || '',
-            ranks: Array.isArray(c.ranks) ? c.ranks : [],
-            skills: Array.isArray(c.skills) ? c.skills : [],
-            stats80: computeCharLevel80Stats(promosObj?.[c.id])
-          }));
-
-        const compact = { elements, paths, characters };
-        writeCompactCache('roster', compact);
-        hydrateFromCompact(compact);
+        const catalog = await loadCatalog();
+        signatureCones = catalog.signatures;
+        charGroups = catalog.groups;
+        charRules = catalog.rules.characters;
+        prosConsMap = catalog.prosCons;
+        ranksCache = catalog.raw.character_ranks;
+        skillsCache = catalog.raw.character_skills;
+        hydrateFromCompact(catalog);
         return { totalChars: allChars.length };
       } catch (err) {
         gridEl.innerHTML = '';

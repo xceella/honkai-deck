@@ -1,71 +1,930 @@
 {
-  "version": "1.1.0",
+  "version": "3.0.0",
+  "release": 28,
   "byCharacter": {
-    "1003": "23000",
-    "1004": "23004",
-    "1005": "23006",
-    "1006": "23007",
-    "1014": "23045",
-    "1015": "23046",
-    "1101": "23003",
-    "1102": "23001",
-    "1104": "23005",
-    "1107": "23002",
-    "1112": "23016",
-    "1203": "23008",
-    "1204": "23010",
-    "1205": "23009",
-    "1208": "23011",
-    "1209": "23012",
-    "1211": "23013",
-    "1212": "23014",
-    "1213": "23015",
-    "1217": "23017",
-    "1218": "23029",
-    "1220": "23031",
-    "1221": "23030",
-    "1222": "23032",
-    "1225": "23035",
-    "1302": "23018",
-    "1303": "23019",
-    "1304": "23023",
-    "1305": "23020",
-    "1306": "23021",
-    "1307": "23022",
-    "1308": "23024",
-    "1309": "23026",
-    "1310": "23025",
-    "1313": "23034",
-    "1314": "23028",
-    "1315": "23027",
-    "1317": "23033",
-    "1321": "23050",
-    "1401": "23037",
-    "1402": "23036",
-    "1403": "23038",
-    "1404": "23039",
-    "1405": "23041",
-    "1406": "23043",
-    "1407": "23040",
-    "1408": "23044",
-    "1409": "23042",
-    "1410": "23047",
-    "1412": "23048",
-    "1413": "23049",
-    "1414": "23051",
-    "1415": "23052",
-    "1501": "23053",
-    "1502": "23054",
-    "1503": "23055",
-    "1504": "23056",
-    "1505": "23058",
-    "1506": "23057",
-    "1507": "23059",
-    "1508": "23061",
-    "1509": "23062",
-    "1510": "23060",
-    "1511": "23065",
-    "1512": "23063",
-    "1513": "23064"
+    "1003": {
+      "id": "1003",
+      "expectedName": "Himeko",
+      "tag": "himeko",
+      "expectedPath": "Mage",
+      "expectedElement": "Fire",
+      "variant": "standard",
+      "cone": {
+        "id": "23000",
+        "expectedName": "Noite na Via Láctea",
+        "expectedPath": "Mage",
+        "expectedSkill": "Enxame de Meteoros"
+      }
+    },
+    "1004": {
+      "id": "1004",
+      "expectedName": "Welt",
+      "tag": "welt",
+      "expectedPath": "Warlock",
+      "expectedElement": "Imaginary",
+      "variant": "novaflare",
+      "cone": {
+        "id": "23004",
+        "expectedName": "Em Nome do Mundo",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Herança"
+      }
+    },
+    "1005": {
+      "id": "1005",
+      "expectedName": "Kafka",
+      "tag": "kafka",
+      "expectedPath": "Warlock",
+      "expectedElement": "Thunder",
+      "variant": "novaflare",
+      "cone": {
+        "id": "23006",
+        "expectedName": "Você Só Precisa de Paciência",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Teia de Aranha"
+      }
+    },
+    "1006": {
+      "id": "1006",
+      "expectedName": "Loba Prateada",
+      "tag": "silverwolf",
+      "expectedPath": "Warlock",
+      "expectedElement": "Quantum",
+      "variant": "novaflare",
+      "cone": {
+        "id": "23007",
+        "expectedName": "Chuva Constante",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Miragem da Realidade"
+      }
+    },
+    "1014": {
+      "id": "1014",
+      "expectedName": "Saber",
+      "tag": "saber",
+      "expectedPath": "Warrior",
+      "expectedElement": "Wind",
+      "variant": "standard",
+      "cone": {
+        "id": "23045",
+        "expectedName": "Uma Coroação Sem Gratidão",
+        "expectedPath": "Warrior",
+        "expectedSkill": "Rei dos Cavaleiros"
+      }
+    },
+    "1015": {
+      "id": "1015",
+      "expectedName": "Archer",
+      "tag": "archer",
+      "expectedPath": "Rogue",
+      "expectedElement": "Quantum",
+      "variant": "standard",
+      "cone": {
+        "id": "23046",
+        "expectedName": "O Inferno Onde os Ideais Ardem",
+        "expectedPath": "Rogue",
+        "expectedSkill": "Hrunting"
+      }
+    },
+    "1101": {
+      "id": "1101",
+      "expectedName": "Bronya",
+      "tag": "bronya",
+      "expectedPath": "Shaman",
+      "expectedElement": "Wind",
+      "variant": "standard",
+      "cone": {
+        "id": "23003",
+        "expectedName": "Mas a Batalha Não Acabou",
+        "expectedPath": "Shaman",
+        "expectedSkill": "Sucessão"
+      }
+    },
+    "1102": {
+      "id": "1102",
+      "expectedName": "Seele",
+      "tag": "seele",
+      "expectedPath": "Rogue",
+      "expectedElement": "Quantum",
+      "variant": "novaflare",
+      "cone": {
+        "id": "23001",
+        "expectedName": "Na Noite",
+        "expectedPath": "Rogue",
+        "expectedSkill": "Flores e Borboletas"
+      }
+    },
+    "1104": {
+      "id": "1104",
+      "expectedName": "Gepard",
+      "tag": "gepard",
+      "expectedPath": "Knight",
+      "expectedElement": "Ice",
+      "variant": "standard",
+      "cone": {
+        "id": "23005",
+        "expectedName": "Momento de Vitória",
+        "expectedPath": "Knight",
+        "expectedSkill": "Veredito"
+      }
+    },
+    "1107": {
+      "id": "1107",
+      "expectedName": "Clara",
+      "tag": "clara",
+      "expectedPath": "Warrior",
+      "expectedElement": "Physical",
+      "variant": "standard",
+      "cone": {
+        "id": "23002",
+        "expectedName": "Algo Insubstituível",
+        "expectedPath": "Warrior",
+        "expectedSkill": "Afinidade"
+      }
+    },
+    "1112": {
+      "id": "1112",
+      "expectedName": "Topaz e Dinheirinho",
+      "tag": "topaz",
+      "expectedPath": "Rogue",
+      "expectedElement": "Fire",
+      "variant": "standard",
+      "cone": {
+        "id": "23016",
+        "expectedName": "Inquietante, Extasiante",
+        "expectedPath": "Rogue",
+        "expectedSkill": "Um De Cada Vez"
+      }
+    },
+    "1203": {
+      "id": "1203",
+      "expectedName": "Luocha",
+      "tag": "luocha",
+      "expectedPath": "Priest",
+      "expectedElement": "Imaginary",
+      "variant": "standard",
+      "cone": {
+        "id": "23008",
+        "expectedName": "Ecos do Caixão",
+        "expectedPath": "Priest",
+        "expectedSkill": "Espinhos"
+      }
+    },
+    "1204": {
+      "id": "1204",
+      "expectedName": "Jing Yuan",
+      "tag": "jingyuan",
+      "expectedPath": "Mage",
+      "expectedElement": "Thunder",
+      "variant": "standard",
+      "cone": {
+        "id": "23010",
+        "expectedName": "Antes do Amanhecer",
+        "expectedPath": "Mage",
+        "expectedSkill": "Longa Noite"
+      }
+    },
+    "1205": {
+      "id": "1205",
+      "expectedName": "Blade",
+      "tag": "blade",
+      "expectedPath": "Warrior",
+      "expectedElement": "Wind",
+      "variant": "novaflare",
+      "cone": {
+        "id": "23009",
+        "expectedName": "O Lado Inacessível",
+        "expectedPath": "Warrior",
+        "expectedSkill": "Desejo Não Realizado"
+      }
+    },
+    "1208": {
+      "id": "1208",
+      "expectedName": "Fu Xuan",
+      "tag": "fuxuan",
+      "expectedPath": "Knight",
+      "expectedElement": "Quantum",
+      "variant": "standard",
+      "cone": {
+        "id": "23011",
+        "expectedName": "Ela Já Fechou Seus Olhos",
+        "expectedPath": "Knight",
+        "expectedSkill": "Visioscape"
+      }
+    },
+    "1209": {
+      "id": "1209",
+      "expectedName": "Yanqing",
+      "tag": "yanqing",
+      "expectedPath": "Rogue",
+      "expectedElement": "Ice",
+      "variant": "standard",
+      "cone": {
+        "id": "23012",
+        "expectedName": "Sono Profundo",
+        "expectedPath": "Rogue",
+        "expectedSkill": "Bons Sonhos"
+      }
+    },
+    "1211": {
+      "id": "1211",
+      "expectedName": "Bailu",
+      "tag": "bailu",
+      "expectedPath": "Priest",
+      "expectedElement": "Thunder",
+      "variant": "standard",
+      "cone": {
+        "id": "23013",
+        "expectedName": "O Tempo Não Espera por Ninguém",
+        "expectedPath": "Priest",
+        "expectedSkill": "Manhã, Tarde, Crepúsculo e Noite"
+      }
+    },
+    "1212": {
+      "id": "1212",
+      "expectedName": "Jingliu",
+      "tag": "jingliu",
+      "expectedPath": "Warrior",
+      "expectedElement": "Ice",
+      "variant": "novaflare",
+      "cone": {
+        "id": "23014",
+        "expectedName": "Eu Serei Minha Própria Espada",
+        "expectedPath": "Warrior",
+        "expectedSkill": "Com Este Jade Vespertino"
+      }
+    },
+    "1213": {
+      "id": "1213",
+      "expectedName": "Dan Heng - Embebidor Lunae",
+      "tag": "danhengil",
+      "expectedPath": "Warrior",
+      "expectedElement": "Imaginary",
+      "variant": "standard",
+      "cone": {
+        "id": "23015",
+        "expectedName": "Mais Claro do que o Sol",
+        "expectedPath": "Warrior",
+        "expectedSkill": "Petulante Até a Morte"
+      }
+    },
+    "1217": {
+      "id": "1217",
+      "expectedName": "Huohuo",
+      "tag": "huohuo",
+      "expectedPath": "Priest",
+      "expectedElement": "Wind",
+      "variant": "novaflare",
+      "cone": {
+        "id": "23017",
+        "expectedName": "Noite Aterrorizante",
+        "expectedPath": "Priest",
+        "expectedSkill": "Respirações Profundas"
+      }
+    },
+    "1218": {
+      "id": "1218",
+      "expectedName": "Jiaoqiu",
+      "tag": "jiaoqiu",
+      "expectedPath": "Warlock",
+      "expectedElement": "Fire",
+      "variant": "standard",
+      "cone": {
+        "id": "23029",
+        "expectedName": "Aquelas Incontáveis Primaveras",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Assuntos Mundanos Não Deixam Marcas"
+      }
+    },
+    "1220": {
+      "id": "1220",
+      "expectedName": "Feixiao",
+      "tag": "feixiao",
+      "expectedPath": "Rogue",
+      "expectedElement": "Wind",
+      "variant": "standard",
+      "cone": {
+        "id": "23031",
+        "expectedName": "Eu Me Aventuro para Caçar",
+        "expectedPath": "Rogue",
+        "expectedSkill": "Intimidação"
+      }
+    },
+    "1221": {
+      "id": "1221",
+      "expectedName": "Yunli",
+      "tag": "yunli",
+      "expectedPath": "Warrior",
+      "expectedElement": "Physical",
+      "variant": "standard",
+      "cone": {
+        "id": "23030",
+        "expectedName": "Dança ao Pôr do Sol",
+        "expectedPath": "Warrior",
+        "expectedSkill": "Profundamente Absorvido"
+      }
+    },
+    "1222": {
+      "id": "1222",
+      "expectedName": "Lingsha",
+      "tag": "lingsha",
+      "expectedPath": "Priest",
+      "expectedElement": "Fire",
+      "variant": "standard",
+      "cone": {
+        "id": "23032",
+        "expectedName": "Só a Fragrância Permanece",
+        "expectedPath": "Priest",
+        "expectedSkill": "Contentamento"
+      }
+    },
+    "1225": {
+      "id": "1225",
+      "expectedName": "Fugue",
+      "tag": "fugue",
+      "expectedPath": "Warlock",
+      "expectedElement": "Fire",
+      "variant": "standard",
+      "cone": {
+        "id": "23035",
+        "expectedName": "A Longa Estrada Leva para Casa",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Renascimento"
+      }
+    },
+    "1302": {
+      "id": "1302",
+      "expectedName": "Argenti",
+      "tag": "argenti",
+      "expectedPath": "Mage",
+      "expectedElement": "Physical",
+      "variant": "standard",
+      "cone": {
+        "id": "23018",
+        "expectedName": "Um Instante Eternamente Adorado",
+        "expectedPath": "Mage",
+        "expectedSkill": "Peregrinação de um Cavaleiro"
+      }
+    },
+    "1303": {
+      "id": "1303",
+      "expectedName": "Ruan Mei",
+      "tag": "ruanmei",
+      "expectedPath": "Shaman",
+      "expectedElement": "Ice",
+      "variant": "standard",
+      "cone": {
+        "id": "23019",
+        "expectedName": "Meu Passado no Espelho",
+        "expectedPath": "Shaman",
+        "expectedSkill": "A Fragrância de Ameixa em Meus Ossos"
+      }
+    },
+    "1304": {
+      "id": "1304",
+      "expectedName": "Aventurine",
+      "tag": "aventurine",
+      "expectedPath": "Knight",
+      "expectedElement": "Imaginary",
+      "variant": "standard",
+      "cone": {
+        "id": "23023",
+        "expectedName": "Destino Inerentemente Injusto",
+        "expectedPath": "Knight",
+        "expectedSkill": "Vale Tudo"
+      }
+    },
+    "1305": {
+      "id": "1305",
+      "expectedName": "Dr. Ratio",
+      "tag": "drratio",
+      "expectedPath": "Rogue",
+      "expectedElement": "Imaginary",
+      "variant": "standard",
+      "cone": {
+        "id": "23020",
+        "expectedName": "O Batismo de Pensamento Puro",
+        "expectedPath": "Rogue",
+        "expectedSkill": "Treinamento Mental"
+      }
+    },
+    "1306": {
+      "id": "1306",
+      "expectedName": "Sparkle",
+      "tag": "sparkle",
+      "expectedPath": "Shaman",
+      "expectedElement": "Quantum",
+      "variant": "novaflare",
+      "cone": {
+        "id": "23021",
+        "expectedName": "Fuga Terrena",
+        "expectedPath": "Shaman",
+        "expectedSkill": "Caprichosidade"
+      }
+    },
+    "1307": {
+      "id": "1307",
+      "expectedName": "Cisne Negro",
+      "tag": "blackswan",
+      "expectedPath": "Warlock",
+      "expectedElement": "Wind",
+      "variant": "novaflare",
+      "cone": {
+        "id": "23022",
+        "expectedName": "Recordação Reforjada",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Cristalização"
+      }
+    },
+    "1308": {
+      "id": "1308",
+      "expectedName": "Acheron",
+      "tag": "acheron",
+      "expectedPath": "Warlock",
+      "expectedElement": "Thunder",
+      "variant": "standard",
+      "cone": {
+        "id": "23024",
+        "expectedName": "Ao Longo da Margem Transitória",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Navegante"
+      }
+    },
+    "1309": {
+      "id": "1309",
+      "expectedName": "Robin",
+      "tag": "robin",
+      "expectedPath": "Shaman",
+      "expectedElement": "Physical",
+      "variant": "standard",
+      "cone": {
+        "id": "23026",
+        "expectedName": "Luzes Noturnas",
+        "expectedPath": "Shaman",
+        "expectedSkill": "Pacificar"
+      }
+    },
+    "1310": {
+      "id": "1310",
+      "expectedName": "Vaga-lume",
+      "tag": "sam",
+      "expectedPath": "Warrior",
+      "expectedElement": "Fire",
+      "variant": "novaflare",
+      "cone": {
+        "id": "23025",
+        "expectedName": "Onde os Sonhos Deveriam Repousar",
+        "expectedPath": "Warrior",
+        "expectedSkill": "Metamorfose"
+      }
+    },
+    "1313": {
+      "id": "1313",
+      "expectedName": "Sunday",
+      "tag": "sunday",
+      "expectedPath": "Shaman",
+      "expectedElement": "Imaginary",
+      "variant": "standard",
+      "cone": {
+        "id": "23034",
+        "expectedName": "Uma Ascensão Aterrada",
+        "expectedPath": "Shaman",
+        "expectedSkill": "Partindo Outra Vez"
+      }
+    },
+    "1314": {
+      "id": "1314",
+      "expectedName": "Jade",
+      "tag": "jade",
+      "expectedPath": "Mage",
+      "expectedElement": "Quantum",
+      "variant": "standard",
+      "cone": {
+        "id": "23028",
+        "expectedName": "A Esperança é Inestimável",
+        "expectedPath": "Mage",
+        "expectedSkill": "Promessa"
+      }
+    },
+    "1315": {
+      "id": "1315",
+      "expectedName": "Boothill",
+      "tag": "boothill",
+      "expectedPath": "Rogue",
+      "expectedElement": "Physical",
+      "variant": "standard",
+      "cone": {
+        "id": "23027",
+        "expectedName": "Velejando em Direção a uma Segunda Vida",
+        "expectedPath": "Rogue",
+        "expectedSkill": "Mar Bravo"
+      }
+    },
+    "1317": {
+      "id": "1317",
+      "expectedName": "Rappa",
+      "tag": "rappa",
+      "expectedPath": "Mage",
+      "expectedElement": "Imaginary",
+      "variant": "standard",
+      "cone": {
+        "id": "23033",
+        "expectedName": "Inscrição do Ninjutsu: Destruição Deslumbrante do Mal",
+        "expectedPath": "Mage",
+        "expectedSkill": "Exorcismo"
+      }
+    },
+    "1321": {
+      "id": "1321",
+      "expectedName": "A Dália",
+      "tag": "dahlia",
+      "expectedPath": "Warlock",
+      "expectedElement": "Fire",
+      "variant": "standard",
+      "cone": {
+        "id": "23050",
+        "expectedName": "Nunca Esqueça Sua Chama",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Imolação"
+      }
+    },
+    "1401": {
+      "id": "1401",
+      "expectedName": "A Herta",
+      "tag": "theherta",
+      "expectedPath": "Mage",
+      "expectedElement": "Ice",
+      "variant": "standard",
+      "cone": {
+        "id": "23037",
+        "expectedName": "Ao Véu Inalcançável",
+        "expectedPath": "Mage",
+        "expectedSkill": "Jogo Mental"
+      }
+    },
+    "1402": {
+      "id": "1402",
+      "expectedName": "Aglaea",
+      "tag": "aglaea",
+      "expectedPath": "Memory",
+      "expectedElement": "Thunder",
+      "variant": "standard",
+      "cone": {
+        "id": "23036",
+        "expectedName": "Tempo Tecido em Ouro",
+        "expectedPath": "Memory",
+        "expectedSkill": "Estabelecimento"
+      }
+    },
+    "1403": {
+      "id": "1403",
+      "expectedName": "Tribbie",
+      "tag": "tribbie",
+      "expectedPath": "Shaman",
+      "expectedElement": "Quantum",
+      "variant": "standard",
+      "cone": {
+        "id": "23038",
+        "expectedName": "Se o Tempo Fosse Uma Flor",
+        "expectedPath": "Shaman",
+        "expectedSkill": "Aspiração"
+      }
+    },
+    "1404": {
+      "id": "1404",
+      "expectedName": "Mydei",
+      "tag": "mydei",
+      "expectedPath": "Warrior",
+      "expectedElement": "Imaginary",
+      "variant": "standard",
+      "cone": {
+        "id": "23039",
+        "expectedName": "Chamas de Sangue, Incendeiem o Meu Caminho",
+        "expectedPath": "Warrior",
+        "expectedSkill": "Vista"
+      }
+    },
+    "1405": {
+      "id": "1405",
+      "expectedName": "Anaxa",
+      "tag": "anaxa",
+      "expectedPath": "Mage",
+      "expectedElement": "Wind",
+      "variant": "standard",
+      "cone": {
+        "id": "23041",
+        "expectedName": "A Vida Forjada em Chamas",
+        "expectedPath": "Mage",
+        "expectedSkill": "Fundir"
+      }
+    },
+    "1406": {
+      "id": "1406",
+      "expectedName": "Cipher",
+      "tag": "cipher",
+      "expectedPath": "Warlock",
+      "expectedElement": "Quantum",
+      "variant": "standard",
+      "cone": {
+        "id": "23043",
+        "expectedName": "Mentiras Dançando ao Vento",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Enganação"
+      }
+    },
+    "1407": {
+      "id": "1407",
+      "expectedName": "Castorice",
+      "tag": "castorice",
+      "expectedPath": "Memory",
+      "expectedElement": "Quantum",
+      "variant": "standard",
+      "cone": {
+        "id": "23040",
+        "expectedName": "O Adeus Mais Belo",
+        "expectedPath": "Memory",
+        "expectedSkill": "Gravar"
+      }
+    },
+    "1408": {
+      "id": "1408",
+      "expectedName": "Phainon",
+      "tag": "phainon",
+      "expectedPath": "Warrior",
+      "expectedElement": "Physical",
+      "variant": "standard",
+      "cone": {
+        "id": "23044",
+        "expectedName": "Assim Arde a Alvorada",
+        "expectedPath": "Warrior",
+        "expectedSkill": "Espoliação"
+      }
+    },
+    "1409": {
+      "id": "1409",
+      "expectedName": "Hyacine",
+      "tag": "hyacine",
+      "expectedPath": "Memory",
+      "expectedElement": "Wind",
+      "variant": "standard",
+      "cone": {
+        "id": "23042",
+        "expectedName": "Que o Arco-Íris Permaneça no Céu",
+        "expectedPath": "Memory",
+        "expectedSkill": "Tolerância"
+      }
+    },
+    "1410": {
+      "id": "1410",
+      "expectedName": "Hysilens",
+      "tag": "hysilens",
+      "expectedPath": "Warlock",
+      "expectedElement": "Physical",
+      "variant": "standard",
+      "cone": {
+        "id": "23047",
+        "expectedName": "Por que o Oceano Canta?",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Solo"
+      }
+    },
+    "1412": {
+      "id": "1412",
+      "expectedName": "Cerydra",
+      "tag": "cerydra",
+      "expectedPath": "Shaman",
+      "expectedElement": "Wind",
+      "variant": "standard",
+      "cone": {
+        "id": "23048",
+        "expectedName": "Era Gravada pelo Sangue Dourado",
+        "expectedPath": "Shaman",
+        "expectedSkill": "Conquistar"
+      }
+    },
+    "1413": {
+      "id": "1413",
+      "expectedName": "Noite Eterna",
+      "tag": "evernight",
+      "expectedPath": "Memory",
+      "expectedElement": "Ice",
+      "variant": "standard",
+      "cone": {
+        "id": "23049",
+        "expectedName": "Ao Brilho Estelar da Noite Eterna",
+        "expectedPath": "Memory",
+        "expectedSkill": "Sem Sono"
+      }
+    },
+    "1414": {
+      "id": "1414",
+      "expectedName": "Dan Heng - Permansor Terrae",
+      "tag": "danhengpt",
+      "expectedPath": "Knight",
+      "expectedElement": "Physical",
+      "variant": "standard",
+      "cone": {
+        "id": "23051",
+        "expectedName": "Ainda que o Caminho Seja Longo",
+        "expectedPath": "Knight",
+        "expectedSkill": "Nova Escama"
+      }
+    },
+    "1415": {
+      "id": "1415",
+      "expectedName": "Cyrene",
+      "tag": "cyrene",
+      "expectedPath": "Memory",
+      "expectedElement": "Ice",
+      "variant": "standard",
+      "cone": {
+        "id": "23052",
+        "expectedName": "Instante de Eterno Amor",
+        "expectedPath": "Memory",
+        "expectedSkill": "Uma Promessa"
+      }
+    },
+    "1501": {
+      "id": "1501",
+      "expectedName": "Sparxie",
+      "tag": "Sparxie",
+      "expectedPath": "Elation",
+      "expectedElement": "Fire",
+      "variant": "standard",
+      "cone": {
+        "id": "23053",
+        "expectedName": "Deslumbramento Por Um Mundo Florido",
+        "expectedPath": "Elation",
+        "expectedSkill": "Centro das Atenções"
+      }
+    },
+    "1502": {
+      "id": "1502",
+      "expectedName": "Yao Guang",
+      "tag": "yaoguang",
+      "expectedPath": "Elation",
+      "expectedElement": "Physical",
+      "variant": "standard",
+      "cone": {
+        "id": "23054",
+        "expectedName": "Quando Ela Decidiu Ver",
+        "expectedPath": "Elation",
+        "expectedSkill": "Ponto da Virada"
+      }
+    },
+    "1503": {
+      "id": "1503",
+      "expectedName": "Pearl",
+      "tag": "pearl",
+      "expectedPath": "Elation",
+      "expectedElement": "Ice",
+      "variant": "standard",
+      "cone": {
+        "id": "23055",
+        "expectedName": "Cores para o Amanhã",
+        "expectedPath": "Elation",
+        "expectedSkill": "Respingo de Tinta"
+      }
+    },
+    "1504": {
+      "id": "1504",
+      "expectedName": "Ashveil",
+      "tag": "ashveil",
+      "expectedPath": "Rogue",
+      "expectedElement": "Thunder",
+      "variant": "standard",
+      "cone": {
+        "id": "23056",
+        "expectedName": "O Fim de uma Mentira",
+        "expectedPath": "Rogue",
+        "expectedSkill": "Subsumir"
+      }
+    },
+    "1505": {
+      "id": "1505",
+      "expectedName": "Evanescia",
+      "tag": "evanescia",
+      "expectedPath": "Elation",
+      "expectedElement": "Physical",
+      "variant": "standard",
+      "cone": {
+        "id": "23058",
+        "expectedName": "Um Encontro na Próxima Primavera",
+        "expectedPath": "Elation",
+        "expectedSkill": "Devaneio"
+      }
+    },
+    "1506": {
+      "id": "1506",
+      "expectedName": "Loba Prateada Nv. 999",
+      "tag": "silverwolflv999",
+      "expectedPath": "Elation",
+      "expectedElement": "Imaginary",
+      "variant": "standard",
+      "cone": {
+        "id": "23057",
+        "expectedName": "Bem-vindo à Cidade Cósmica",
+        "expectedPath": "Elation",
+        "expectedSkill": "Vitória Garantida"
+      }
+    },
+    "1507": {
+      "id": "1507",
+      "expectedName": "Mortenax Blade",
+      "tag": "mortenaxblade",
+      "expectedPath": "Warlock",
+      "expectedElement": "Fire",
+      "variant": "standard",
+      "cone": {
+        "id": "23059",
+        "expectedName": "Reforjado nas Chamas do Inferno",
+        "expectedPath": "Warlock",
+        "expectedSkill": "Têmpera"
+      }
+    },
+    "1508": {
+      "id": "1508",
+      "expectedName": "Rin Tohsaka",
+      "tag": "tohsakarin",
+      "expectedPath": "Mage",
+      "expectedElement": "Quantum",
+      "variant": "standard",
+      "cone": {
+        "id": "23061",
+        "expectedName": "Estrelas Cintilantes",
+        "expectedPath": "Mage",
+        "expectedSkill": "Germinação"
+      }
+    },
+    "1509": {
+      "id": "1509",
+      "expectedName": "Gilgamesh",
+      "tag": "gilgamesh",
+      "expectedPath": "Warrior",
+      "expectedElement": "Thunder",
+      "variant": "standard",
+      "cone": {
+        "id": "23062",
+        "expectedName": "Eu Sou Como Tu Me Vês",
+        "expectedPath": "Warrior",
+        "expectedSkill": "À Vontade"
+      }
+    },
+    "1510": {
+      "id": "1510",
+      "expectedName": "Himeko - Nova",
+      "tag": "himekonova",
+      "expectedPath": "Mage",
+      "expectedElement": "Fire",
+      "variant": "standard",
+      "cone": {
+        "id": "23060",
+        "expectedName": "Quando uma Estrela Ilumina o Céu Noturno",
+        "expectedPath": "Mage",
+        "expectedSkill": "Primeiro Desejo"
+      }
+    },
+    "1511": {
+      "id": "1511",
+      "expectedName": "Aeon ★ Aha",
+      "tag": "nihilux",
+      "expectedPath": "Elation",
+      "expectedElement": "Quantum",
+      "variant": "standard",
+      "cone": {
+        "id": "23065",
+        "expectedName": "Sobre o Primeiro Eco de \"Aha\"",
+        "expectedPath": "Elation",
+        "expectedSkill": "Turnê de Improviso"
+      }
+    },
+    "1512": {
+      "id": "1512",
+      "expectedName": "Robin - Summeretto",
+      "tag": "robinsummeretto",
+      "expectedPath": "Memory",
+      "expectedElement": "Wind",
+      "variant": "standard",
+      "cone": {
+        "id": "23063",
+        "expectedName": "Levanta e Canta",
+        "expectedPath": "Memory",
+        "expectedSkill": "Improvisação"
+      }
+    },
+    "1513": {
+      "id": "1513",
+      "expectedName": "Aventurine - Veraneio",
+      "tag": "aventurinewaveflair",
+      "expectedPath": "Elation",
+      "expectedElement": "Quantum",
+      "variant": "standard",
+      "cone": {
+        "id": "23064",
+        "expectedName": "Surfando a Onda do Verão",
+        "expectedPath": "Elation",
+        "expectedSkill": "Deslize nas Ondas"
+      }
+    }
   }
 }

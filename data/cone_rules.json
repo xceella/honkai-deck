@@ -1,135 +1,217 @@
 {
-  "version": "2.1.0",
+  "version": "3.0.0",
+  "release": 28,
   "cones": {
     "21015": {
+      "id": "21015",
+      "expectedName": "A Determinação Brilha Como Gotas de Suor",
+      "expectedPath": "Warlock",
+      "expectedSkill": "Olhe Para Trás",
       "tags": ["Redução de DEF", "Não Acumula"],
       "stackKey": "lc_pearls_ensnare",
       "nonStackLabel": "Enredamento (Redução de DEF)",
       "teamEffects": [
-        { "stat": "defShred", "values": [12, 13, 14, 15, 16] }
+        {
+          "stat": "defShred",
+          "values": [12, 13, 14, 15, 16]
+        }
       ],
       "engineNote": "Aplica Enredamento (-12% a -16% DEF). Dois personagens com este Cone não acumulam a redução de DEF no mesmo alvo."
     },
     "21023": {
-      "tags": ["Buff Aleatório Equipe", "Não Acumula"],
-      "stackKey": "lc_carve_moon",
-      "nonStackLabel": "Esculpir a Lua (Aura de Equipe)",
-      "teamEffects": [
-        { "stat": "atkPct", "values": [10, 12.5, 15, 17.5, 20] }
-      ],
-      "engineNote": "Concede um bônus aleatório para toda a equipe (ATQ%, Dano CRIT ou Reg. Energia). Efeitos do mesmo tipo não podem ser acumulados."
+      "id": "21023",
+      "expectedName": "Somos Fogo Vivo",
+      "expectedPath": "Knight",
+      "expectedSkill": "Olhos Lacrimejantes",
+      "tags": ["Redução de dano", "Cura"],
+      "engineNote": "Proteção e cura na abertura. Fora do índice ofensivo."
     },
     "21032": {
-      "tags": ["ATQ% em Equipe", "Não Acumula"],
-      "stackKey": "lc_planetary_or_harmony",
-      "nonStackLabel": "Aura de Equipe (Mesmo Tipo)",
-      "engineNote": "Efeitos passivos de equipe idênticos não acumulam quando equipados em duplicidade."
+      "id": "21032",
+      "expectedName": "Esculpindo a Lua, Tecendo as Nuvens",
+      "expectedPath": "Shaman",
+      "expectedSkill": "Segredo",
+      "tags": ["Buff Aleatório Equipe", "Não Acumula"],
+      "stackKey": "lc_carve_moon",
+      "nonStackLabel": "Segredo",
+      "engineNote": "Escolha ATQ, Dano CRIT ou Reg. de Energia. Apenas um ramo ativo por portador. Ramos iguais não acumulam."
     },
     "23011": {
+      "id": "23011",
+      "expectedName": "Ela Já Fechou Seus Olhos",
+      "expectedPath": "Knight",
+      "expectedSkill": "Visioscape",
       "tags": ["PV Máximo", "Dano em Equipe", "Não Acumula"],
       "stackKey": "lc_she_already_shut_her_eyes",
       "nonStackLabel": "Ela Já Fechou os Olhos (Dano Equipe)",
       "teamEffects": [
-        { "stat": "dmgBonus", "values": [9, 10.5, 12, 13.5, 15] }
+        {
+          "stat": "dmgBonus",
+          "values": [9, 10.5, 12, 13.5, 15]
+        }
       ],
       "engineNote": "Aumenta o Dano causado por todos os aliados ao reduzir PV. Passiva de equipe não acumulável em duplicidade."
     },
     "23017": {
+      "id": "23017",
+      "expectedName": "Noite Aterrorizante",
+      "expectedPath": "Priest",
+      "expectedSkill": "Respirações Profundas",
       "tags": ["ATQ% em Equipe", "Regeneração de Energia"],
       "stackKey": "lc_night_of_fright",
       "nonStackLabel": "Noite de Pavor (ATQ Equipe)",
       "teamEffects": [
-        { "stat": "atkPct", "values": [12, 14, 16, 18, 20] }
+        {
+          "stat": "atkPct",
+          "values": [12, 14, 16, 18, 20]
+        }
       ],
       "engineNote": "Ao curar aliados, aumenta o ATQ em até 5 acúmulos. Efeitos do mesmo cone não acumulam."
     },
     "23019": {
+      "id": "23019",
+      "expectedName": "Meu Passado no Espelho",
+      "expectedPath": "Shaman",
+      "expectedSkill": "A Fragrância de Ameixa em Meus Ossos",
       "tags": ["Dano em Equipe", "Recupera SP", "Não Acumula"],
       "stackKey": "lc_past_self_in_mirror",
       "nonStackLabel": "Meu Passado no Espelho (Dano Equipe)",
       "teamEffects": [
-        { "stat": "dmgBonus", "values": [24, 28, 32, 36, 40] }
+        {
+          "stat": "dmgBonus",
+          "values": [24, 28, 32, 36, 40]
+        }
       ],
       "engineNote": "Concede +24% a +40% de Dano para todos os aliados após a Suprema. Não acumula com outra cópia."
     },
     "23021": {
+      "id": "23021",
+      "expectedName": "Fuga Terrena",
+      "expectedPath": "Shaman",
+      "expectedSkill": "Caprichosidade",
       "tags": ["CRIT em Equipe", "Não Acumula"],
       "stackKey": "lc_earthly_escapade",
       "nonStackLabel": "Fuga Terrena (Máscara CRIT)",
       "teamEffects": [
-        { "stat": "critRate", "values": [10, 11, 12, 13, 14] },
-        { "stat": "critDmg", "values": [28, 35, 42, 49, 56] }
+        {
+          "stat": "critRate",
+          "values": [10, 11, 12, 13, 14]
+        },
+        {
+          "stat": "critDmg",
+          "values": [28, 35, 42, 49, 56]
+        }
       ],
       "engineNote": "Enquanto o portador possui Máscara, todos os aliados recebem +10%–14% Chance de CRIT e +28%–56% Dano CRIT. Não acumula."
     },
     "23026": {
+      "id": "23026",
+      "expectedName": "Luzes Noturnas",
+      "expectedPath": "Shaman",
+      "expectedSkill": "Pacificar",
       "tags": ["Dano em Equipe", "Energia"],
       "stackKey": "lc_flowing_nightglow",
       "nonStackLabel": "Luzes Noturnas Fluentes (Cadenza)",
       "teamEffects": [
-        { "stat": "dmgBonus", "values": [24, 28, 32, 36, 40] }
+        {
+          "stat": "dmgBonus",
+          "values": [24, 28, 32, 36, 40]
+        }
       ],
       "engineNote": "Ao usar a Suprema, aumenta o Dano causado por toda a equipe em +24% a +40%."
     },
     "23029": {
+      "id": "23029",
+      "expectedName": "Aquelas Incontáveis Primaveras",
+      "expectedPath": "Warlock",
+      "expectedSkill": "Assuntos Mundanos Não Deixam Marcas",
       "tags": ["Vulnerabilidade", "Não Acumula"],
       "stackKey": "lc_those_many_springs",
       "nonStackLabel": "Aquelas Muitas Primaveras (Vulnerabilidade)",
       "teamEffects": [
-        { "stat": "vuln", "values": [24, 28, 32, 36, 40] }
+        {
+          "stat": "vuln",
+          "values": [24, 28, 32, 36, 40]
+        }
       ],
       "engineNote": "Aplica Sem Defesa/Encurralado aumentando o dano sofrido pelos inimigos em até 24%–40%. Não acumula com outra cópia."
     },
     "23034": {
+      "id": "23034",
+      "expectedName": "Uma Ascensão Aterrada",
+      "expectedPath": "Shaman",
+      "expectedSkill": "Partindo Outra Vez",
       "tags": ["Dano Alvo Único", "Gera SP", "Energia"],
-      "targetEffects": [
-        { "stat": "dmgBonus", "values": [45, 54, 63, 72, 81] }
-      ],
-      "engineNote": "Aumenta o Dano do aliado alvo em até 3 acúmulos (+45% em S1) e recupera Pontos de Perícia."
+      "engineNote": "Passiva suspensa até validar a curva e as condições na Fase 2.",
+      "suspended": true
     },
     "23038": {
+      "id": "23038",
+      "expectedName": "Se o Tempo Fosse Uma Flor",
+      "expectedPath": "Shaman",
+      "expectedSkill": "Aspiração",
       "tags": ["Dano CRIT em Equipe", "Não Acumula"],
       "stackKey": "lc_if_time_were_a_flower",
       "nonStackLabel": "Se o Tempo Fosse Uma Flor (Dano CRIT Equipe)",
       "teamEffects": [
-        { "stat": "critDmg", "values": [48, 60, 72, 84, 96] }
+        {
+          "stat": "critDmg",
+          "values": [48, 60, 72, 84, 96]
+        }
       ],
       "engineNote": "Concede +48% a +96% de Dano CRIT para toda a equipe. Efeitos do mesmo tipo não podem ser acumulados."
     },
     "23039": {
+      "id": "23039",
+      "expectedName": "Chamas de Sangue, Incendeiem o Meu Caminho",
+      "expectedPath": "Warrior",
+      "expectedSkill": "Vista",
       "tags": ["PV Máximo", "Dano de Perícia/Suprema", "Consumo de PV"],
       "selfEffects": [
-        { "stat": "dmgBonus", "values": [60, 70, 80, 90, 100] }
+        {
+          "stat": "dmgBonus",
+          "values": [60, 70, 80, 90, 100]
+        }
       ],
       "engineNote": "Ao consumir mais de 500 PV na Perícia/Suprema, aumenta o Dano causado pelo ataque em +60% (S1) a +100% (S5)."
     },
     "23042": {
+      "id": "23042",
+      "expectedName": "Que o Arco-Íris Permaneça no Céu",
+      "expectedPath": "Memory",
+      "expectedSkill": "Tolerância",
       "tags": ["VEL", "Vulnerabilidade", "Não Acumula"],
       "stackKey": "lc_long_may_rainbows",
       "nonStackLabel": "Que o Arco-Íris Permaneça no Céu (Vulnerabilidade)",
       "teamEffects": [
-        { "stat": "vuln", "values": [18, 22.5, 27, 31.5, 36] }
+        {
+          "stat": "vuln",
+          "values": [18, 22.5, 27, 31.5, 36]
+        }
       ],
       "engineNote": "Aumenta a VEL do portador e faz inimigos receberem +18%–36% de Dano após o Memoespírito atacar. Não acumula."
     },
     "23043": {
+      "id": "23043",
+      "expectedName": "Mentiras Dançando ao Vento",
+      "expectedPath": "Warlock",
+      "expectedSkill": "Enganação",
       "tags": ["VEL", "Redução de DEF", "Não Acumula"],
       "stackKey": "lc_lies_dance_on_breeze",
       "nonStackLabel": "Mentiras Dançam na Brisa (Redução de DEF)",
-      "teamEffects": [
-        { "stat": "defShred", "values": [24, 28, 32, 36, 40] }
-      ],
-      "engineNote": "Reduz a DEF inimiga em até 24%–40% (16% + 8% com 170+ VEL). Efeitos do mesmo tipo não acumulam."
+      "engineNote": "Passiva suspensa até validar a curva e as condições na Fase 2.",
+      "suspended": true
     },
     "23052": {
+      "id": "23052",
+      "expectedName": "Instante de Eterno Amor",
+      "expectedPath": "Memory",
+      "expectedSkill": "Uma Promessa",
       "tags": ["Vulnerabilidade", "Dano CRIT Equipe", "Não Acumula"],
       "stackKey": "lc_this_love_forever",
       "nonStackLabel": "Este Amor, Para Sempre (Aura Cyrene)",
-      "teamEffects": [
-        { "stat": "vuln", "values": [16, 20, 24, 28, 32] },
-        { "stat": "critDmg", "values": [25.6, 32, 38.4, 44.8, 51.2] }
-      ],
-      "engineNote": "Com os dois efeitos ativos (Memoespírito + Habilidade), amplifica ambos em +60%: +16% Vulnerabilidade e +25,6% Dano CRIT em S1. Não acumula."
+      "engineNote": "Passiva suspensa até validar a curva e as condições na Fase 2.",
+      "suspended": true
     }
   }
 }

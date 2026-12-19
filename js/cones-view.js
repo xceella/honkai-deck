@@ -1,11 +1,6 @@
-import {
-  fetchCatalogJson,
-  getAssetUrl,
-  loadLocalJson,
-  readCompactCache,
-  writeCompactCache
-} from './data-loader.js';
-import { escapeHtml, formatParameterizedDesc } from './text-format.js';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=28';
+import { loadCatalog } from './catalog-resolver.js?v=28';
+import { escapeHtml, formatParameterizedDesc } from './text-format.js?v=28';
 
 const PAGE_SIZE = 36;
 
@@ -16,17 +11,6 @@ function normalizeText(str = '') {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-function computeLevel80Stats(promoEntry) {
-  const values = promoEntry?.values;
-  if (!Array.isArray(values) || !values.length) return { hp: 0, atk: 0, def: 0 };
-  const maxAsc = values[values.length - 1];
-  const calc = (stat) => (stat ? Math.floor((stat.base || 0) + (stat.step || 0) * 79) : 0);
-  return {
-    hp: calc(maxAsc.hp),
-    atk: calc(maxAsc.atk),
-    def: calc(maxAsc.def)
-  };
-}
 
 export function createConesController({ getAccount, persistAccount, openDrawer }) {
   let allCones = [];
@@ -97,6 +81,7 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
       delete account.cones[String(coneId)];
     } else {
       account.cones[String(coneId)] = {
+        ...account.cones[String(coneId)],
         owned: true,
         superimpose: Math.min(5, Math.max(1, Number(data.superimpose) || 1)),
         copies: Math.max(1, Number(data.copies) || 1),
@@ -202,9 +187,9 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
             <div class="cone-skill-name">${escapeHtml(cone.skillName || 'Habilidade passiva')}</div>
           </div>
           <div class="cone-stats-row">
-            <span>PV <strong>${cone.stats80.hp}</strong></span>
-            <span>ATQ <strong>${cone.stats80.atk}</strong></span>
-            <span>DEF <strong>${cone.stats80.def}</strong></span>
+            <span>PV <strong>${Math.floor(cone.stats80.hp)}</strong></span>
+            <span>ATQ <strong>${Math.floor(cone.stats80.atk)}</strong></span>
+            <span>DEF <strong>${Math.floor(cone.stats80.def)}</strong></span>
           </div>
         </div>
       </button>
@@ -330,9 +315,9 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
         <div class="cone-drawer-hero">
           <img class="cone-drawer-art" src="${getAssetUrl(cone.preview || cone.icon)}" data-fallback="${getAssetUrl(cone.icon, true)}" alt="${escapeHtml(cone.name)}" />
           <div class="cone-stats-grid">
-            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${cone.stats80.hp}</strong></div>
-            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${cone.stats80.atk}</strong></div>
-            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${cone.stats80.def}</strong></div>
+            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${Math.floor(cone.stats80.hp)}</strong></div>
+            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${Math.floor(cone.stats80.atk)}</strong></div>
+            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${Math.floor(cone.stats80.def)}</strong></div>
           </div>
         </div>
 
@@ -553,60 +538,12 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
     if (loadPromise && !forceRefresh) return loadPromise;
 
     loadPromise = (async () => {
-      const rulesPromise = loadLocalJson('./data/cone_rules.json').catch(() => ({ cones: {} }));
-
-      if (!forceRefresh) {
-        const cached = readCompactCache('cones');
-        if (cached && Array.isArray(cached.cones) && cached.cones.length) {
-          const rulesObj = await rulesPromise;
-          coneRules = rulesObj.cones || {};
-          hydrateFromCompact(cached);
-          return { totalCones: allCones.length };
-        }
-      }
-
       renderSkeletons();
       setStatus('Carregando catálogo de Cones de Luz...');
       try {
-        const [conesObj, ranksObj, promosObj, pathsObj, rulesObj] = await Promise.all([
-          fetchCatalogJson('index_new/pt/light_cones.json'),
-          fetchCatalogJson('index_new/pt/light_cone_ranks.json'),
-          fetchCatalogJson('index_new/pt/light_cone_promotions.json'),
-          fetchCatalogJson('index_new/pt/paths.json'),
-          rulesPromise
-        ]);
-
-        coneRules = rulesObj.cones || {};
-        const paths = Object.values(pathsObj || {})
-          .filter((p) => p && p.id)
-          .map((p) => ({
-            id: p.id,
-            name: p.name || p.text || p.id,
-            icon: p.icon || ''
-          }));
-
-        const cones = Object.values(conesObj || {})
-          .filter((c) => c && c.id && c.name)
-          .map((c) => {
-            const rank = ranksObj?.[c.id] || {};
-            return {
-              id: String(c.id),
-              numericId: Number(c.id),
-              name: c.name,
-              rarity: Number(c.rarity) || 3,
-              path: c.path || '',
-              icon: c.icon || '',
-              preview: c.preview || '',
-              skillName: rank.skill || '',
-              skillDesc: rank.desc || '',
-              params: rank.params || [],
-              stats80: computeLevel80Stats(promosObj?.[c.id])
-            };
-          });
-
-        const compact = { paths, cones };
-        writeCompactCache('cones', compact);
-        hydrateFromCompact(compact);
+        const catalog = await loadCatalog();
+        coneRules = catalog.rules.cones;
+        hydrateFromCompact(catalog);
         return { totalCones: allCones.length };
       } catch (err) {
         gridEl.innerHTML = '';

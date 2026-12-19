@@ -17,7 +17,8 @@ export function cleanGameMarkup(text = '', charId = '') {
     .replace(/\{F#([^}]*)\}/g, female ? '$1' : '')
     .replace(/\{M#([^}]*)\}/g, female ? '' : '$1')
     .replace(/\{NICKNAME\}/g, female ? 'Desbravadora' : 'Desbravador')
-    .replace(/<\/?(?:unbreak|color[^>]*|i|b|u)>/gi, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/\\[rn]|\r\n?/g, '\n')
     .replace(/\bMemoduendes?\b/gi, (m) => (m.endsWith('s') || m.endsWith('S') ? 'Memoespíritos' : 'Memoespírito'));
 }
 
@@ -59,24 +60,24 @@ function applyHighlights(safeHtml) {
   return out;
 }
 
+export function withoutPlaceholders(text) {
+  return text.replace(/#\d+(?:\[[^\]]*\])?%?/gi, '—');
+}
+
 export function highlightGameText(text = '', charId = '') {
   const cleaned = cleanGameMarkup(text, charId);
   const safe = escapeHtml(cleaned).replace(/\\n|\n/g, '<br>');
-  return applyHighlights(safe);
+  return applyHighlights(withoutPlaceholders(safe));
 }
 
 export function formatParameterizedDesc(template = '', params = [], levelIndex = 0, charId = '') {
   const cleaned = cleanGameMarkup(template, charId);
   const safe = escapeHtml(cleaned).replace(/\\n|\n/g, '<br>');
-  const row = Array.isArray(params?.[levelIndex])
-    ? params[levelIndex]
-    : Array.isArray(params?.[params.length - 1])
-      ? params[params.length - 1]
-      : [];
+  const row = params?.[levelIndex] ?? [];
 
   const withParams = safe.replace(/#(\d+)\[(i|f\d+)\](%?)/g, (_match, idxStr, fmt, pct) => {
     const rawVal = row[Number(idxStr) - 1];
-    if (typeof rawVal !== 'number') return _match;
+    if (!Number.isFinite(rawVal)) return '—';
 
     const scaled = pct === '%' ? rawVal * 100 : rawVal;
     let formatted;
@@ -89,5 +90,5 @@ export function formatParameterizedDesc(template = '', params = [], levelIndex =
     return `<span class="hl-num">${formatted}${pct}</span>`;
   });
 
-  return applyHighlights(withParams);
+  return applyHighlights(withoutPlaceholders(withParams));
 }

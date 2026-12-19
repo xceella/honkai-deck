@@ -1,17 +1,15 @@
-import {
-  bindImageFallbacks,
-  getAssetUrl,
-  loadLocalJson,
-  readCompactCache
-} from './data-loader.js';
-import { escapeHtml, highlightGameText } from './text-format.js';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=28';
+import { loadCatalog } from './catalog-resolver.js?v=28';
+import { ID, EX_MATERIAL } from './engine-contract.js?v=28';
+import { LABELS } from './coverage.js?v=28';
+import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=28';
 import {
   createDefaultTeam,
   createEmptySlot,
   createMydeiRealTeam,
   evaluateTeam,
   getSetBonusSummary
-} from './planner-engine.js';
+} from './planner-engine.js?v=28';
 
 const ELEMENT_CLASS_MAP = {
   Physical: 'hsr-fisico-destaque',
@@ -81,9 +79,9 @@ export function createPlannerController({
   getAccount,
   persistAccount,
   openDrawer,
-  closeDrawer,
-  ensureCatalogsLoaded
+  closeDrawer
 }) {
+  let catalog;
   let loaded = false;
   let loadPromise = null;
 
@@ -296,7 +294,7 @@ export function createPlannerController({
           <img src="${getAssetUrl(s.char.icon)}" data-fallback="${getAssetUrl(s.char.icon, true)}" alt="" />
           <div>
             <span class="drawer-eyebrow">CAMADAS DE DANO, BUFFS &amp; DEBUFFS ATIVOS</span>
-            <h3 class="float-win-title">${escapeHtml(s.char.displayName)} <small>E${s.slot.eidolon}</small></h3>
+            <h3 class="float-win-title">${escapeHtml(s.char.displayName)} <small>E${Number(s.slot.eidolon)}</small></h3>
           </div>
         </div>
         <div class="float-slot-switch">
@@ -473,6 +471,7 @@ export function createPlannerController({
             ...createEmptySlot(),
             charId,
             eidolon: owned?.owned ? owned.eidolon : 0,
+            exEidolon: owned?.exEidolon ?? false,
             coneId: sigId,
             superimpose: defaultS
           };
@@ -575,6 +574,7 @@ export function createPlannerController({
           if (!btn) return;
           const coneId = btn.dataset.pickCone || null;
           slot.coneId = coneId;
+          slot.moonBranch = '';
           slot.superimpose = coneId && ownedCones[coneId]?.owned ? ownedCones[coneId].superimpose : 1;
           closeDrawer();
           saveAndRender();
@@ -628,10 +628,10 @@ export function createPlannerController({
               <div class="picker-meta">
                 <div class="picker-name-row">
                   <strong>${escapeHtml(s.name)}</strong>
-                  ${rRule ? '<span class="badge-brain">Motor</span>' : ''}
+                  ${rRule ? '<span class="badge-brain">Regra cadastrada</span>' : ''}
                   ${rRule?.stackKey ? '<span class="badge-warn-mini">Não acumula</span>' : ''}
                 </div>
-                <span class="picker-sub">${escapeHtml((s.desc?.[0] || '').slice(0, 90))}${(s.desc?.[0] || '').length > 90 ? '…' : ''}</span>
+                <span class="picker-sub">${escapeHtml(cleanGameMarkup(s.desc?.[0] || '').slice(0,90))}${(s.desc?.[0] || '').length > 90 ? '…' : ''}</span>
               </div>
             </button>
           `;
@@ -726,7 +726,7 @@ export function createPlannerController({
         </div>
 
         <div class="baseline-controls">
-          <button class="btn-chip ${pinnedBaseline ? 'is-active' : ''}" id="btn-pin-baseline" type="button">
+          <button class="btn-chip ${pinnedBaseline ? 'is-active' : ''}" id="btn-pin-baseline" type="button" ${lastEvalResult?.blocked ? 'disabled':''}>
             ${pinnedBaseline ? '↻ Atualizar Referência' : '📌 Fixar Referência (Antes/Depois)'}
           </button>
           ${pinnedBaseline ? '<button class="btn-link" id="btn-clear-baseline" type="button">Limpar</button>' : ''}
@@ -823,7 +823,7 @@ export function createPlannerController({
             class="p-stat-input"
             data-slot="${s.index}"
             data-stat="${m.key}"
-            value="${buildVal}"
+            value="${Number(buildVal)}"
             step="${m.step}"
             aria-label="${m.label} na ficha"
           />
@@ -834,6 +834,38 @@ export function createPlannerController({
         </div>
       </div>
     `;
+  }
+
+  function coveragePanel(s, slots) {
+    const {slot, char} = s;
+    const selector = (title,key,values) => `
+      <label>${title}<select class="p-mini-select" data-scenario="${key}" data-index="${s.index}">
+        ${values.map(([id,label]) => `<option value="${id}" ${String(slot[key] ?? '') === String(id) ? 'selected':''}>${escapeHtml(label)}</option>`).join('')}
+      </select></label>`;
+    const toggle = (title,key) => `<label>${title}<input type="checkbox" data-scenario="${key}" data-index="${s.index}" ${slot[key] ? 'checked':''}></label>`;
+    const controls = [];
+    if (EX_MATERIAL[char.id] || slot.exEidolon) controls.push(toggle('Eidolon de Afinidade (EX)','exEidolon'));
+    if (char.id === ID.mortenaxblade) controls.push(toggle('Campo e Abraço ativos','field'));
+    if (char.id === ID.sam) controls.push(toggle('Combustão Completa','combustion'));
+    if (char.id === ID.robinsummeretto) {
+      controls.push(selector('Pássaros','birds',[[0,'0'],[1,'1'],[2,'2'],[3,'3']]));
+      controls.push(toggle('Campo ativo (3 pássaros)','field'));
+      controls.push(`<label>Vibrações<input class="p-stat-input" data-scenario="vibes" data-index="${s.index}"
+        type="number" min="0" max="${slot.eidolon>=2?70:50}" value="${Number(slot.vibes)}"></label>`);
+      controls.push(selector('Gerou Vibrações','robinTarget',[['','Escolher'],[-1,'Ninguém'],
+        ...slots.filter(t=>t.char && t!==s).map(t=>[t.index,t.char.displayName])]));
+    }
+    if (s.cone?.id === ID.moon && s.cone.path === char.path)
+      controls.push(selector('Segredo','moonBranch',[['','Escolher'],['atkPct','ATQ'],['critDmg','Dano CRIT'],['err','Reg. de Energia']]));
+    return `<section class="p-integrity">
+      <details>
+        <summary><span class="p-state is-${s.state}">${LABELS[s.state]}</span>
+          ${s.estimated?'<span class="p-state is-estimated">Build estimada</span>':''}
+        </summary>
+        <ul>${s.coverage.map(x=>`<li><b class="is-${x.state}">${LABELS[x.state]}</b> • ${escapeHtml(x.source)}<br>${escapeHtml(x.reason)}</li>`).join('')}</ul>
+      </details>
+      ${controls.join('')}
+    </section>`;
   }
 
   function renderBench(evalResult) {
@@ -904,7 +936,7 @@ export function createPlannerController({
                 }
               </div>
             </div>
-
+            ${coveragePanel(s,evalResult.slots)}
             <div class="p-equip-section">
               <div class="p-equip-row">
                 <button class="p-equip-btn" data-open-cone-picker="${s.index}" type="button">
@@ -970,16 +1002,16 @@ export function createPlannerController({
             <div class="p-stats-box">
               <div class="p-stats-head">
                 <span>Atributo (passe p/ origem)</span>
-                <span>Ficha → Combate</span>
+                <span>Ficha → Prévia</span>
               </div>
               ${rowsMeta.map((m) => renderCardStatRow(s, m)).join('')}
             </div>
 
             <div class="p-card-footer">
               <div class="p-av-strip">
-                <span>AV: <strong>${s.av}</strong></span>
-                <span>Ciclo 0: <strong>${s.actionsCycle0}×</strong></span>
-                <span>2 Ciclos: <strong>${s.actionsCycle1}×</strong></span>
+                <span>AV: <strong>${s.av ?? '—'}</strong></span>
+                <span>Ciclo 0: <strong>${s.actionsCycle0 ?? '—'}×</strong></span>
+                <span>2 Ciclos: <strong>${s.actionsCycle1 ?? '—'}×</strong></span>
               </div>
               <button class="p-open-float-btn ${isFloatOpen ? 'is-open' : ''}" data-open-float-stats="${s.index}" type="button">
                 <span>Buffs &amp; Debuffs</span>
@@ -1053,6 +1085,16 @@ export function createPlannerController({
   }
 
   function renderSummary(evalResult) {
+    if (evalResult.blocked && evalResult.coverage.length) {
+      const reasons = evalResult.coverage.filter(x=>['partial','invalid'].includes(x.state));
+      summaryEl.hidden = false;
+      summaryEl.innerHTML = `<div class="glass-panel summary-panel p-blocked" role="status">
+        <strong>${LABELS[evalResult.state]} • Índice e comparação suspensos</strong>
+        <p>Os atributos são uma prévia. Confira as condições em cada cartão.</p>
+        <ul>${reasons.map(x=>`<li>${escapeHtml(x.source)} • ${escapeHtml(x.reason)}</li>`).join('')}</ul>
+      </div>`;
+      return;
+    }
     if (!evalResult.carry) {
       summaryEl.hidden = true;
       summaryEl.innerHTML = '';
@@ -1067,7 +1109,7 @@ export function createPlannerController({
     const teamGainPct = soloL.effectiveIndex > 0 ? (L.effectiveIndex / soloL.effectiveIndex - 1) * 100 : 0;
 
     let compareHtml = '';
-    if (pinnedBaseline) {
+    if (pinnedBaseline?.key === evalResult.comparisonKey) {
       const relGain =
         pinnedBaseline.effectiveIndex > 0
           ? (L.effectiveIndex / pinnedBaseline.effectiveIndex - 1) * 100
@@ -1182,21 +1224,23 @@ export function createPlannerController({
     bindImageFallbacks(summaryEl);
   }
 
+  function blockPlanner(reason) {
+    loaded = false;
+    lastEvalResult = null;
+    pinnedBaseline = null;
+    for (const el of [summaryEl,conflictsEl,teamBarEl,benchEl,interactionsEl]) el.replaceChildren();
+    closeFloatingWindow();
+    setStatus('Inválido • Cálculo bloqueado. ' + reason, true);
+  }
+
   function render() {
     if (!loaded) return;
     const teams = ensureTeams();
     const activeTeam = getActiveTeam();
+    lastEvalResult = evaluateTeam({ team: activeTeam, catalog });
+    if (!lastEvalResult.integrity.valid) return blockPlanner(lastEvalResult.integrity.errors.join(' • '));
+    if (lastEvalResult.blocked || pinnedBaseline?.key !== lastEvalResult.comparisonKey) pinnedBaseline = null;
     renderTeamBar(teams, activeTeam);
-
-    lastEvalResult = evaluateTeam({
-      team: activeTeam,
-      charsMap,
-      conesMap,
-      relicsMap,
-      charRules,
-      coneRules,
-      relicRules
-    });
 
     renderConflicts(lastEvalResult.conflicts, lastEvalResult.buildWarnings, lastEvalResult.speedNotes);
     renderBench(lastEvalResult);
@@ -1290,9 +1334,10 @@ export function createPlannerController({
     }
 
     if (e.target.closest('#btn-pin-baseline')) {
-      if (lastEvalResult?.carry) {
+      if (lastEvalResult?.carry && !lastEvalResult.blocked) {
         const c = lastEvalResult.carry;
         pinnedBaseline = {
+          key: lastEvalResult.comparisonKey,
           label: `${c.char.displayName} E${c.slot.eidolon}`,
           effectiveIndex: c.layers.effectiveIndex,
           totalDefPen: c.layers.totalDefPen,
@@ -1400,6 +1445,18 @@ export function createPlannerController({
 
   benchEl?.addEventListener('change', (e) => {
     const team = getActiveTeam();
+    if (e.target.matches('[data-scenario]')) {
+      const {scenario, index} = e.target.dataset;
+      const slot = team.slots[Number(index)];
+      const input = e.target;
+      if (input.type === 'checkbox') slot[scenario] = input.checked;
+      else if (scenario === 'moonBranch') slot[scenario] = input.value;
+      else slot[scenario] = input.value === '' ? null : Number(input.value);
+      if (scenario === 'field' && input.checked && slot.charId === ID.robinsummeretto) slot.birds = 3;
+      if (scenario === 'birds' && slot.birds < 3) slot.field = false;
+      saveAndRender();
+      return;
+    }
     if (e.target.matches('[data-slot-eidolon]')) {
       team.slots[Number(e.target.dataset.slotEidolon)].eidolon = Number(e.target.value) || 0;
       saveAndRender();
@@ -1459,23 +1516,14 @@ export function createPlannerController({
     loadPromise = (async () => {
       setStatus('Preparando Bancada de Times e carregando catálogos...');
       try {
-        await ensureCatalogsLoaded();
-
-        const [sigObj, cRulesObj, lcRulesObj, rRulesObj] = await Promise.all([
-          loadLocalJson('./data/signature_cones.json').catch(() => ({ byCharacter: {} })),
-          loadLocalJson('./data/character_rules.json').catch(() => ({ characters: {} })),
-          loadLocalJson('./data/cone_rules.json').catch(() => ({ cones: {} })),
-          loadLocalJson('./data/relic_rules.json').catch(() => ({ sets: {} }))
-        ]);
-
-        signatureCones = sigObj.byCharacter || {};
-        charRules = cRulesObj.characters || {};
-        coneRules = lcRulesObj.cones || {};
-        relicRules = rRulesObj.sets || {};
-
-        const rosterCompact = readCompactCache('roster');
-        const conesCompact = readCompactCache('cones');
-        const relicsCompact = readCompactCache('relics');
+        catalog = await loadCatalog();
+        signatureCones = catalog.signatures;
+        charRules = catalog.rules.characters;
+        coneRules = catalog.rules.cones;
+        relicRules = catalog.rules.sets;
+        const rosterCompact = catalog;
+        const conesCompact = catalog;
+        const relicsCompact = catalog.sets;
 
         elementsMap = new Map((rosterCompact?.elements || []).map((e) => [e.id, e]));
         pathsMap = new Map((rosterCompact?.paths || []).map((p) => [p.id, p]));
@@ -1510,7 +1558,7 @@ export function createPlannerController({
         setStatus('');
         render();
       } catch (err) {
-        setStatus(`Não foi possível inicializar a Bancada (${err.message}).`, true);
+        blockPlanner(err.message);
       } finally {
         loadPromise = null;
       }

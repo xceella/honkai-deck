@@ -1000,3 +1000,27 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Cobertura de cálculo dentro dos cartões já existentes */
+.p-integrity { padding: 9px 12px; font-size: .8rem; line-height: 1.5; overflow-wrap: anywhere; }
+.p-integrity summary { cursor: pointer; }
+.p-integrity ul, .p-blocked ul { padding-left: 1.1rem; }
+.p-integrity li + li, .p-blocked li + li { margin-top: 6px; }
+.p-state {
+  display: inline-block;
+  margin: 2px 1px;
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-size: .72rem;
+  font-weight: 650;
+}
+.p-integrity .is-invalid { color: #ff9f9f; }
+.p-integrity .is-partial { color: #ffd28b; }
+.p-integrity .is-estimated, .p-integrity .is-inactive { color: #bbcffc; }
+.p-integrity .is-covered { color: #91e6ca; }
+.p-integrity label { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 7px; }
+.p-integrity select { max-width: 55%; }
+.p-blocked { margin-block: 14px; line-height: 1.5; font-size: .88rem; }
+.p-blocked strong { color: #ffd28b; }
+#btn-pin-baseline:disabled { opacity: .55; cursor: not-allowed; }

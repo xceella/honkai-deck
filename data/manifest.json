@@ -3,5 +3,7 @@
   "catalogVersion": "4.7.0",
   "source": "Mar-7th/StarRailRes",
   "language": "pt",
-  "updatedAt": "2026-12-18"
+  "updatedAt": "2026-12-19",
+  "revision": "03907e798b46f9eb109a1f882055cdf49ce3d374",
+  "release": 28
 }

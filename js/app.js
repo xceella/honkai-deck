@@ -1,15 +1,14 @@
-import { initStarfield } from './starfield.js';
+import { initStarfield } from './starfield.js?v=28';
+import { loadCatalog, refreshCatalog } from './catalog-resolver.js?v=28';
 import {
   bindImageFallbacks,
-  clearCatalogCache,
   loadAccountData,
-  loadLocalJson,
   saveAccountData
-} from './data-loader.js';
-import { createRelicsController } from './relics-view.js';
-import { createConesController } from './cones-view.js';
-import { createRosterController } from './roster-view.js';
-import { createPlannerController } from './planner-view.js';
+} from './data-loader.js?v=28';
+import { createRelicsController } from './relics-view.js?v=28';
+import { createConesController } from './cones-view.js?v=28';
+import { createRosterController } from './roster-view.js?v=28';
+import { createPlannerController } from './planner-view.js?v=28';
 
 let account = loadAccountData();
 
@@ -84,14 +83,7 @@ const plannerController = createPlannerController({
   getAccount: () => account,
   persistAccount,
   openDrawer,
-  closeDrawer,
-  ensureCatalogsLoaded: async () => {
-    await Promise.all([
-      relicsController.load(),
-      conesController.load(),
-      rosterController.load()
-    ]);
-  }
+  closeDrawer
 });
 
 function switchTab(tabName) {
@@ -137,7 +129,7 @@ function setupModals() {
   });
 
   document.getElementById('btn-refresh-catalog')?.addEventListener('click', async () => {
-    clearCatalogCache();
+    refreshCatalog();
     syncModal.hidden = true;
     await relicsController.load({ forceRefresh: true });
     if (conesController.isLoaded()) await conesController.load({ forceRefresh: true });
@@ -195,14 +187,16 @@ async function bootstrap() {
   switchTab(initialHash || 'planner');
 
   try {
-    const manifest = await loadLocalJson('./data/manifest.json');
+    const { manifest } = await loadCatalog();
     const verEl = document.getElementById('app-version-label');
     const metaEl = document.getElementById('sync-catalog-meta');
     if (verEl && manifest.catalogVersion) verEl.textContent = `v${manifest.catalogVersion}`;
     if (metaEl) {
       metaEl.textContent = `Catálogo v${manifest.catalogVersion} • Português (BR)`;
     }
-  } catch (_) {}
+  } catch (err) {
+    document.getElementById('sync-catalog-meta').textContent = 'Inválido • ' + err.message;
+  }
 
   await relicsController.load();
 

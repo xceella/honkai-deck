@@ -1,21 +1,7 @@
-import {
-  fetchCatalogJson,
-  getAssetUrl,
-  loadLocalJson,
-  readCompactCache,
-  writeCompactCache
-} from './data-loader.js';
-import { escapeHtml, highlightGameText } from './text-format.js';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=28';
+import { loadCatalog } from './catalog-resolver.js?v=28';
+import { escapeHtml, highlightGameText } from './text-format.js?v=28';
 
-const SLOT_ORDER = ['HEAD', 'HAND', 'BODY', 'FOOT', 'NECK', 'OBJECT'];
-const SLOT_LABELS_PT = {
-  HEAD: 'Cabeça',
-  HAND: 'Mãos',
-  BODY: 'Corpo',
-  FOOT: 'Pés',
-  NECK: 'Esfera Plana',
-  OBJECT: 'Corda de Ligação'
-};
 
 function normalizeText(str = '') {
   return String(str)
@@ -69,51 +55,6 @@ export function createRelicsController({ getAccount, openDrawer }) {
     const account = getAccount();
     if (!account || !Array.isArray(account.relicVault)) return 0;
     return account.relicVault.filter((p) => String(p.setId) === String(setId)).length;
-  }
-
-  function buildNormalizedSets(setsObj, relicsObj) {
-    const piecesBySet = new Map();
-    for (const relic of Object.values(relicsObj || {})) {
-      if (!relic || !relic.set_id || !relic.type) continue;
-      const sid = String(relic.set_id);
-      if (!piecesBySet.has(sid)) piecesBySet.set(sid, new Map());
-      const slotMap = piecesBySet.get(sid);
-      const existing = slotMap.get(relic.type);
-      if (!existing || (relic.rarity || 0) >= (existing.rarity || 0)) {
-        slotMap.set(relic.type, relic);
-      }
-    }
-
-    const list = [];
-    for (const rawSet of Object.values(setsObj || {})) {
-      if (!rawSet || !rawSet.id || !rawSet.name) continue;
-      const numericId = Number(rawSet.id);
-      const isPlanar = numericId >= 300 || (Array.isArray(rawSet.desc) && rawSet.desc.length === 1);
-      const slotMap = piecesBySet.get(String(rawSet.id)) || new Map();
-      const pieces = SLOT_ORDER
-        .filter((slot) => slotMap.has(slot))
-        .map((slot) => {
-          const p = slotMap.get(slot);
-          return {
-            slot,
-            slotLabel: SLOT_LABELS_PT[slot] || slot,
-            name: p.name || SLOT_LABELS_PT[slot],
-            icon: p.icon || ''
-          };
-        });
-
-      const descList = Array.isArray(rawSet.desc) ? rawSet.desc.filter(Boolean) : [];
-      list.push({
-        id: String(rawSet.id),
-        numericId,
-        name: rawSet.name,
-        icon: rawSet.icon || '',
-        type: isPlanar ? 'planar' : 'cavern',
-        desc: descList,
-        pieces
-      });
-    }
-    return list;
   }
 
   function enrichSearchable(list) {
@@ -408,32 +349,12 @@ export function createRelicsController({ getAccount, openDrawer }) {
     if (loadPromise && !forceRefresh) return loadPromise;
 
     loadPromise = (async () => {
-      const rulesPromise = loadLocalJson('./data/relic_rules.json').catch(() => ({ sets: {} }));
-
-      if (!forceRefresh) {
-        const cached = readCompactCache('relics');
-        if (cached && Array.isArray(cached) && cached.length) {
-          const rulesObj = await rulesPromise;
-          relicRules = rulesObj.sets || {};
-          allSets = enrichSearchable(cached);
-          render();
-          return { totalSets: allSets.length };
-        }
-      }
-
       renderSkeletons();
       setStatus('Carregando catálogo de Relíquias e Ornamentos...');
       try {
-        const [setsObj, relicsObj, rulesObj] = await Promise.all([
-          fetchCatalogJson('index_new/pt/relic_sets.json'),
-          fetchCatalogJson('index_new/pt/relics.json'),
-          rulesPromise
-        ]);
-
-        relicRules = rulesObj.sets || {};
-        const compact = buildNormalizedSets(setsObj, relicsObj);
-        writeCompactCache('relics', compact);
-        allSets = enrichSearchable(compact);
+        const catalog = await loadCatalog();
+        relicRules = catalog.rules.sets;
+        allSets = enrichSearchable(catalog.sets);
         render();
         return { totalSets: allSets.length };
       } catch (err) {

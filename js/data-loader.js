@@ -1,23 +1,12 @@
+export const REVISION = '03907e798b46f9eb109a1f882055cdf49ce3d374';
+export const RELEASE = 28;
 const DATA_BASES = [
-  'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/',
-  'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/'
+  'https://raw.githubusercontent.com/Mar-7th/StarRailRes/' + REVISION + '/',
+  'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@' + REVISION + '/'
 ];
-
-const COMPACT_CACHE_PREFIX = 'honkai_deck_norm_v3_';
-const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 5; // 5 dias
-const memoryCompactCache = new Map();
-
-(function cleanupLegacyCache() {
-  try {
-    Object.keys(localStorage)
-      .filter((k) => k.startsWith('honkai_deck_cache_v1_'))
-      .forEach((k) => localStorage.removeItem(k));
-  } catch (_) {}
-})();
-
 export function getAssetUrl(relativePath, fallback = false) {
   if (!relativePath) return '';
-  const clean = relativePath.replace(/^\/+/, '');
+  const clean = String(relativePath).replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
   return (fallback ? DATA_BASES[1] : DATA_BASES[0]) + clean;
 }
 
@@ -49,51 +38,28 @@ async function fetchWithTimeout(url, timeoutMs = 12000) {
 }
 
 export async function fetchCatalogJson(relativePath) {
+  // Somente respostas válidas, indexadas pelo SHA integral. A conta permanece no localStorage.
+  const key = DATA_BASES[0] + relativePath;
+  const cache = globalThis.caches && await caches.open('honkai-deck-sr-' + REVISION).catch(() => null);
+  const cached = await cache?.match(key);
+  if (cached) return cached.json();
   let lastErr;
   for (const base of DATA_BASES) {
     try {
-      return await fetchWithTimeout(base + relativePath, 12000);
+      const result = await fetchWithTimeout(base + relativePath, 20000);
+      if (cache) await cache.put(key,Response.json(result)).catch(() => undefined);
+      return result;
     } catch (err) {
       lastErr = err;
     }
   }
-  throw lastErr || new Error('Tempo limite excedido ao baixar os dados.');
-}
-
-export function readCompactCache(key) {
-  if (memoryCompactCache.has(key)) return memoryCompactCache.get(key);
-  try {
-    const raw = localStorage.getItem(COMPACT_CACHE_PREFIX + key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && Date.now() - parsed.ts < CACHE_TTL_MS && parsed.data) {
-      memoryCompactCache.set(key, parsed.data);
-      return parsed.data;
-    }
-  } catch (_) {}
-  return null;
-}
-
-export function writeCompactCache(key, data) {
-  memoryCompactCache.set(key, data);
-  try {
-    localStorage.setItem(COMPACT_CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data }));
-  } catch (_) {}
+  throw new Error(relativePath + ' — ' + lastErr?.message);
 }
 
 export async function loadLocalJson(path) {
-  const res = await fetch(path, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`Falha ao ler ${path} (${res.status})`);
+  const res = await fetch(path + '?v=' + RELEASE, { cache: 'no-cache' });
+  if (!res.ok) throw new Error('Falha ao ler ' + path + ' (' + res.status + ')');
   return res.json();
-}
-
-export function clearCatalogCache() {
-  memoryCompactCache.clear();
-  try {
-    Object.keys(localStorage)
-      .filter((k) => k.startsWith(COMPACT_CACHE_PREFIX) || k.startsWith('honkai_deck_cache_'))
-      .forEach((k) => localStorage.removeItem(k));
-  } catch (_) {}
 }
 
 export function loadAccountData() {

@@ -1,57 +1,57 @@
-// Motor matemático v2.7 do Planejador (Bancada de Times)
-// Corrige DEF 0 do Mydei em Vingança, Rastro PEN RES da Cyrene (180+ VEL), Rastro +216% Dano da Tribbie,
-// teto natural de Chance de CRIT da Hyacine (5% base + 100% Rastro) e centraliza avisos fora dos cards.
+import { verifyEngineIntegrity } from './catalog-resolver.js?v=28';
+import { ID, BINDINGS } from './engine-contract.js?v=28';
+import { inspectSlot, note, sourceOf, stateOf } from './coverage.js?v=28';
 
 export const CYRENE_ODES_SUMMARY = {
-  '1402': {
+  [ID.aglaea]: {
     title: 'Ode ao Romance',
     effect: 'Maximiza a VEL acumulada do Memoespírito e recupera 70 de Energia após ataque conjunto. Na postura, concede +72% de Dano e 36% de Ignorar DEF.'
   },
-  '1403': {
+  [ID.tribbie]: {
     title: 'Ode à Passagem',
     effect: 'Permite ignorar 12% da DEF inimiga. Quando o Ataque Extra da Tribbie aciona o dano adicional da zona, dispara uma ocorrência extra desse dano.'
   },
-  '1404': {
+  [ID.mydei]: {
     title: 'Ode ao Conflito',
     effect: 'Em Vingança, dispara a Perícia máxima sem consumir Carga com +200% de Dano CRIT. Fora do estado, avança a ação do Mydei em 100%.'
   },
-  '1405': {
+  [ID.anaxa]: {
     title: 'Ode à Razão',
     effect: 'Recupera 1 Ponto de Perícia, avança Anaxa e acrescenta 3 acertos à Perícia por 1 rodada, fortalecendo aliados da Erudição.'
   },
-  '1406': {
+  [ID.cipher]: {
     title: 'Ode à Trapaça',
     effect: 'Aumenta o Dano da Cipher em +36% e reduz a DEF do alvo principal em 20% e a dos demais inimigos em 12%.'
   },
-  '1407': {
+  [ID.castorice]: {
     title: 'Ode à Vida e à Morte',
     effect: 'Permite acumular o recurso do dragão até 200% e converte o excedente em dano ampliado na despedida do Memoespírito.'
   },
-  '1408': {
+  [ID.phainon]: {
     title: 'Ode ao Portador do Mundo',
     effect: 'Concede 6 cargas e renova turnos da transformação. Cargas acima de 12 concedem até +72% de Dano CRIT durante a transformação.'
   },
-  '1409': {
+  [ID.hyacine]: {
     title: 'Ode ao Céu',
     effect: 'Restaura 24 de Energia para Hyacine e amplia o registro de cura que determina o dano do Memoespírito Ica.'
   },
-  '1410': {
+  [ID.hysilens]: {
     title: 'Ode ao Oceano',
     effect: 'Após atacar, recupera 60 de Energia uma vez, ganha +60% de Dano e passa a detonar efeitos de DoT com Básico e Perícia.'
   },
-  '1412': {
+  [ID.cerydra]: {
     title: 'Ode à Lei',
     effect: 'Concede +30% de Dano CRIT ao aliado marcado e recupera 1 carga da Cerydra após a repetição da Perícia.'
   },
-  '1413': {
+  [ID.evernight]: {
     title: 'Ode ao Tempo',
     effect: 'Reforça o golpe de despedida de Evey e soma ao bônus da Perícia mais 12% do Dano CRIT da Noite Eterna.'
   },
-  '1414': {
+  [ID.danhengpt]: {
     title: 'Ode à Terra',
     effect: 'Avança o dragão em 100%. As próximas 3 ações ofensivas ganham dano adicional conforme o escudo do parceiro vinculado.'
   },
-  '8008': {
+  [ID.playergirl4]: {
     title: 'Ode à Criação',
     effect: 'Desbravadora (Recordação) e Mem ganham ATQ (22% dos PV de Demiurgo) e Chance de CRIT. Básico Aprimorado concede turno extra à Demiurgo.'
   }
@@ -79,6 +79,7 @@ export function createEmptySlot() {
   return {
     charId: null,
     eidolon: 0,
+    exEidolon: false,
     coneId: null,
     superimpose: 1,
     relic1Id: null,
@@ -128,13 +129,13 @@ export function createMydeiRealTeam() {
     },
     slots: [
       {
-        charId: '1404',
+        charId: ID.mydei,
         eidolon: 1,
-        coneId: '23039',
+        coneId: ID.blood,
         superimpose: 1,
-        relic1Id: '122',
+        relic1Id: ID.scholar,
         relic2Id: null,
-        planarId: '319',
+        planarId: ID.bones,
         stats: {
           hp: 9390,
           atk: 1473,
@@ -150,13 +151,13 @@ export function createMydeiRealTeam() {
         }
       },
       {
-        charId: '1403',
+        charId: ID.tribbie,
         eidolon: 1,
-        coneId: '23038',
+        coneId: ID.flower,
         superimpose: 1,
-        relic1Id: '124',
+        relic1Id: ID.poet,
         relic2Id: null,
-        planarId: '319',
+        planarId: ID.bones,
         stats: {
           hp: 6479,
           atk: 1726,
@@ -172,13 +173,13 @@ export function createMydeiRealTeam() {
         }
       },
       {
-        charId: '1415',
+        charId: ID.cyrene,
         eidolon: 2,
-        coneId: '23052',
+        coneId: ID.love,
         superimpose: 1,
-        relic1Id: '127',
+        relic1Id: ID.rebuild,
         relic2Id: null,
-        planarId: '323',
+        planarId: ID.amphoreus,
         stats: {
           hp: 6794,
           atk: 1422,
@@ -194,13 +195,13 @@ export function createMydeiRealTeam() {
         }
       },
       {
-        charId: '1409',
+        charId: ID.hyacine,
         eidolon: 1,
-        coneId: '23042',
+        coneId: ID.rainbow,
         superimpose: 1,
-        relic1Id: '125',
+        relic1Id: ID.goddess,
         relic2Id: null,
-        planarId: '320',
+        planarId: ID.tree,
         stats: {
           hp: 4824,
           atk: 1355,
@@ -247,7 +248,7 @@ export function estimateDefaultBuildStats(char, cone, rule) {
   const isCritSupport = scales.some((s) => /Dano CRIT/i.test(s));
   const isDps = rule?.role === 'DPS' || rule?.role === 'Dano e suporte';
   const isSupport = rule?.role === 'Suporte' || rule?.role === 'Sustentação';
-  const isSlowBuild = char.id === '1404' || char.id === '1407';
+  const isSlowBuild = char.id === ID.mydei || char.id === ID.castorice;
 
   return {
     hp: Math.round(baseHp * (isHpScaler ? 2.45 : 1.35) + 705),
@@ -290,6 +291,7 @@ function createLayerBucket(build) {
     defShred: 0,
     defIgnore: 0,
     vuln: 0,
+    breakVuln: 0,
     trueDmg: 0
   };
 }
@@ -351,6 +353,7 @@ function computeEffectiveLayers(combat, primaryStat, enemy) {
     totalDefPen: round1(totalDefPen),
     defOverflow: combat.defShred + combat.defIgnore > 100.05,
     defMult: round2(defMult),
+    totalResPen: round1(combat.resPen + combat.resShred),
     resPenEff: round1(combat.resPen),
     resShredEff: round1(combat.resShred),
     resMult: round2(resMult),
@@ -372,13 +375,7 @@ export function getSetBonusSummary(setId, relicRules, relicsMap) {
   const rule = relicRules[String(setId)];
   const lines = [];
 
-  if (rule?.bonus2p) {
-    lines.push(
-      `2p base: ${Object.entries(rule.bonus2p)
-        .map(([k, v]) => `+${v}% ${k.replace('Pct', '').toUpperCase()}`)
-        .join(', ')}`
-    );
-  }
+  if (rule?.bonus2p) lines.push('2p estático • use a ficha já equipada, sem soma adicional');
   if (rule?.self2p) {
     lines.push(
       `2p próprio: ${Object.entries(rule.self2p)
@@ -430,15 +427,16 @@ export function getSetBonusSummary(setId, relicRules, relicsMap) {
   };
 }
 
-export function evaluateTeam({
-  team,
-  charsMap,
-  conesMap,
-  relicsMap,
-  charRules,
-  coneRules,
-  relicRules
-}) {
+export function evaluateTeam({ team, catalog }) {
+  const integrity = verifyEngineIntegrity(catalog);
+  if (!integrity.valid) return {
+    state:'invalid', blocked:true, integrity, carry:null, comparisonKey:null, slots:[],
+    coverage:integrity.errors.map(reason => ({source:'Catálogo', state:'invalid',reason}))
+  };
+  const { charsMap, conesMap, relicsMap, rules, raw } = catalog;
+  const { characters:charRules, sets:relicRules } = rules;
+  const skill = (id, level) => raw.character_skills[id].params[level-1];
+  const trace = id => raw.character_skill_trees[id].params[0];
   const carryIndex = Math.min(3, Math.max(0, Number(team.carrySlot) || 0));
   const isDoubleDps = team.teamMode === 'double_dps';
   const enemy = {
@@ -447,7 +445,17 @@ export function evaluateTeam({
     broken: Boolean(team.enemy?.broken)
   };
 
-  const slotData = team.slots.map((slot, idx) => {
+  // Normalização transitória. Saves antigos continuam exportáveis sem regravação.
+  const slotData = team.slots.map((saved, idx) => {
+    const slot = { ...createEmptySlot(), ...saved };
+    for (const key of ['charId','coneId','relic1Id','relic2Id','planarId'])
+      if (slot[key] != null) slot[key] = String(slot[key]);
+    slot.field ??= slot.charId === ID.mortenaxblade;
+    slot.birds ??= 0;
+    slot.vibes ??= 0;
+    slot.combustion ??= true;
+    slot.eidolon = Number(slot.eidolon);
+    slot.superimpose = Number(slot.superimpose);
     const char = slot.charId ? charsMap.get(String(slot.charId)) || null : null;
     const cone = slot.coneId ? conesMap.get(String(slot.coneId)) || null : null;
     const rule = slot.charId ? charRules[String(slot.charId)] || null : null;
@@ -466,7 +474,7 @@ export function evaluateTeam({
       effRes: slot.stats?.effRes ?? defaults.effRes,
       elemDmg: slot.stats?.elemDmg ?? defaults.elemDmg
     };
-
+    if (char?.maxSp === 0) build.err = 0;
     const baseHp = (char?.stats80?.hp || 0) + (cone?.stats80?.hp || 0);
     const baseAtk = (char?.stats80?.atk || 0) + (cone?.stats80?.atk || 0);
     const baseDef = (char?.stats80?.def || 0) + (cone?.stats80?.def || 0);
@@ -474,7 +482,8 @@ export function evaluateTeam({
 
     return {
       index: idx,
-      slot,
+      slot, coverage: [], memoBonuses: {critRate:0,dmgBonus:0},
+      estimated: Object.keys(defaults).some(k => slot.stats?.[k] == null),
       char,
       cone,
       rule,
@@ -492,7 +501,10 @@ export function evaluateTeam({
     };
   });
 
-  const activeSlots = slotData.filter((s) => s.char);
+  for (const s of slotData) inspectSlot(s,catalog);
+  // Ordem canônica para efetuar somas. Seletores posicionais usam sempre slotData.
+  const activeSlots = slotData.filter(s => s.char && stateOf(s.coverage) !== 'invalid')
+    .sort((a,b) => a.char.id.localeCompare(b.char.id));
   const conflicts = [];
   const buildWarnings = [];
   const synergies = [];
@@ -500,7 +512,7 @@ export function evaluateTeam({
   const speedNotes = [];
 
   const applyStatToBucket = (target, bucket, stat, value) => {
-    if (!target || !target.char) return;
+    if (!target?.char || (stat === 'err' && target.char.maxSp === 0)) return;
     if (stat === 'defZero') {
       bucket.def = 0;
       return;
@@ -535,7 +547,7 @@ export function evaluateTeam({
     } else if (stat === 'dmgBonus') {
       bucket.dmgBonus = round1(bucket.dmgBonus + value);
       bucket.elemDmg = round1(bucket.elemDmg + value);
-    } else if (['resPen', 'resShred', 'defShred', 'defIgnore', 'vuln', 'trueDmg'].includes(stat)) {
+    } else if (['resPen','resShred','defShred','defIgnore','vuln','breakVuln','trueDmg'].includes(stat)) {
       bucket[stat] = round1(bucket[stat] + value);
     }
   };
@@ -563,7 +575,8 @@ export function evaluateTeam({
       defShred: `-${cleanVal}% Red. DEF`,
       defIgnore: `+${cleanVal}% Ignorar DEF`,
       vuln: `+${cleanVal}% Vulnerabilidade`,
-      trueDmg: `+${cleanVal}% Dano Verdadeiro`
+      trueDmg: `+${cleanVal}% Dano Verdadeiro`,
+      breakVuln: `+${cleanVal}% Vulnerabilidade a Quebra`
     };
     return map[stat] || String(value);
   };
@@ -587,12 +600,12 @@ export function evaluateTeam({
     if (stat !== 'defZero' && !value) return;
     applyStatToBucket(target, target.solo, stat, value);
     applyStatToBucket(target, target.combat, stat, value);
-    const line = recordStatSource(target, stat, value, sourceLabel, target.char.displayName, 'próprio');
+    const line = recordStatSource(target, stat, value, sourceLabel, sourceOf(target.char), 'próprio');
     target.soloSources.push(line);
   };
 
   const addTeamBuff = (target, stat, value, sourceLabel, ownerName) => {
-    if (!target || !target.char || !value) return;
+    if (!target?.char || !value || (stat === 'err' && target.char.maxSp === 0)) return;
     applyStatToBucket(target, target.combat, stat, value);
     recordStatSource(
       target,
@@ -600,7 +613,7 @@ export function evaluateTeam({
       value,
       sourceLabel,
       ownerName || target.char.displayName,
-      ownerName === target.char.displayName ? 'próprio' : 'equipe'
+      ownerName === sourceOf(target.char) ? 'próprio' : 'equipe'
     );
   };
 
@@ -616,7 +629,7 @@ export function evaluateTeam({
     });
   };
 
-  const carrySlotObj = slotData[carryIndex]?.char ? slotData[carryIndex] : activeSlots[0] || null;
+  const carrySlotObj = activeSlots.includes(slotData[carryIndex]) ? slotData[carryIndex] : activeSlots[0] || null;
   const targetSlotsForSingleBuff = isDoubleDps
     ? activeSlots.filter((s) => s.rule?.role === 'DPS' || s.rule?.role === 'Dano e suporte')
     : carrySlotObj
@@ -626,29 +639,22 @@ export function evaluateTeam({
   // 2. Passivas Próprias (Cones selfEffects, Relíquias 4p self4p, Ornamentos 2p self2p)
   for (const s of activeSlots) {
     if (s.slot.coneId) {
-      const cRule = coneRules[String(s.slot.coneId)];
-      if (cRule?.selfEffects) {
-        const rankIdx = Math.min(4, Math.max(0, (Number(s.slot.superimpose) || 1) - 1));
-        cRule.selfEffects.forEach((ef) => {
-          const val = ef.values?.[rankIdx] ?? ef.values?.[0] ?? 0;
-          addSoloBuff(s, ef.stat, val, `${s.cone?.name || 'Cone'} S${rankIdx + 1}`);
-        });
+      if (s.coneRule?.selfEffects) {
+        for (const ef of s.coneRule.selfEffects)
+          addSoloBuff(s, ef.stat, ef.values[s.slot.superimpose-1], sourceOf(s.cone) + ' S' + s.slot.superimpose);
       }
     }
-
     const is4p = s.slot.relic1Id && (!s.slot.relic2Id || s.slot.relic2Id === s.slot.relic1Id);
     if (is4p) {
-      const rRule = relicRules[String(s.slot.relic1Id)];
-      const rSet = relicsMap.get(String(s.slot.relic1Id));
-      if (rRule?.self4p) {
-        const okPoet = String(s.slot.relic1Id) !== '124' || s.build.spd < 95;
-        if (okPoet) {
-          Object.entries(rRule.self4p).forEach(([stat, val]) => {
-            addSoloBuff(s, stat, val, `${rSet?.name || 'Relíquia'} (4p)`);
-          });
-        } else {
-          pushWarning(s, `Poetisa 4p inativa: VEL ${s.build.spd} (precisa < 95 fora de combate)`);
-        }
+      const item = relicsMap.get(s.slot.relic1Id);
+      const rRule = relicRules[item.id];
+      if (item.id === ID.poet) {
+        const cr = s.build.spd < 95 ? 32 : s.build.spd < 110 ? 20 : 0;
+        if (s.char.path === 'Memory') s.memoBonuses.critRate = cr;
+        note(s,item,cr?'covered':'inactive','4p • VEL da ficha ' + s.build.spd + ' • +' + cr + '% CRIT (inclui Memoespírito)');
+        addSoloBuff(s,'critRate',cr,sourceOf(item) + ' (4p)');
+      } else if (rRule?.self4p) {
+        for (const [stat,val] of Object.entries(rRule.self4p)) addSoloBuff(s,stat,val,sourceOf(item) + ' (4p)');
       }
     }
 
@@ -657,7 +663,7 @@ export function evaluateTeam({
       const pSet = relicsMap.get(String(s.slot.planarId));
       if (pRule?.self2p) {
         Object.entries(pRule.self2p).forEach(([stat, val]) => {
-          addSoloBuff(s, stat, val, `${pSet?.name || 'Ornamento'} (2p)`);
+          addSoloBuff(s, stat, val, `${sourceOf(pSet)} (2p)`);
         });
       }
     }
@@ -669,7 +675,7 @@ export function evaluateTeam({
 
   for (const s of activeSlots) {
     if (s.slot.coneId) {
-      const cRule = coneRules[String(s.slot.coneId)];
+      const cRule = s.coneRule;
       if (cRule?.stackKey) {
         if (!coneStackGroups.has(cRule.stackKey)) coneStackGroups.set(cRule.stackKey, []);
         coneStackGroups.get(cRule.stackKey).push({
@@ -732,24 +738,24 @@ export function evaluateTeam({
   // 4. Efeitos de Cones de Equipe/Alvo (com nome do portador)
   for (const s of activeSlots) {
     if (!s.slot.coneId) continue;
-    const cRule = coneRules[String(s.slot.coneId)];
+    const cRule = s.coneRule;
     if (!cRule) continue;
 
-    const rankIdx = Math.min(4, Math.max(0, (Number(s.slot.superimpose) || 1) - 1));
+    const rankIdx = s.slot.superimpose - 1;
     const canApply = !cRule.stackKey || winningConeSlots.has(`${s.index}_${cRule.stackKey}`);
-    const label = `${s.cone?.name || 'Cone'} S${rankIdx + 1}`;
+    const label = `${sourceOf(s.cone)} S${rankIdx + 1}`;
 
     if (canApply && Array.isArray(cRule.teamEffects)) {
       cRule.teamEffects.forEach((ef) => {
-        const val = ef.values?.[rankIdx] ?? ef.values?.[0] ?? 0;
-        applyToTeam(ef.stat, val, label, s.char.displayName);
+        const val = ef.values[rankIdx];
+        applyToTeam(ef.stat, val, label, sourceOf(s.char));
       });
     }
 
-    if (Array.isArray(cRule.targetEffects)) {
+    if (canApply && Array.isArray(cRule.targetEffects)) {
       cRule.targetEffects.forEach((ef) => {
-        const val = ef.values?.[rankIdx] ?? ef.values?.[0] ?? 0;
-        targetSlotsForSingleBuff.forEach((t) => addTeamBuff(t, ef.stat, val, label, s.char.displayName));
+        const val = ef.values[rankIdx];
+        targetSlotsForSingleBuff.forEach((t) => addTeamBuff(t, ef.stat, val, label, sourceOf(s.char)));
       });
     }
   }
@@ -764,13 +770,13 @@ export function evaluateTeam({
         const canApply = !rRule.stackKey || winningRelicSlots.has(`${s.index}_${rRule.stackKey}`);
         if (canApply && rRule.team4p) {
           Object.entries(rRule.team4p).forEach(([stat, val]) => {
-            applyToTeam(stat, val, `${rSet?.name || '4p'} (4p)`, s.char.displayName);
+            applyToTeam(stat, val, `${sourceOf(rSet)} (4p)`, sourceOf(s.char));
           });
         }
         if (rRule.target4p) {
           Object.entries(rRule.target4p).forEach(([stat, val]) => {
             targetSlotsForSingleBuff.forEach((t) =>
-              addTeamBuff(t, stat, val, `${rSet?.name || '4p'} (4p)`, s.char.displayName)
+              addTeamBuff(t, stat, val, `${sourceOf(rSet)} (4p)`, sourceOf(s.char))
             );
           });
         }
@@ -782,14 +788,14 @@ export function evaluateTeam({
       const pSet = relicsMap.get(String(s.slot.planarId));
       if (pRule) {
         const canApply = !pRule.stackKey || winningRelicSlots.has(`${s.index}_${pRule.stackKey}`);
-        if (canApply && pRule.team2p) {
+        if (pSet.id !== ID.fleet && canApply && pRule.team2p) {
           Object.entries(pRule.team2p).forEach(([stat, val]) => {
-            applyToTeam(stat, val, `${pSet?.name || 'Ornamento'} (2p)`, s.char.displayName);
+            applyToTeam(stat, val, `${sourceOf(pSet)} (2p)`, sourceOf(s.char));
           });
         }
         if (pRule.target2p && s.index !== 0 && slotData[0]?.char) {
           Object.entries(pRule.target2p).forEach(([stat, val]) => {
-            addTeamBuff(slotData[0], stat, val, `${pSet?.name || 'Lushaka'} (Slot 1)`, s.char.displayName);
+            addTeamBuff(slotData[0], stat, val, `${sourceOf(pSet)} (Slot 1)`, sourceOf(s.char));
           });
         }
       }
@@ -802,32 +808,24 @@ export function evaluateTeam({
   const nihilityCount = activeSlots.filter((s) => s.char.path === 'Warlock').length;
   const elationCount = activeSlots.filter((s) => s.char.path === 'Elation').length;
   const chrysosSlots = activeSlots.filter((s) => s.rule?.group === 'chrysos');
-  const hasCyrene = teamIds.has('1415');
+  const hasCyrene = teamIds.has(ID.cyrene);
 
   for (const s of activeSlots) {
     const id = s.char.id;
     const e = Number(s.slot.eidolon) || 0;
-    const name = s.char.displayName;
+    const name = sourceOf(s.char);
 
-    if (id === '1409') {
+    if (id === ID.hyacine) {
       addSoloBuff(s, 'critRate', 100, 'Rastro (100% garantido)');
-      if (s.combat.spd > 200) addSoloBuff(s, 'hpPct', 20, '200+ VEL');
       applyToTeam('hpPct', 30, 'Suprema', name);
       applyToTeam('hpFlat', 600, 'Suprema', name);
       if (e >= 1) applyToTeam('hpPct', 50, 'E1', name);
     }
 
-    if (id === '1415') {
+    if (id === ID.cyrene) {
       addSoloBuff(s, 'critRate', 50, 'Suprema');
       addSoloBuff(s, 'hpPct', 24, 'Demiurgo');
       applyToTeam('dmgBonus', 20, 'Talento', name);
-      if (s.combat.spd >= 180) {
-        applyToTeam('dmgBonus', 20, '180+ VEL', name);
-        const excessSpd = Math.min(60, Math.floor(s.combat.spd - 180));
-        if (excessSpd > 0) {
-          addSoloBuff(s, 'resPen', excessSpd * 2, `180+ VEL (+${excessSpd} VEL)`);
-        }
-      }
       applyToTeam('trueDmg', 24, 'Zona', name);
       if (e >= 2) {
         const odeTargets = Math.min(4, Math.max(1, chrysosSlots.length));
@@ -835,114 +833,116 @@ export function evaluateTeam({
       }
     }
 
-    if (id === '1403') {
+    if (id === ID.tribbie) {
       addSoloBuff(s, 'dmgBonus', 216, 'Rastro (3× Ataque Extra)');
       applyToTeam('resPen', 24, 'Perícia', name);
       applyToTeam('vuln', 30, 'Suprema', name);
       if (e >= 1) applyToTeam('trueDmg', 24, 'E1', name);
-      if (hasCyrene) addTeamBuff(s, 'defIgnore', 12, 'Ode à Passagem', 'Cyrene');
+      if (hasCyrene) note(s,s.char,'partial','Ode à Passagem • nível e ativação pendentes');
     }
 
-    if (id === '1313') {
-      const sharedCd = s.build.critDmg * 0.3 + 12;
+    if (id === ID.sunday) {
       targetSlotsForSingleBuff.forEach((t) => {
         if (t === s) return;
-        addTeamBuff(t, 'critDmg', sharedCd, 'Beatificado', name);
         addTeamBuff(t, 'critRate', 20, 'Perícia', name);
         addTeamBuff(t, 'dmgBonus', 30, 'Perícia', name);
         if (e >= 1) addTeamBuff(t, 'defIgnore', 16, 'E1', name);
       });
     }
 
-    if (id === '1306') {
-      const sharedCd = s.build.critDmg * 0.24 + 45;
-      targetSlotsForSingleBuff.forEach((t) => addTeamBuff(t, 'critDmg', sharedCd, 'Perícia', name));
+    if (id === ID.sparkle) {
       applyToTeam('atkPct', 15, 'Talento', name);
       applyToTeam('dmgBonus', 18, 'Aura', name);
     }
 
-    if (id === '1101') {
-      const sharedCd = s.build.critDmg * 0.16 + 20;
-      applyToTeam('critDmg', sharedCd, 'Suprema', name);
+    if (id === ID.bronya) {
       applyToTeam('atkPct', 55, 'Técnica', name);
       targetSlotsForSingleBuff.forEach((t) => {
         if (t !== s) addTeamBuff(t, 'dmgBonus', 66, 'Perícia', name);
       });
     }
 
-    if (id === '1309') {
-      const sharedAtk = s.build.atk * 0.228 + 200;
-      applyToTeam('atkFlat', sharedAtk, 'Concerto', name);
+    if (id === ID.robin) {
       applyToTeam('dmgBonus', 50, 'Concerto', name);
       if (e >= 1) applyToTeam('resPen', 24, 'E1', name);
     }
 
-    if (id === '1303') {
+    if (id === ID.ruanmei) {
       activeSlots.forEach((t) => {
         if (t !== s) addTeamBuff(t, 'spdPct', 10, 'Melodia', name);
       });
-      applyToTeam('resPen', 25, 'Perícia', name);
+      applyToTeam('dmgBonus', 100 * skill(BINDINGS.ruanmei.skills[0],10)[0], 'Perícia • Tom Acima', name);
+      applyToTeam('resPen', 25, 'Suprema', name);
       applyToTeam('breakEffect', 20, 'Talento', name);
-      const dmg = Math.min(36, Math.max(0, Math.floor((s.build.breakEffect - 120) / 10) * 6));
-      if (dmg > 0) applyToTeam('dmgBonus', dmg, 'Rastro', name);
       if (e >= 1) applyToTeam('defIgnore', 20, 'E1', name);
     }
 
-    if (id === '1412') {
+    if (id === ID.cerydra) {
       targetSlotsForSingleBuff.forEach((t) => {
         if (t === s) return;
-        addTeamBuff(t, 'atkFlat', s.build.atk * 0.24, 'Mérito Militar', name);
         addTeamBuff(t, 'spdFlat', 20, 'Mérito Militar', name);
       });
       addSoloBuff(s, 'spdFlat', 20, 'Mérito Militar');
     }
 
-    if (id === '8008') {
-      const sharedCd = s.build.critDmg * 0.12 + 24;
-      applyToTeam('critDmg', sharedCd, 'Mem', 'Desbravadora');
+    if (id === ID.playergirl4) {
       targetSlotsForSingleBuff.forEach((t) => {
         if (t === s) return;
-        addTeamBuff(t, 'trueDmg', 30, 'Suporte da Mem', 'Desbravadora');
-        if (e >= 1) addTeamBuff(t, 'critRate', 10, 'E1', 'Desbravadora');
+        addTeamBuff(t, 'trueDmg', 30, 'Suporte da Mem', name);
+        if (e >= 1) addTeamBuff(t, 'critRate', 10, 'E1', name);
       });
     }
 
-    if (id === '8006') {
-      applyToTeam('breakEffect', 30, 'Suprema', 'Desbravadora');
-      if (e >= 4) {
-        activeSlots.forEach((t) => {
-          if (t !== s) addTeamBuff(t, 'breakEffect', s.build.breakEffect * 0.15, 'E4', 'Desbravadora');
-        });
-      }
+    if (id === ID.playergirl3) {
+      applyToTeam('breakEffect', 30, 'Suprema', name);
     }
 
-    if (id === '1406') applyToTeam('vuln', 40, 'Aura', name);
-    if (id === '1321') {
-      applyToTeam('breakEffect', s.build.breakEffect * 0.24 + 50, 'Zona', name);
+    if (id === ID.cipher) applyToTeam('vuln', 40, 'Aura', name);
+    if (id === ID.dahlia) {
       applyToTeam('defShred', 18, 'Zona', name);
     }
-    if (id === '1208') {
+    if (id === ID.fuxuan) {
       applyToTeam('critRate', 12, 'Matriz', name);
-      applyToTeam('hpFlat', s.build.hp * 0.06, 'Matriz', name);
     }
-    if (id === '1106') applyToTeam('defShred', 40, 'Suprema', name);
-    if (id === '1006') applyToTeam('defShred', 45, 'Suprema', name);
-    if (id === '1218') applyToTeam('vuln', 35, 'Suprema', name);
+    if (id === ID.pela) applyToTeam('defShred', 40, 'Suprema', name);
+    if (id === ID.silverwolf) applyToTeam('defShred', 45, 'Suprema', name);
+    if (id === ID.jiaoqiu) applyToTeam('vuln', 35, 'Suprema', name);
 
-    if (id === '1507') {
-      applyToTeam('defShred', 30, 'Suprema', name);
-      applyToTeam('vuln', 50, 'Suprema', name);
-      applyToTeam('dmgBonus', 50, 'Zona', name);
+    if (id === ID.mortenaxblade && s.slot.field) {
+      const ult = skill(BINDINGS.mortenaxblade.skills[0],10);
+      const field = trace(BINDINGS.mortenaxblade.skill_trees[0]);
+      applyToTeam('defShred',100*ult[6],'Abraço • Suprema',name);
+      applyToTeam('vuln',100*ult[3],'Abraço • Suprema',name);
+      addSoloBuff(s,'critRate',100*ult[1],'Fúria Infinita');
+      addSoloBuff(s,'critDmg',100*ult[2],'Fúria Infinita');
+      applyToTeam('dmgBonus',100*field[0],'Campo',name);
+      if (nihilityCount === 1) addSoloBuff(s,'dmgBonus',100*field[2],'Campo • único de Inexistência');
+      else note(s,s.char,'inactive','Bônus exclusivo de Suprema fora do índice geral');
+      if (e >= 1) applyToTeam('resShred',20,'E1 • Campo',name);
+    }
+    if (id === ID.sam && s.slot.combustion) {
+      const value = skill(BINDINGS.sam.skills[0],10)[0] * 100;
+      addSoloBuff(s,'breakVuln',value,'Combustão Completa • ataque aprimorado');
+      note(s,s.char,'covered','+' + value + '% Vulnerabilidade a Quebra • apenas SAM, fora do índice geral');
+    }
+    if (id === ID.robinsummeretto) {
+      const [talentId,memoId] = BINDINGS.robinsummeretto.skills;
+      const talent = skill(talentId,10);
+      const memo = skill(memoId,6);
+      if (s.slot.field) {
+        applyToTeam('defIgnore',100*(talent[7]+s.slot.vibes*talent[8]),'Campo ['+talentId+']',name);
+        const agitation = round1(100 * (memo[0] + s.slot.vibes * memo[1]));
+        addSoloBuff(s,'dmgBonus',agitation,'Agitação ['+memoId+']');
+        s.memoBonuses.dmgBonus = agitation;
+        note(s,s.char,'covered','Agitação • +' + agitation + '% de Dano somente para Robin e os Pássaros');
+      }
+      if (s.slot.birds) applyToTeam('vuln',100*memo[1+s.slot.birds],'Pássaros ['+memoId+']',name);
+      if (e >= 2) applyToTeam('resPen',s.rule.e2.resPen,'E2 ['+s.rule.e2.source+']',name);
     }
 
-    if (id === '1510') {
-      applyToTeam('vuln', 24, 'Canção', name);
-      applyToTeam('dmgBonus', 30, 'Canção', name);
-    }
+    if (id === ID.castorice) applyToTeam('resShred', 20, 'Campo', name);
 
-    if (id === '1407') applyToTeam('resShred', 20, 'Campo', name);
-
-    if (id === '1308') {
+    if (id === ID.acheron) {
       addSoloBuff(s, 'resPen', 20, 'Suprema');
       addSoloBuff(s, 'dmgBonus', 90, 'Rastro');
       const otherNihility = nihilityCount - 1;
@@ -952,14 +952,79 @@ export function evaluateTeam({
       }
     }
 
-    if (id === '1405') {
+    if (id === ID.anaxa) {
       if (eruditionCount === 1) addSoloBuff(s, 'critDmg', 140, '1 Erudição');
       else if (eruditionCount >= 2) applyToTeam('dmgBonus', 50, '2+ Erudição', name);
       addSoloBuff(s, 'defIgnore', 28, 'Fraquezas');
     }
 
-    if (id === '1401' && eruditionCount >= 2) {
+    if (id === ID.theherta && eruditionCount >= 2) {
       applyToTeam('critDmg', 80, '2+ Erudição', name);
+    }
+  }
+
+  // 7. Limiares dinâmicos após os bônus diretos. Poetisa usa a ficha pré-batalha.
+  for (const s of activeSlots) {
+    const name = sourceOf(s.char);
+    const id = s.char.id;
+    if (s.slot.planarId === ID.fleet) {
+      const set = relicsMap.get(ID.fleet);
+      const active = s.combat.spd >= 120;
+      note(s,set,active?'covered':'inactive','VEL ' + s.combat.spd + ' • requer 120 para +8% ATQ da equipe');
+      if (active) applyToTeam('atkPct',8,sourceOf(set) + ' (2p)',name);
+    }
+    if (id === ID.cyrene) {
+      const [limit,perSpeed,cap,bonus] = trace(BINDINGS.cyrene.skill_trees[0]);
+      if (s.combat.spd >= limit) {
+        applyToTeam('dmgBonus',bonus*100,'180+ VEL',name);
+        const excess = Math.min(cap,Math.floor(s.combat.spd-limit));
+        if (excess > 0) addSoloBuff(s,'resPen',excess*perSpeed*100,'180+ VEL');
+      } else note(s,s.char,'inactive','Rastro de VEL • abaixo de 180 em combate');
+    }
+    if (id === ID.hyacine && s.combat.spd > 200) addSoloBuff(s,'hpPct',20,'200+ VEL');
+    if (id === ID.ruanmei) {
+      const dmg = Math.min(36,Math.max(0,Math.floor((s.combat.breakEffect-120)/10)*6));
+      if (dmg) applyToTeam('dmgBonus',dmg,'Rastro',name);
+    }
+  }
+
+  // 8. Cada repasse lê o mesmo estado imutável, sem consumir repasses anteriores.
+  for (const s of activeSlots) s.preConv = Object.freeze({...s.combat});
+  for (const s of activeSlots) {
+    const name = sourceOf(s.char);
+    const id = s.char.id;
+    if (id === ID.sunday || id === ID.sparkle || id === ID.cerydra) {
+      for (const t of targetSlotsForSingleBuff) {
+        if (t === s && id !== ID.sparkle) continue;
+        if (id === ID.sunday) addTeamBuff(t,'critDmg',s.preConv.critDmg * 0.3 + 12,'Beatificado',name);
+        if (id === ID.sparkle) addTeamBuff(t,'critDmg',s.preConv.critDmg * 0.24 + 45,'Perícia',name);
+        if (id === ID.cerydra) addTeamBuff(t,'atkFlat',s.preConv.atk * 0.24,'Mérito Militar',name);
+      }
+    }
+    if (id === ID.bronya) applyToTeam('critDmg',s.preConv.critDmg * 0.16 + 20,'Suprema',name);
+    if (id === ID.robin) applyToTeam('atkFlat',s.preConv.atk * 0.228 + 200,'Concerto',name);
+    if (id === ID.playergirl4) applyToTeam('critDmg',s.preConv.critDmg * 0.12 + 24,'Mem',name);
+    if (id === ID.playergirl3 && s.slot.eidolon >= 4) {
+      for (const t of activeSlots)
+        if (t !== s) addTeamBuff(t,'breakEffect',s.preConv.breakEffect * 0.15,'E4',name);
+    }
+    if (id === ID.dahlia) applyToTeam('breakEffect',s.preConv.breakEffect * 0.24 + 50,'Zona',name);
+    if (id === ID.fuxuan) applyToTeam('hpFlat',s.preConv.hp * 0.06,'Matriz',name);
+    if (id === ID.robinsummeretto) {
+      const target = slotData[s.slot.robinTarget];
+      if (s.slot.robinTarget == null || s.slot.robinTarget === '') {
+        note(s,s.char,'partial','Acordes Dissonantes • indique quem gerou Vibrações');
+      } else if (s.slot.robinTarget === -1) {
+        note(s,s.char,'inactive','Acordes Dissonantes • sem ativação');
+      } else if (!target?.preConv || target === s) {
+        note(s,s.char,'invalid','Alvo de Vibrações indisponível');
+      } else {
+        const [atk,perAtk,cd,perCd] = trace(BINDINGS.robinsummeretto.skill_trees[0]);
+        const higher = target.preConv.atk > s.preConv.atk;
+        const value = higher ? (atk + s.slot.vibes * perAtk) * s.preConv.hp : (cd + s.slot.vibes * perCd) * 100;
+        addTeamBuff(target,higher?'atkFlat':'critDmg',value,'Acordes Dissonantes',name);
+        note(s,s.char,'covered','Rastro • ' + sourceOf(target.char) + (higher?' • ATQ superior':' • ATQ igual ou inferior'));
+      }
     }
   }
 
@@ -967,28 +1032,28 @@ export function evaluateTeam({
     const id = s.char.id;
     const e = Number(s.slot.eidolon) || 0;
 
-    if (id === '1404') {
-      const soloCr = Math.min(48, Math.max(0, Math.floor((s.build.hp - 4000) / 100) * 1.2));
+    if (id === ID.mydei) {
+      const soloCr = Math.min(48, Math.max(0, Math.floor((s.preConv.hp - 4000) / 100) * 1.2));
       if (soloCr > 0) addSoloBuff(s, 'critRate', soloCr, 'PV → Chance de CRIT');
       addSoloBuff(s, 'hpTotalPct', 50, 'Vingança');
       addSoloBuff(s, 'defZero', 1, 'Vingança');
       if (e >= 2) addSoloBuff(s, 'defIgnore', 15, 'E2');
-      if (hasCyrene) addTeamBuff(s, 'critDmg', 200, 'Ode ao Conflito (Deicida)', 'Cyrene');
+      if (hasCyrene) note(s,s.char,'inactive','Ode ao Conflito • CRIT exclusivo de Deicida fora do índice geral');
     }
   }
 
-  const tribbieSlot = activeSlots.find((s) => s.char.id === '1403');
+  const tribbieSlot = activeSlots.find((s) => s.char.id === ID.tribbie);
   if (tribbieSlot) {
-    const sumAlliesHp = activeSlots.reduce((acc, s) => acc + s.combat.hp, 0);
+    const sumAlliesHp = activeSlots.reduce((acc, s) => acc + s.preConv.hp, 0);
     const bonusHp = Math.round(sumAlliesHp * 0.09);
-    if (bonusHp > 0) addTeamBuff(tribbieSlot, 'hpFlat', bonusHp, 'Zona (+9% PV Time)', 'Tribbie');
+    if (bonusHp > 0) addTeamBuff(tribbieSlot, 'hpFlat', bonusHp, 'Zona (+9% PV Time)', sourceOf(tribbieSlot.char));
   }
 
   for (const s of activeSlots) {
     s.soloLayers = computeEffectiveLayers(s.solo, s.primaryStat, enemy);
     s.layers = computeEffectiveLayers(s.combat, s.primaryStat, enemy);
 
-    if (s.char.id === '1409') {
+    if (s.char.id === ID.hyacine) {
       // Hyacine tem 5% base + 100% do Rastro = 105% inevitáveis; só há desperdício real se passar de 105%
       s.critCappedNatural = s.combat.critRate >= 100 && s.combat.critRate <= 105.5;
       if (s.combat.critRate > 105.5) {
@@ -1010,14 +1075,14 @@ export function evaluateTeam({
   }
 
   if (hasCyrene) {
-    const otherHeirs = chrysosSlots.filter((s) => s.char.id !== '1415');
+    const otherHeirs = chrysosSlots.filter((s) => s.char.id !== ID.cyrene);
     otherHeirs.forEach((h) => {
       const ode = CYRENE_ODES_SUMMARY[h.char.id];
       if (ode) cyreneOdes.push({ char: h.char, title: ode.title, effect: ode.effect });
     });
   }
 
-  if (teamIds.has('1014') && teamIds.has('1509')) {
+  if (teamIds.has(ID.saber) && teamIds.has(ID.gilgamesh)) {
     synergies.push({
       badge: 'Fate • Dupla',
       color: '#f87171',
@@ -1026,7 +1091,7 @@ export function evaluateTeam({
     });
   }
 
-  if (teamIds.has('1015') && teamIds.has('1508')) {
+  if (teamIds.has(ID.archer) && teamIds.has(ID.tohsakarin)) {
     synergies.push({
       badge: 'Fate • Dupla',
       color: '#f87171',
@@ -1035,19 +1100,19 @@ export function evaluateTeam({
     });
   }
 
-  if (elationCount >= 2 || teamIds.has('1511')) {
-    const hasPearl = teamIds.has('1503');
+  if (elationCount >= 2 || teamIds.has(ID.nihilux)) {
+    const hasPearl = teamIds.has(ID.pearl);
     synergies.push({
       badge: `Euforia (${elationCount}/4)`,
       color: '#eb73cf',
-      title: teamIds.has('1511') ? 'Núcleo de Euforia • Aeon ★ Aha' : 'Núcleo de Euforia',
+      title: teamIds.has(ID.nihilux) ? 'Núcleo de Euforia • Aeon ★ Aha' : 'Núcleo de Euforia',
       text: hasPearl && elationCount < 4
         ? `Equipe com ${elationCount} unidade(s) da Euforia. Atenção: Pearl precisa de 4 personagens da Euforia para liberar o turno extra completo.`
         : `Equipe com ${elationCount} unidade(s) da Euforia gerando pontos de Piada e acelerando o Instante Aha.`
     });
   }
 
-  if (teamIds.has('1005') && (teamIds.has('1307') || teamIds.has('1410'))) {
+  if (teamIds.has(ID.kafka) && (teamIds.has(ID.blackswan) || teamIds.has(ID.hysilens))) {
     synergies.push({
       badge: 'DoT',
       color: '#c86be5',
@@ -1056,12 +1121,12 @@ export function evaluateTeam({
     });
   }
 
-  if (teamIds.has('1321') || teamIds.has('1225') || teamIds.has('8006')) {
+  if (teamIds.has(ID.dahlia) || teamIds.has(ID.fugue) || teamIds.has(ID.playergirl3)) {
     synergies.push({
       badge: 'Superquebra',
       color: '#de506b',
       title: 'Motor de Superquebra Ativo',
-      text: teamIds.has('1321')
+      text: teamIds.has(ID.dahlia)
         ? 'A Dália habilita Superquebra mesmo antes de zerar a barra de Tenacidade inimiga.'
         : 'Superquebra habilitada na equipe sobre inimigos com Fraqueza Quebrada.'
     });
@@ -1099,7 +1164,7 @@ export function evaluateTeam({
 
   if (!isDoubleDps && carrySlotObj) {
     const advSupport = activeSlots.find(
-      (s) => s !== carrySlotObj && (s.char.id === '1313' || s.char.id === '1101')
+      (s) => s !== carrySlotObj && (s.char.id === ID.sunday || s.char.id === ID.bronya)
     );
     if (advSupport) {
       const diff = round2(carrySlotObj.combat.spd - advSupport.combat.spd);
@@ -1115,7 +1180,20 @@ export function evaluateTeam({
     }
   }
 
+  const coverage = slotData.flatMap(s => s.coverage);
+  const state = stateOf(coverage);
+  const blocked = !carrySlotObj || state === 'invalid' || state === 'partial';
+  for (const s of slotData) {
+    s.state = stateOf(s.coverage);
+    if (blocked) {
+      s.layers = { effectiveIndex:null };
+      s.soloLayers = { effectiveIndex:null };
+    }
+  }
+  const comparisonKey = blocked ? null : JSON.stringify([catalog.manifest.revision,catalog.manifest.release,
+    team.teamMode,carrySlotObj.char.id,enemy,slotData.map(s => s.char ? s.estimated : null)]);
   return {
+    state, coverage, integrity, blocked, comparisonKey,
     enemy,
     teamMode: team.teamMode || 'hypercarry',
     slots: slotData,

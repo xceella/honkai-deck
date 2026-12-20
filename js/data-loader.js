@@ -1,5 +1,6 @@
 export const REVISION = '03907e798b46f9eb109a1f882055cdf49ce3d374';
-export const RELEASE = 28;
+export const RELEASE = 29;
+export const CONTRACT = 4;
 const DATA_BASES = [
   'https://raw.githubusercontent.com/Mar-7th/StarRailRes/' + REVISION + '/',
   'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@' + REVISION + '/'
@@ -25,41 +26,15 @@ export function bindImageFallbacks(root = document) {
   });
 }
 
-async function fetchWithTimeout(url, timeoutMs = 12000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-export async function fetchCatalogJson(relativePath) {
-  // Somente respostas válidas, indexadas pelo SHA integral. A conta permanece no localStorage.
-  const key = DATA_BASES[0] + relativePath;
-  const cache = globalThis.caches && await caches.open('honkai-deck-sr-' + REVISION).catch(() => null);
-  const cached = await cache?.match(key);
-  if (cached) return cached.json();
-  let lastErr;
-  for (const base of DATA_BASES) {
-    try {
-      const result = await fetchWithTimeout(base + relativePath, 20000);
-      if (cache) await cache.put(key,Response.json(result)).catch(() => undefined);
-      return result;
-    } catch (err) {
-      lastErr = err;
-    }
-  }
-  throw new Error(relativePath + ' — ' + lastErr?.message);
-}
-
-export async function loadLocalJson(path) {
+export async function loadLocalJson(path, digest) {
   const res = await fetch(path + '?v=' + RELEASE, { cache: 'no-cache' });
   if (!res.ok) throw new Error('Falha ao ler ' + path + ' (' + res.status + ')');
-  return res.json();
+  if (!digest) return res.json();
+  const bytes = await res.arrayBuffer();
+  const hash = await crypto.subtle.digest('SHA-256',bytes);
+  const actual = Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+  if (actual !== digest) throw new Error('Hash divergente em ' + path);
+  return JSON.parse(new TextDecoder().decode(bytes));
 }
 
 export function loadAccountData() {

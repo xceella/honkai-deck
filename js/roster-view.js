@@ -1,11 +1,11 @@
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=28';
-import { loadCatalog } from './catalog-resolver.js?v=28';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=29';
+import { loadCatalog } from './catalog-resolver.js?v=29';
 import {
   cleanGameMarkup,
   escapeHtml,
   formatParameterizedDesc,
   highlightGameText
-} from './text-format.js?v=28';
+} from './text-format.js?v=29';
 
 const PAGE_SIZE = 35;
 
@@ -746,10 +746,10 @@ export function createRosterController({
         <div class="char-drawer-hero">
           <img class="char-drawer-art" src="${getAssetUrl(char.preview || char.icon)}" data-fallback="${getAssetUrl(char.icon, true)}" alt="${escapeHtml(char.displayName)}" />
           <div class="char-stats-grid">
-            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${Math.floor(char.stats80.hp)}</strong></div>
-            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${Math.floor(char.stats80.atk)}</strong></div>
-            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${Math.floor(char.stats80.def)}</strong></div>
-            <div class="stat-pill"><span>VEL Base</span><strong>${Math.floor(char.stats80.spd)}</strong></div>
+            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${char.stats80.hp.toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></div>
+            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${char.stats80.atk.toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></div>
+            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${char.stats80.def.toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></div>
+            <div class="stat-pill"><span>VEL Base</span><strong>${char.stats80.spd.toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></div>
             <div class="stat-pill"><span>Energia</span><strong>${char.maxSp || '0 (contador)'}</strong></div>
             <div class="stat-pill"><span>Elemento</span><strong style="font-size:0.86rem;">${escapeHtml(elObj?.name || char.element)}</strong></div>
           </div>

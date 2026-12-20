@@ -1,57 +1,58 @@
-const CACHE_NAME = 'honkai-deck-v28';
-const STATIC_ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './css/styles.css?v=28',
-  './css/extras.css?v=28',
-  './css/hsr-gradients.css?v=28',
-  './css/planner.css?v=28',
-  './css/planner-float.css?v=28',
-  './js/app.js?v=28',
-  './js/starfield.js?v=28',
-  './js/data-loader.js?v=28',
-  './js/text-format.js?v=28',
-  './js/relics-view.js?v=28',
-  './js/cones-view.js?v=28',
-  './js/roster-view.js?v=28',
-  './js/planner-engine.js?v=28',
-  './js/planner-view.js?v=28',
-  './js/engine-contract.js?v=28',
-  './js/catalog-resolver.js?v=28',
-  './js/coverage.js?v=28',
-  './data/manifest.json?v=28',
-  './data/relic_rules.json?v=28',
-  './data/cone_rules.json?v=28',
-  './data/signature_cones.json?v=28',
-  './data/character_rules.json?v=28',
-  './data/pros_cons_1.json?v=28',
-  './data/pros_cons_2.json?v=28',
-  './assets/icon.svg'
-];
+// O gerador fixa o hash do manifesto. Cada instalação usa um cache por conteúdo.
+const RELEASE = 29;
+const REVISION = '03907e798b46f9eb109a1f882055cdf49ce3d374';
+const MANIFEST_HASH = '498f5f5645556bdfcfd4f4208aca0f91fa6945baf310049cc60ecc4a650ca480';
+const CACHE_NAME = 'honkai-deck-v'+RELEASE+'-'+MANIFEST_HASH;
+const assetURL = file => './'+file+(/^(js|css|data)\//.test(file)?'?v='+RELEASE:'');
 
-// O worker anterior continua atendendo suas abas até o fechamento.
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(STATIC_ASSETS.map(path => new Request(path, {cache:'reload'})));
-    const manifest = await (await cache.match('./data/manifest.json?v=28')).json();
-    if (manifest.release !== 28 || manifest.revision !== '03907e798b46f9eb109a1f882055cdf49ce3d374')
-      throw new Error('Pacote incompatível');
-  })());
-});
+async function verified(file,expected) {
+  const response = await fetch(assetURL(file),{cache:'no-store'});
+  if (!response.ok || response.redirected) throw new Error('Falha em '+file);
+  const bytes = await response.clone().arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256',bytes);
+  const actual = Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+  if (actual!==expected) throw new Error('Hash inválido '+file);
+  return response;
+}
 
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => /^honkai-deck-v\d+$/.test(key) && key !== CACHE_NAME)
-    .map(key => caches.delete(key)))));
-});
+async function prepare() {
+  const path = 'data/manifest.json';
+  const response = await verified(path,MANIFEST_HASH);
+  const manifest = await response.clone().json();
+  if(manifest.revision!==REVISION || manifest.release!==RELEASE || manifest.contract!==4)
+    throw new Error('Revisão incompatível');
+  const cache = await caches.open(CACHE_NAME);
+  // A instalação só conclui depois de todas as respostas validadas e gravadas.
+  await Promise.all(Object.entries(manifest.files).map(async ([file,digest])=>{
+    const asset = await verified(file,digest);
+    if(file==='data/catalog.json') {
+      const data=await asset.clone().json();
+      if(data.revision!==REVISION || data.contract!==manifest.contract || data.release!==RELEASE)
+        throw new Error('Projeção incompatível');
+    }
+    await cache.put(assetURL(file),asset);
+  }));
+  await cache.put(assetURL(path),response);
+}
+self.addEventListener('install', event=>event.waitUntil(prepare()));
 
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
-  const key = event.request.mode === 'navigate' ? './index.html' : event.request;
-  event.respondWith(caches.open(CACHE_NAME).then(async cache =>
-    (await cache.match(key)) ?? fetch(event.request)));
+// Sem skipWaiting. Nunca apagar o cache de um worker anterior durante a instalação.
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  const cache = await caches.open(CACHE_NAME);
+  const manifest = await (await cache.match(assetURL('data/manifest.json'))).json();
+  for (const file of Object.keys(manifest.files))
+    if (!await cache.match(assetURL(file))) throw new Error('Pacote incompleto');
+  // Guarda o último pacote íntegro para diagnóstico e reversão.
+  const previous = (await caches.keys()).filter(k=>/^honkai-deck-v\d+(?:-[a-f0-9]{64})?$/.test(k) && k!==CACHE_NAME);
+  for (const name of previous.slice(0,-1)) await caches.delete(name);
+})()));
+
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET' || !req.url.startsWith(self.registration.scope)) return;
+  const relative = req.url.slice(self.registration.scope.length);
+  if(req.mode!=='navigate' && !/^(?:js|css|assets|data)\//.test(relative) && !relative.startsWith('manifest.webmanifest')) return;
+  const key = req.mode==='navigate' ? './index.html' : req;
+  event.respondWith(caches.open(CACHE_NAME).then(async cache=>
+    (await cache.match(key)) ?? new Response('Arquivo fora da revisão ativa',{status:503})));
 });

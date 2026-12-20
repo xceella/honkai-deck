@@ -3,63 +3,77 @@ import { execFileSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolveCatalog, readCatalog, assertIntegrity, TABLES, LOCAL } from '../js/catalog-resolver.js';
-import { ENGINE, ID, EX_MATERIAL, COUNTERS, NOVAFLARE } from '../js/engine-contract.js?v=28';
-import { evaluateTeam, createDefaultTeam } from '../js/planner-engine.js';
+import { ENGINE, ID, EX_MATERIAL, COUNTERS, NOVAFLARE } from '../js/engine-contract.js?v=29';
+import { evaluateTeam, createDefaultTeam, buildFlags } from '../js/planner-engine.js';
 import { formatParameterizedDesc, highlightGameText } from '../js/text-format.js';
-import { REVISION, RELEASE } from '../js/data-loader.js?v=28';
+import { REVISION, RELEASE } from '../js/data-loader.js?v=29';
 import { regressions } from './regressions.mjs';
+
+import { upstream, unique, artifacts, project, assertProjection } from './build-catalog.mjs';
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const read = path => readFile(path,'utf8');
 
-// Tokenize strings before parsing the document. Escaped aliases must collide too.
-function unique(text, file) {
-  const stack = [];
-  for (const match of text.matchAll(/"(?:\\.|[^"\\])*"|[{}]/g)) {
-    const token = match[0];
-    if (token === '{') stack.push(new Set());
-    else if (token === '}') stack.pop();
-    else if (/^\s*:/.test(text.slice(match.index+token.length))) {
-      const key = JSON.parse(token);
-      assert(!stack.at(-1).has(key),file + ' chave duplicada: ' + key);
-      stack.at(-1).add(key);
-    }
-  }
-  return JSON.parse(text);
-}
 assert.throws(()=>unique('{"a":{"b":1,"\\u0062":2}}','negativo'),/duplicada/);
 
 const js = (await readdir('js')).filter(f=>f.endsWith('.js')).map(f=>'js/'+f);
-for (const path of [...js,'sw.js','scripts/verify-1to1.mjs','scripts/regressions.mjs'])
+const scripts = (await readdir('scripts')).filter(f=>f.endsWith('.mjs')).map(f=>'scripts/'+f);
+for (const path of [...js,'sw.js',...scripts])
   execFileSync(process.execPath,['--check',path],{stdio:'inherit'});
-console.log('OK node --check: '+js.length+' módulos, sw.js e 2 scripts');
+console.log('OK node --check: '+js.length+' módulos, sw.js e '+scripts.length+' scripts');
 
 const files = (await readdir('data')).filter(f=>f.endsWith('.json'));
 for (const f of files) unique(await read('data/'+f),f);
 unique(await read('manifest.webmanifest'),'manifest.webmanifest');
 console.log('OK chaves únicas: '+files.length+' JSONs locais e manifest.webmanifest • negativo Unicode');
 
-async function remote(key) {
-  if (process.env.SR_FIXTURE_DIR && !process.env.CI)
-    return unique(await read(process.env.SR_FIXTURE_DIR+'/'+key+'.json'),key);
-  let error;
-  for (const base of ['https://raw.githubusercontent.com/Mar-7th/StarRailRes/'+REVISION,
-    'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@'+REVISION]) {
-    let text;
-    try {
-      const response = await fetch(base+'/index_new/pt/'+key+'.json',{signal:AbortSignal.timeout(30000)});
-      if (!response.ok) throw new Error(key+' HTTP '+response.status);
-      text = await response.text();
-    } catch (err) { error = err; continue; }
-    return unique(text,key);
-  }
-  throw error;
+const raw=await upstream();
+const local=Object.fromEntries(await Promise.all(LOCAL.map(async k=>[k,unique(await read('data/'+k+'.json'),k)])));
+const expected = await artifacts(raw);
+const projection = project(raw);
+const actual = await read('data/catalog.json');
+assertProjection(actual,projection);
+assert.throws(()=>assertProjection(actual.replace(REVISION,'drift'),projection),/Drift/);
+for(const [path,content] of Object.entries(expected)) assert(await read(path)===content,'Drift em '+path);
+const load = async path=>JSON.parse(await read(path));
+const catalog=await readCatalog(load);
+console.log('OK projeção determinística e '+Object.keys(local.manifest.files).length+' hashes • negativo de drift');
+for (const c of catalog.cones) {
+  assert.deepEqual(c.params,raw.light_cone_ranks[c.id].params);
+  assert.deepEqual(c.properties,raw.light_cone_ranks[c.id].properties);
 }
-const raw = Object.fromEntries(await Promise.all(TABLES.map(async k=>[k,await remote(k)])));
-const local = Object.fromEntries(await Promise.all(LOCAL.map(async k=>[k,unique(await read('data/'+k+'.json'),k)])));
-const catalog = resolveCatalog(raw,local);
+for (const set of catalog.sets) assert.deepEqual(set.properties,raw.relic_sets[set.id].properties);
+for(const [items,promotions] of [[catalog.characters,raw.character_promotions],[catalog.cones,raw.light_cone_promotions]]) {
+  for(const item of items) for(const [key,value] of Object.entries(item.stats80)) {
+    const {base,step}=promotions[item.id].values.at(-1)[key];
+    assert.equal(value,base+79*step);
+  }
+}
 console.log('OK fonte '+REVISION+' • '+TABLES.length+' tabelas PT sem chaves duplicadas');
 const rules = catalog.rules;
+const flags=Object.values(rules.characters).map(r=>[r.id,buildFlags(r)]);
+for(const [flag,num,exclude] of [['isHpScaler',16,['1111','1410']],['isCritSupport',4,['1413','1505']]]) {
+  const matching=flags.filter(([,f])=>f[flag]).map(([id])=>id);
+  assert.equal(matching.length,num);
+  for(const id of exclude) assert(!matching.includes(id));
+  console.log('OK '+flag+' '+matching.length+' • '+matching.join(','));
+}
+assert(!Object.hasOwn(catalog.groups,'zzz'));
+function tagsOf(items) {
+  const names=new Map();
+  for(const {tags,id} of items) assert.equal(new Set(tags).size,tags.length,'Tag duplicada em '+id);
+  for(const item of items) for(const tag of item.tags) {
+    const key=tag.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\bem\b/g,'').replace(/[^a-z0-9]/g,'');
+    if(key==='danocritequipe') assert.equal(tag,'Dano CRIT em Equipe');
+    if(names.has(key)) assert.equal(names.get(key),tag,'Grafias equivalentes');
+    names.set(key,tag);
+  }
+}
+const equipment=Object.values({...rules.cones,...rules.sets});
+tagsOf(equipment);
+assert.throws(()=>tagsOf([{tags:['Dano CRIT','dano crit']}]));
+assert.equal(equipment.filter(r=>r.tags.includes('Dano CRIT em Equipe')).length,5);
+console.log('OK tags canônicas • 5 equipamentos, 0 grafias concorrentes, sem zzz');
 const count = x=>Object.keys(x).length;
 console.log('OK identidades 1:1',Object.fromEntries(Object.entries(rules).map(([k,v])=>[k,count(v)])),
   'motor',count(ENGINE),'EX',count(EX_MATERIAL),'Novaflare',NOVAFLARE.size,'contadores',COUNTERS.size);
@@ -103,16 +117,23 @@ negative('elemento inválido',r=>{r.characters['1507'].expectedElement='Ice';});
 negative('Caminho de cone inválido',r=>{r.cones['21032'].expectedPath='Knight';});
 negative('família 124 adulterada',r=>{r.sets['124'].expectedSlotType='planar';});
 negative('assinatura de mesmo Caminho trocada',r=>{r.signatures['1303'].cone=r.signatures['1309'].cone;});
-negative('S3 ausente',r=>{r.cones['21015'].teamEffects[0].values.splice(2,1);});
-const source = p=>raw[p.split('/').pop().split('.')[0]];
-const rulesFile = p=>local[p.split('/').pop().split('.')[0]];
-const failure = async () => {throw new Error('download indisponível');};
-await assert.rejects(readCatalog(source,failure),/indisponível/);
-await assert.rejects(readCatalog(failure,rulesFile),/indisponível/);
+negative('coluna fora de faixa',r=>{r.cones['23052'].columns.verse=99;});
+negative('coluna de outro efeito',r=>{r.cones['23052'].columns.verse=2;});
+negative('stackKey indevida',r=>{r.sets['114'].stackKey='indevida';});
+const cut=structuredClone(projection.tables);
+cut.light_cone_ranks['23034'].params.splice(2,1);
+assert.throws(()=>resolveCatalog(cut,local),/Curva|curva/);
+const badRow=structuredClone(catalog);
+badRow.conesMap.get('23043').params[2].pop();
+assert.equal(evaluateTeam({team:createDefaultTeam(),catalog:badRow}).state,'invalid');
+for (const key of ['cone_rules','catalog']) await assert.rejects(readCatalog(p=>{
+  if(p.endsWith(key+'.json')) throw new Error('download indisponível');
+  return load(p);
+}),/indisponível/);
 assert.equal(evaluateTeam({team:createDefaultTeam(),catalog:null}).blocked,true);
-assert.throws(()=>resolveCatalog(raw,{...local,manifest:{...local.manifest,revision:'master'}}),/Revisão/);
-assert.throws(()=>resolveCatalog(raw,{...local,pros_cons_1:{}}),/pros_cons_1/);
-console.log('OK falhas de JSON local, StarRailRes, pacote ausente ou misturado bloqueiam');
+assert.throws(()=>resolveCatalog(projection.tables,{...local,manifest:{...local.manifest,revision:'master'}}),/Revisão/);
+assert.throws(()=>resolveCatalog(projection.tables,{...local,pros_cons_1:{}}),/pros_cons_1/);
+console.log('OK falhas de JSON, curva sem S3, linha truncada e pacote misturado bloqueiam');
 
 // Strict tag nesting even where a browser would silently repair the fragment.
 const voidTags = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
@@ -173,9 +194,11 @@ function templates(src,file) {
 for (const file of js.filter(x=>x.endsWith('-view.js'))) templates(await read(file),file);
 assert(fragments>30,'Templates não percorridos');
 const sw=await read('sw.js');
-for (const file of js) assert(sw.includes('./'+file+'?v='+RELEASE),'Fora do precache '+file);
-for (const f of files) assert(sw.includes('./data/'+f+'?v='+RELEASE),'Fora do precache '+f);
-assert(sw.includes(REVISION) && sw.includes('honkai-deck-v'+RELEASE));
+for(const file of [...js,...files.filter(f=>f!=='manifest.json').map(f=>'data/'+f)])
+  assert(local.manifest.files[file],'Fora do manifesto '+file);
+assert(sw.includes(REVISION) && sw.includes('RELEASE = '+RELEASE+';'));
+for(const file of ['index.html',...js]) for(const [,v] of (await read(file)).matchAll(/\?v=(\d+)/g))
+  assert.equal(+v,RELEASE,'Release '+file);
 assert.equal((await read('index.html')).match(/class="nav-tab\b/g).length,4);
 let outputs=0;
 function checkOutput(str,id) { html(str,id,true); outputs++; }

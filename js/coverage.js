@@ -1,4 +1,4 @@
-import { ID, EX_MATERIAL } from './engine-contract.js?v=28';
+import { ID, EX_MATERIAL } from './engine-contract.js?v=29';
 
 export const LABELS = {
   covered: 'Coberto', inactive: 'Inativo / Fora do escopo',
@@ -60,19 +60,8 @@ export function inspectSlot(s, catalog) {
     else if (cone.path !== char.path) note(s,cone,'inactive','Caminho incompatível • somente atributos de base');
     else if (!Number.isInteger(slot.superimpose) || slot.superimpose < 1 || slot.superimpose > 5)
       note(s,cone,'invalid','Sobreposição fora de S1–S5');
-    else if (cone.id === ID.wildfire) note(s,cone,'inactive','Proteção e cura fora do índice ofensivo');
-    else if (cone.id === ID.moon) {
-      const branch = ['atkPct','critDmg','err'].indexOf(slot.moonBranch);
-      if (branch < 0) note(s,cone,'partial','Segredo • selecione um dos três efeitos aleatórios');
-      else {
-        const values = cone.params.map(row => 100 * row[branch]);
-        s.coneRule = {...r,stackKey:r.stackKey + '_' + slot.moonBranch,teamEffects:[{stat:slot.moonBranch,values}]};
-        note(s,cone,'covered','Segredo S' + slot.superimpose + ' • ' + ['ATQ','Dano CRIT','Reg. de Energia'][branch]);
-      }
-    } else {
-      note(s,cone,'partial',cone.skillName + ' S' + slot.superimpose + (r ? ' • curva/ativação pendente' : ' • passiva sem regra'));
-      if (r && !r.suspended) s.coneRule = r;
-    }
+    else if (!r) note(s,cone,'partial',cone.skillName+' S'+slot.superimpose+' • passiva sem regra');
+    else s.coneRule = r;
   }
 
   const split = slot.relic2Id && slot.relic1Id !== slot.relic2Id;
@@ -86,10 +75,8 @@ export function inspectSlot(s, catalog) {
       continue;
     }
     const parts = type === 'planar' || split ? '2p' : '4p';
-    note(s,item,'inactive','2p estático • informe a ficha já equipada, sem soma adicional');
-    if (split && type === 'cavern' && (setId === ID.poet || catalog.rules.sets[setId]?.bonus2p)) continue;
-    if (![ID.poet,ID.fleet,ID.lushaka].includes(setId))
-      note(s,item,'partial',parts + (catalog.rules.sets[setId] ? ' • condições ainda não auditadas' : ' • sem regra'));
-    if (setId === ID.lushaka) note(s,item,s.index === 0?'inactive':'covered','2p • concede ATQ ao slot 1 se portador em outra posição');
+    const r = catalog.rules.sets[setId];
+    if (!r) note(s,item,'partial',parts+' • sem regra');
+    else s.setRules.push({item,rule:r,parts});
   }
 }

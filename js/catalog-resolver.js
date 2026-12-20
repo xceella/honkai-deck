@@ -1,6 +1,6 @@
-import { fetchCatalogJson, loadLocalJson, RELEASE, REVISION } from './data-loader.js?v=28';
-import { ENGINE, COUNTERS, NOVAFLARE, SIGNATURES, EX_MATERIAL, BINDINGS } from './engine-contract.js?v=28';
-import { cleanGameMarkup, withoutPlaceholders } from './text-format.js?v=28';
+import { CONTRACT, loadLocalJson, RELEASE, REVISION } from './data-loader.js?v=29';
+import { ENGINE, EQUIPMENT, COUNTERS, NOVAFLARE, SIGNATURES, EX_MATERIAL, BINDINGS } from './engine-contract.js?v=29';
+import { cleanGameMarkup, withoutPlaceholders } from './text-format.js?v=29';
 
 export const TABLES = [
   'characters', 'character_promotions', 'character_skills', 'character_skill_trees', 'character_ranks',
@@ -58,20 +58,16 @@ function buildNormalizedSets(setsObj, relicsObj) {
       icon: rawSet.icon || '',
       type: isPlanar ? 'planar' : 'cavern',
       desc: descList,
-      properties: rawSet.properties, pieces
+      properties: rawSet.properties, numbers:rawSet.numbers, pieces
     });
   }
   return list;
 }
 
 function stats80(promo, character) {
-  const values = promo?.values?.at(-1);
-  const stats = {};
-  for (const key of character ? ['hp','atk','def','spd'] : ['hp','atk','def']) {
-    const stat = values?.[key];
-    if (!Number.isFinite(stat?.base) || !Number.isFinite(stat?.step)) throw new Error('Promoção inválida: ' + key);
-    stats[key] = stat.base + stat.step * 79;
-  }
+  const stats = promo?.stats80;
+  for (const key of character ? ['hp','atk','def','spd'] : ['hp','atk','def'])
+    if (!Number.isFinite(stats?.[key])) throw new Error('Promoção inválida: ' + key);
   return stats;
 }
 
@@ -105,7 +101,7 @@ export function resolveCatalog(raw, local) {
     if (!raw.paths[c.path] || rank?.params?.length !== 5 || !rank.params.every(Array.isArray))
       throw new Error('Cone ou curva inválida ' + c.id);
     return { ...c, numericId: Number(c.id), stats80: stats80(raw.light_cone_promotions[c.id],false),
-      skillName: rank.skill, skillDesc: rank.desc, params: rank.params };
+      skillName: rank.skill, skillDesc: rank.desc, params: rank.params, properties:rank.properties };
   });
   const sets = buildNormalizedSets(raw.relic_sets, raw.relics);
   const catalog = {
@@ -123,7 +119,7 @@ export function resolveCatalog(raw, local) {
 export function verifyEngineIntegrity(catalog) {
   const errors = [];
   const check = (ok, message) => { if (!ok) errors.push(message); };
-  if (catalog?.manifest?.revision !== REVISION || catalog.manifest.release !== RELEASE)
+  if (catalog?.manifest?.revision !== REVISION || catalog.manifest.release !== RELEASE || catalog.manifest.contract !== CONTRACT)
     return { valid:false, errors:['Pacote ausente ou incompatível'] };
   const { raw, rules, charsMap, conesMap, relicsMap } = catalog;
   function identity(id, r, map, kind) {
@@ -135,7 +131,7 @@ export function verifyEngineIntegrity(catalog) {
     for (const [key,val] of Object.entries(expected))
       check(r[key] === val, kind + ' [' + id + '] ' + key + ' divergente');
   }
-  for (const [key,map,count] of [['characters',charsMap,94],['cones',conesMap,15],['sets',relicsMap,17]]) {
+  for (const [key,map,count] of [['characters',charsMap,94],['cones',conesMap,28],['sets',relicsMap,17]]) {
     const entries = Object.entries(rules[key] ?? {});
     check(entries.length === count, 'Inventário de regras divergente: ' + key);
     for (const [id,rule] of entries) {
@@ -144,12 +140,21 @@ export function verifyEngineIntegrity(catalog) {
         check(Boolean(rule.hasZeroMaxEnergy) === COUNTERS.has(id), 'Energia ' + id);
         check(rule.exMaterial === EX_MATERIAL[id], 'EX ' + id);
       }
-      if (key === 'cones') {
-        for (const field of ['selfEffects','targetEffects','teamEffects']) {
-          for (const effect of rule[field] ?? [])
-            check(effect.values?.length === 5 && effect.values.every(Number.isFinite), 'Curva incompleta ' + id);
-        }
-      }
+      if (key === 'characters') continue;
+      const [mechanic,order,stackKey,phase] = EQUIPMENT[id] ?? [];
+      check(!!mechanic && rule.mechanic===mechanic && (rule.stackKey??null)===stackKey &&
+        rule.phase===phase,'Mecânica ou família divergente '+id);
+      const fields = order?.split(' ') ?? [];
+      const cols = Object.entries(rule.columns??{});
+      check(cols.length===fields.filter(k=>k!=='_').length &&
+        cols.every(([k,i])=>Number.isInteger(i) && i>=0 && fields[i]===k && k!=='_'),'Coluna inválida '+id);
+      const item = map.get(id);
+      const rows = key==='cones' ? item?.params : [item?.numbers];
+      const n = key==='cones'?5:rule.expectedSlotType==='cavern'?2:1;
+      check(rows?.length===(key==='cones'?5:1) &&
+        rows.every(row=>row?.length===fields.length && row.every(Number.isFinite)), 'Curva incompleta '+id);
+      check(item?.properties?.length===n && item.properties.every(list=>Array.isArray(list) &&
+        list.every(prop=>prop.type && Number.isFinite(prop.value))), 'Propriedades inválidas '+id);
     }
   }
   check(charsMap.size === 99 && conesMap.size === 172 && relicsMap.size === 64, 'Catálogo incompleto');
@@ -197,11 +202,21 @@ export function assertIntegrity(catalog) {
   if (!status.valid) throw new Error(status.errors.join(' • '));
 }
 
-export async function readCatalog(remote = fetchCatalogJson, local = loadLocalJson) {
-  const read = async (names, load, prefix) => Object.fromEntries(await Promise.all(names.map(async key =>
-    [key,await load(prefix + key + '.json')])));
-  const [data, rules] = await Promise.all([read(TABLES,remote,'index_new/pt/'),read(LOCAL,local,'./data/')]);
-  return resolveCatalog(data,rules);
+export async function readCatalog(load = loadLocalJson) {
+  const manifest = await load('./data/manifest.json');
+  if (manifest?.revision!==REVISION || manifest.release!==RELEASE || manifest.contract!==CONTRACT)
+    throw new Error('Revisão incompatível');
+  const read = async key => {
+    const path = 'data/'+key+'.json';
+    const hash = manifest.files?.[path];
+    if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error('Hash obrigatório ausente '+path);
+    return load('./'+path,hash);
+  };
+  const [projection,entries] = await Promise.all([read('catalog'),
+    Promise.all(LOCAL.filter(k=>k!=='manifest').map(async k=>[k,await read(k)]))]);
+  if (projection?.revision!==REVISION || projection.release!==RELEASE || projection.contract!==CONTRACT)
+    throw new Error('Projeção incompatível');
+  return resolveCatalog(projection.tables,{...Object.fromEntries(entries),manifest});
 }
 
 let current;

@@ -1,217 +1,296 @@
 {
-  "version": "3.0.0",
-  "release": 28,
+  "version": "4.0.0",
+  "release": 29,
   "cones": {
     "21015": {
       "id": "21015",
       "expectedName": "A Determinação Brilha Como Gotas de Suor",
       "expectedPath": "Warlock",
       "expectedSkill": "Olhe Para Trás",
-      "tags": ["Redução de DEF", "Não Acumula"],
-      "stackKey": "lc_pearls_ensnare",
-      "nonStackLabel": "Enredamento (Redução de DEF)",
-      "teamEffects": [
-        {
-          "stat": "defShred",
-          "values": [12, 13, 14, 15, 16]
-        }
-      ],
-      "engineNote": "Aplica Enredamento (-12% a -16% DEF). Dois personagens com este Cone não acumulam a redução de DEF no mesmo alvo."
+      "mechanic": "ensnare",
+      "columns": {"chance":0,"defShred":1,"turns":2},
+      "stackKey": "defShred",
+      "tags": ["Redução de DEF","Não Acumula"],
+      "engineNote": "Enredamento no alvo, uma instância."
     },
     "21023": {
       "id": "21023",
       "expectedName": "Somos Fogo Vivo",
       "expectedPath": "Knight",
       "expectedSkill": "Olhos Lacrimejantes",
-      "tags": ["Redução de dano", "Cura"],
-      "engineNote": "Proteção e cura na abertura. Fora do índice ofensivo."
+      "mechanic": "wildfire",
+      "columns": {"heal":0,"mitigation":1,"turns":2},
+      "tags": ["Redução de dano","Cura"],
+      "engineNote": "Proteção e cura fora do índice ofensivo."
     },
     "21032": {
       "id": "21032",
       "expectedName": "Esculpindo a Lua, Tecendo as Nuvens",
       "expectedPath": "Shaman",
       "expectedSkill": "Segredo",
-      "tags": ["Buff Aleatório Equipe", "Não Acumula"],
-      "stackKey": "lc_carve_moon",
-      "nonStackLabel": "Segredo",
-      "engineNote": "Escolha ATQ, Dano CRIT ou Reg. de Energia. Apenas um ramo ativo por portador. Ramos iguais não acumulam."
+      "mechanic": "moon",
+      "columns": {"atkPct":0,"critDmg":1,"err":2},
+      "stackKey": "moon",
+      "tags": ["Buff Aleatório Equipe","Não Acumula"],
+      "engineNote": "Escolha o resultado de Segredo. Cada tipo acumula uma vez."
     },
     "23011": {
       "id": "23011",
       "expectedName": "Ela Já Fechou Seus Olhos",
       "expectedPath": "Knight",
       "expectedSkill": "Visioscape",
-      "tags": ["PV Máximo", "Dano em Equipe", "Não Acumula"],
-      "stackKey": "lc_she_already_shut_her_eyes",
-      "nonStackLabel": "Ela Já Fechou os Olhos (Dano Equipe)",
-      "teamEffects": [
-        {
-          "stat": "dmgBonus",
-          "values": [9, 10.5, 12, 13.5, 15]
-        }
-      ],
-      "engineNote": "Aumenta o Dano causado por todos os aliados ao reduzir PV. Passiva de equipe não acumulável em duplicidade."
+      "mechanic": "eyes",
+      "columns": {"hpPct":0,"damage":1,"heal":2,"err":3,"turns":4},
+      "tags": ["PV Máximo","Dano em Equipe"],
+      "engineNote": "Dano da equipe após perder PV. Cura por onda fora do índice."
     },
     "23017": {
       "id": "23017",
       "expectedName": "Noite Aterrorizante",
       "expectedPath": "Priest",
       "expectedSkill": "Respirações Profundas",
-      "tags": ["ATQ% em Equipe", "Regeneração de Energia"],
-      "stackKey": "lc_night_of_fright",
-      "nonStackLabel": "Noite de Pavor (ATQ Equipe)",
-      "teamEffects": [
-        {
-          "stat": "atkPct",
-          "values": [12, 14, 16, 18, 20]
-        }
-      ],
-      "engineNote": "Ao curar aliados, aumenta o ATQ em até 5 acúmulos. Efeitos do mesmo cone não acumulam."
+      "mechanic": "fright",
+      "columns": {"err":0,"heal":1,"attack":2,"cap":3,"turns":4},
+      "tags": ["ATQ% em Equipe","Regeneração de Energia"],
+      "engineNote": "ATQ por acúmulo no aliado curado."
     },
     "23019": {
       "id": "23019",
       "expectedName": "Meu Passado no Espelho",
       "expectedPath": "Shaman",
       "expectedSkill": "A Fragrância de Ameixa em Meus Ossos",
-      "tags": ["Dano em Equipe", "Recupera SP", "Não Acumula"],
-      "stackKey": "lc_past_self_in_mirror",
-      "nonStackLabel": "Meu Passado no Espelho (Dano Equipe)",
-      "teamEffects": [
-        {
-          "stat": "dmgBonus",
-          "values": [24, 28, 32, 36, 40]
-        }
-      ],
-      "engineNote": "Concede +24% a +40% de Dano para todos os aliados após a Suprema. Não acumula com outra cópia."
+      "mechanic": "mirror",
+      "columns": {"breakEffect":0,"damage":1,"turns":2,"spThreshold":3,"energy":4},
+      "stackKey": "mirror",
+      "tags": ["Dano em Equipe","Recupera SP","Não Acumula"],
+      "engineNote": "Dano da equipe após a Suprema. Recuperação de recursos fora do índice."
     },
     "23021": {
       "id": "23021",
       "expectedName": "Fuga Terrena",
       "expectedPath": "Shaman",
       "expectedSkill": "Caprichosidade",
-      "tags": ["CRIT em Equipe", "Não Acumula"],
-      "stackKey": "lc_earthly_escapade",
-      "nonStackLabel": "Fuga Terrena (Máscara CRIT)",
-      "teamEffects": [
-        {
-          "stat": "critRate",
-          "values": [10, 11, 12, 13, 14]
-        },
-        {
-          "stat": "critDmg",
-          "values": [28, 35, 42, 49, 56]
-        }
-      ],
-      "engineNote": "Enquanto o portador possui Máscara, todos os aliados recebem +10%–14% Chance de CRIT e +28%–56% Dano CRIT. Não acumula."
+      "mechanic": "mask",
+      "columns": {"critDmg":0,"teamCrit":1,"turns":2,"charges":3,"chance":4,"start":5},
+      "tags": ["CRIT em Equipe"],
+      "engineNote": "Máscara ativa concede CRIT aos demais aliados."
+    },
+    "23024": {
+      "id": "23024",
+      "expectedName": "Ao Longo da Margem Transitória",
+      "expectedPath": "Warlock",
+      "expectedSkill": "Navegante",
+      "mechanic": "mirage",
+      "columns": {"critDmg":0,"damage":1,"ultimate":2},
+      "tags": ["Dano CRIT","Suprema"],
+      "engineNote": "Miragem Fracassada no alvo e parcela de Suprema."
     },
     "23026": {
       "id": "23026",
       "expectedName": "Luzes Noturnas",
       "expectedPath": "Shaman",
       "expectedSkill": "Pacificar",
-      "tags": ["Dano em Equipe", "Energia"],
-      "stackKey": "lc_flowing_nightglow",
-      "nonStackLabel": "Luzes Noturnas Fluentes (Cadenza)",
-      "teamEffects": [
-        {
-          "stat": "dmgBonus",
-          "values": [24, 28, 32, 36, 40]
-        }
-      ],
-      "engineNote": "Ao usar a Suprema, aumenta o Dano causado por toda a equipe em +24% a +40%."
+      "mechanic": "cadence",
+      "columns": {"err":0,"cap":1,"damage":2,"attack":3,"turns":4},
+      "tags": ["Dano em Equipe","Energia"],
+      "engineNote": "Canção concede regeneração. Cadência concede ATQ ao usuário e Dano à equipe."
     },
     "23029": {
       "id": "23029",
       "expectedName": "Aquelas Incontáveis Primaveras",
       "expectedPath": "Warlock",
       "expectedSkill": "Assuntos Mundanos Não Deixam Marcas",
-      "tags": ["Vulnerabilidade", "Não Acumula"],
-      "stackKey": "lc_those_many_springs",
-      "nonStackLabel": "Aquelas Muitas Primaveras (Vulnerabilidade)",
-      "teamEffects": [
-        {
-          "stat": "vuln",
-          "values": [24, 28, 32, 36, 40]
-        }
-      ],
-      "engineNote": "Aplica Sem Defesa/Encurralado aumentando o dano sofrido pelos inimigos em até 24%–40%. Não acumula com outra cópia."
+      "mechanic": "cornered",
+      "columns": {"ehr":0,"chance":1,"exposed":2,"turns":3,"dotChance":4,"cornered":5},
+      "stackKey": "cornered",
+      "tags": ["Vulnerabilidade","Não Acumula"],
+      "engineNote": "Encurralado inclui a Vulnerabilidade de Desprotegido."
     },
     "23034": {
       "id": "23034",
       "expectedName": "Uma Ascensão Aterrada",
       "expectedPath": "Shaman",
       "expectedSkill": "Partindo Outra Vez",
-      "tags": ["Dano Alvo Único", "Gera SP", "Energia"],
-      "engineNote": "Passiva suspensa até validar a curva e as condições na Fase 2.",
-      "suspended": true
+      "mechanic": "hymn",
+      "columns": {"energy":0,"damage":1,"cap":2,"turns":3,"uses":4},
+      "tags": ["Dano Alvo Único","Gera SP","Energia"],
+      "engineNote": "Hino beneficia o alvo selecionado. Energia e pontos ficam fora do índice."
+    },
+    "23036": {
+      "id": "23036",
+      "expectedName": "Tempo Tecido em Ouro",
+      "expectedPath": "Memory",
+      "expectedSkill": "Estabelecimento",
+      "mechanic": "brocade",
+      "columns": {"baseSpeed":0,"cap":1,"basic":2,"critDmg":3},
+      "tags": ["VEL Base","Dano CRIT","Ataque Básico"],
+      "engineNote": "Brocado no usuário e no Memoespírito. Básico adicional no máximo."
+    },
+    "23037": {
+      "id": "23037",
+      "expectedName": "Ao Véu Inalcançável",
+      "expectedPath": "Mage",
+      "expectedSkill": "Jogo Mental",
+      "mechanic": "veil",
+      "columns": {"critRate":0,"energy":2,"damage":3,"turns":4},
+      "tags": ["Chance de CRIT","Dano de Perícia/Suprema"],
+      "engineNote": "Após Suprema, bônus apenas para Perícia e Suprema."
     },
     "23038": {
       "id": "23038",
       "expectedName": "Se o Tempo Fosse Uma Flor",
       "expectedPath": "Shaman",
       "expectedSkill": "Aspiração",
-      "tags": ["Dano CRIT em Equipe", "Não Acumula"],
-      "stackKey": "lc_if_time_were_a_flower",
-      "nonStackLabel": "Se o Tempo Fosse Uma Flor (Dano CRIT Equipe)",
-      "teamEffects": [
-        {
-          "stat": "critDmg",
-          "values": [48, 60, 72, 84, 96]
-        }
-      ],
-      "engineNote": "Concede +48% a +96% de Dano CRIT para toda a equipe. Efeitos do mesmo tipo não podem ser acumulados."
+      "mechanic": "omen",
+      "columns": {"critDmg":0,"energy":1,"turns":2,"teamCrit":3,"startEnergy":4,"startTurns":5},
+      "tags": ["Dano CRIT em Equipe"],
+      "engineNote": "Presságio ativo aumenta o Dano CRIT da equipe."
     },
     "23039": {
       "id": "23039",
       "expectedName": "Chamas de Sangue, Incendeiem o Meu Caminho",
       "expectedPath": "Warrior",
       "expectedSkill": "Vista",
-      "tags": ["PV Máximo", "Dano de Perícia/Suprema", "Consumo de PV"],
-      "selfEffects": [
-        {
-          "stat": "dmgBonus",
-          "values": [60, 70, 80, 90, 100]
-        }
-      ],
-      "engineNote": "Ao consumir mais de 500 PV na Perícia/Suprema, aumenta o Dano causado pelo ataque em +60% (S1) a +100% (S5)."
+      "mechanic": "blood",
+      "columns": {"hpPct":0,"cost":1,"damage":2,"threshold":3,"extra":4,"healing":5},
+      "tags": ["PV Máximo","Dano de Perícia/Suprema","Consumo de PV"],
+      "engineNote": "Só Perícia ou Suprema. Informe o consumo efetivo de PV."
+    },
+    "23040": {
+      "id": "23040",
+      "expectedName": "O Adeus Mais Belo",
+      "expectedPath": "Memory",
+      "expectedSkill": "Gravar",
+      "mechanic": "flower",
+      "columns": {"hpPct":0,"ignore":1,"turns":2,"advance":3},
+      "tags": ["PV Máximo","Ignorar DEF"],
+      "engineNote": "Flor da Morte beneficia o usuário e seu Memoespírito."
+    },
+    "23041": {
+      "id": "23041",
+      "expectedName": "A Vida Forjada em Chamas",
+      "expectedPath": "Mage",
+      "expectedSkill": "Fundir",
+      "mechanic": "forge",
+      "columns": {"shred":1,"damage":2,"turns":3,"energy":4},
+      "stackKey": "forge",
+      "tags": ["Redução de DEF","Dano Alvo Único","Não Acumula"],
+      "engineNote": "Fraqueza implantada pelo usuário e redução de DEF no alvo."
     },
     "23042": {
       "id": "23042",
       "expectedName": "Que o Arco-Íris Permaneça no Céu",
       "expectedPath": "Memory",
       "expectedSkill": "Tolerância",
-      "tags": ["VEL", "Vulnerabilidade", "Não Acumula"],
-      "stackKey": "lc_long_may_rainbows",
-      "nonStackLabel": "Que o Arco-Íris Permaneça no Céu (Vulnerabilidade)",
-      "teamEffects": [
-        {
-          "stat": "vuln",
-          "values": [18, 22.5, 27, 31.5, 36]
-        }
-      ],
-      "engineNote": "Aumenta a VEL do portador e faz inimigos receberem +18%–36% de Dano após o Memoespírito atacar. Não acumula."
+      "mechanic": "rainbow",
+      "columns": {"speed":0,"cost":1,"vulnerability":3,"turns":4,"extra":5},
+      "stackKey": "rainbow",
+      "tags": ["VEL","Vulnerabilidade","Não Acumula"],
+      "engineNote": "Vulnerabilidade após Perícia do Memoespírito. Dano adicional por PV pendente."
     },
     "23043": {
       "id": "23043",
       "expectedName": "Mentiras Dançando ao Vento",
       "expectedPath": "Warlock",
       "expectedSkill": "Enganação",
-      "tags": ["VEL", "Redução de DEF", "Não Acumula"],
-      "stackKey": "lc_lies_dance_on_breeze",
-      "nonStackLabel": "Mentiras Dançam na Brisa (Redução de DEF)",
-      "engineNote": "Passiva suspensa até validar a curva e as condições na Fase 2.",
-      "suspended": true
+      "mechanic": "lies",
+      "columns": {"speed":0,"chance":1,"deceit":2,"turns":3,"stealChance":4,"theft":5,"threshold":6},
+      "stackKey": "lies",
+      "tags": ["VEL","Redução de DEF","Não Acumula"],
+      "engineNote": "Engano e Roubo são independentes. Roubo exige VEL de combate."
+    },
+    "23044": {
+      "id": "23044",
+      "expectedName": "Assim Arde a Alvorada",
+      "expectedPath": "Warrior",
+      "expectedSkill": "Espoliação",
+      "mechanic": "sun",
+      "columns": {"baseSpeed":0,"ignore":1,"damage":2},
+      "tags": ["VEL Base","Ignorar DEF"],
+      "engineNote": "Ignorar DEF próprio e Sol Escaldante."
+    },
+    "23048": {
+      "id": "23048",
+      "expectedName": "Era Gravada pelo Sangue Dourado",
+      "expectedPath": "Shaman",
+      "expectedSkill": "Conquistar",
+      "mechanic": "engraved",
+      "columns": {"attack":0,"sp":2,"damage":3,"turns":4},
+      "tags": ["ATQ%","Perícia"],
+      "engineNote": "Bônus para a Perícia do aliado selecionado."
+    },
+    "23049": {
+      "id": "23049",
+      "expectedName": "Ao Brilho Estelar da Noite Eterna",
+      "expectedPath": "Memory",
+      "expectedSkill": "Sem Sono",
+      "mechanic": "noctis",
+      "columns": {"hpPct":0,"ignore":1,"damage":2,"energy":3},
+      "stackKey": "noctis",
+      "tags": ["PV Máximo","Memoespírito","Não Acumula"],
+      "engineNote": "Noctis beneficia a DEF ignorada pelos Memoespíritos e o dano do portador e seu Memoespírito."
+    },
+    "23050": {
+      "id": "23050",
+      "expectedName": "Nunca Esqueça Sua Chama",
+      "expectedPath": "Warlock",
+      "expectedSkill": "Imolação",
+      "mechanic": "flame",
+      "columns": {"breakEffect":0,"damage":1},
+      "stackKey": "flame",
+      "tags": ["Efeito de Quebra","Dano de Quebra","Não Acumula"],
+      "engineNote": "Dano de Quebra para o usuário e o iniciador ou aliado de maior Efeito de Quebra."
+    },
+    "23051": {
+      "id": "23051",
+      "expectedName": "Ainda que o Caminho Seja Longo",
+      "expectedPath": "Knight",
+      "expectedSkill": "Nova Escama",
+      "mechanic": "fort",
+      "columns": {"attack":0,"damage":1,"extra":2,"turns":3,"heal":4,"bonusHeal":5},
+      "tags": ["ATQ%","Dano em Equipe"],
+      "engineNote": "Reduto beneficia a equipe, com adicional para alvos com invocações."
     },
     "23052": {
       "id": "23052",
       "expectedName": "Instante de Eterno Amor",
       "expectedPath": "Memory",
       "expectedSkill": "Uma Promessa",
-      "tags": ["Vulnerabilidade", "Dano CRIT Equipe", "Não Acumula"],
-      "stackKey": "lc_this_love_forever",
-      "nonStackLabel": "Este Amor, Para Sempre (Aura Cyrene)",
-      "engineNote": "Passiva suspensa até validar a curva e as condições na Fase 2.",
-      "suspended": true
+      "mechanic": "eternal",
+      "columns": {"speed":0,"verse":1,"empty":2,"amplification":3},
+      "tags": ["Vulnerabilidade","Dano CRIT em Equipe"],
+      "engineNote": "A amplificação exige Vazio e Verso simultâneos."
+    },
+    "23059": {
+      "id": "23059",
+      "expectedName": "Reforjado nas Chamas do Inferno",
+      "expectedPath": "Warlock",
+      "expectedSkill": "Têmpera",
+      "mechanic": "purgatory",
+      "columns": {"hpPct":0,"energy":1,"turns":2,"received":3,"own":4},
+      "stackKey": "purgatory",
+      "tags": ["PV Máximo","Dano CRIT recebido","Não Acumula"],
+      "engineNote": "Dano CRIT recebido em Purgatório. Parcela adicional exclusiva do usuário."
+    },
+    "23060": {
+      "id": "23060",
+      "expectedName": "Quando uma Estrela Ilumina o Céu Noturno",
+      "expectedPath": "Mage",
+      "expectedSkill": "Primeiro Desejo",
+      "mechanic": "sail",
+      "columns": {"energy":1,"cap":2,"assist":3,"min":4,"ultimate":5,"ignore":6},
+      "tags": ["Ignorar DEF","Perícia de Assistência","Suprema"],
+      "engineNote": "Ignorar DEF pessoal e Zarpar por categoria de ataque."
+    },
+    "23063": {
+      "id": "23063",
+      "expectedName": "Levanta e Canta",
+      "expectedPath": "Memory",
+      "expectedSkill": "Improvisação",
+      "mechanic": "melody",
+      "columns": {"hpPct":0,"advance":1,"speed":2,"turns":3},
+      "tags": ["PV Máximo","VEL em Equipe"],
+      "engineNote": "Nova Melodia concede VEL à equipe."
     }
   }
 }

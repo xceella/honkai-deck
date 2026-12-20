@@ -1,6 +1,6 @@
 {
   "version": "3.0.0",
-  "release": 28,
+  "release": 29,
   "groups": {
     "chrysos": {
       "label": "Herdeiro de Chrysos",
@@ -11,11 +11,6 @@
       "label": "Parceria • Fate",
       "badge": "Fate",
       "color": "#f87171"
-    },
-    "zzz": {
-      "label": "Parceria • ZZZ",
-      "badge": "ZZZ",
-      "color": "#fbbf24"
     }
   },
   "characters": {

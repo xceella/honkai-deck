@@ -1,6 +1,7 @@
-import { verifyEngineIntegrity } from './catalog-resolver.js?v=28';
-import { ID, BINDINGS } from './engine-contract.js?v=28';
-import { inspectSlot, note, sourceOf, stateOf } from './coverage.js?v=28';
+import { prepareEquipment, applyEquipment } from './equipment.js?v=29';
+import { verifyEngineIntegrity } from './catalog-resolver.js?v=29';
+import { ID, BINDINGS } from './engine-contract.js?v=29';
+import { inspectSlot, note, sourceOf, stateOf } from './coverage.js?v=29';
 
 export const CYRENE_ODES_SUMMARY = {
   [ID.aglaea]: {
@@ -220,6 +221,18 @@ export function createMydeiRealTeam() {
   };
 }
 
+const ownHp = label => label==='PV máximos' || label==='PV perdidos';
+export function buildFlags(rule) {
+  const scales = [...(rule?.scaling || []), ...(rule?.secondaryScaling || [])];
+  const isHpScaler = scales.some(ownHp);
+  const isDefScaler = scales.some((s) => /DEF/i.test(s));
+  const isBreak = scales.some((s) => /Quebra/i.test(s));
+  const isDps = rule?.role === 'DPS' || rule?.role === 'Dano e suporte';
+  const isSupport = rule?.role === 'Suporte' || rule?.role === 'Sustentação';
+  const isCritSupport = isSupport && scales.includes('Dano CRIT');
+  return {isHpScaler,isDefScaler,isBreak,isCritSupport,isDps,isSupport};
+}
+
 export function estimateDefaultBuildStats(char, cone, rule) {
   if (!char) {
     return {
@@ -241,20 +254,14 @@ export function estimateDefaultBuildStats(char, cone, rule) {
   const baseDef = (char.stats80?.def || 400) + (cone?.stats80?.def || 0);
   const baseSpd = char.stats80?.spd || 100;
 
-  const scales = [...(rule?.scaling || []), ...(rule?.secondaryScaling || [])];
-  const isHpScaler = scales.some((s) => /PV/i.test(s));
-  const isDefScaler = scales.some((s) => /DEF/i.test(s));
-  const isBreak = scales.some((s) => /Quebra/i.test(s));
-  const isCritSupport = scales.some((s) => /Dano CRIT/i.test(s));
-  const isDps = rule?.role === 'DPS' || rule?.role === 'Dano e suporte';
-  const isSupport = rule?.role === 'Suporte' || rule?.role === 'Sustentação';
+  const {isHpScaler,isDefScaler,isBreak,isCritSupport,isDps,isSupport} = buildFlags(rule);
   const isSlowBuild = char.id === ID.mydei || char.id === ID.castorice;
 
   return {
-    hp: Math.round(baseHp * (isHpScaler ? 2.45 : 1.35) + 705),
-    atk: Math.round(baseAtk * (isDps && !isHpScaler && !isDefScaler ? 1.85 : 1.25) + 352),
-    def: Math.round(baseDef * (isDefScaler ? 2.4 : 1.15)),
-    spd: isSlowBuild ? baseSpd : Number((baseSpd + (isDps ? 25 : 34)).toFixed(1)),
+    hp: baseHp * (isHpScaler ? 2.45 : 1.35) + 705,
+    atk: baseAtk * (isDps && !isHpScaler && !isDefScaler ? 1.85 : 1.25) + 352,
+    def: baseDef * (isDefScaler ? 2.4 : 1.15),
+    spd: isSlowBuild ? baseSpd : baseSpd + (isDps ? 25 : 34),
     critRate: isDps && !isBreak ? 70 : 15,
     critDmg: isCritSupport ? 210 : isDps && !isBreak ? 160 : 60,
     breakEffect: isBreak ? 200 : 15,
@@ -267,7 +274,7 @@ export function estimateDefaultBuildStats(char, cone, rule) {
 
 function getPrimaryScalingStat(rule) {
   const main = rule?.scaling || [];
-  if (main.some((s) => /PV/i.test(s))) return { key: 'hp', label: 'PV' };
+  if (main.some(ownHp)) return { key: 'hp', label: 'PV' };
   if (main.some((s) => /DEF/i.test(s))) return { key: 'def', label: 'DEF' };
   return { key: 'atk', label: 'ATQ' };
 }
@@ -291,7 +298,7 @@ function createLayerBucket(build) {
     defShred: 0,
     defIgnore: 0,
     vuln: 0,
-    breakVuln: 0,
+    breakVuln: 0, critReceived:0, breakDmg:0, healing:0,
     trueDmg: 0
   };
 }
@@ -338,7 +345,7 @@ function computeEffectiveLayers(combat, primaryStat, enemy) {
   const dmgMult = 1 + combat.dmgBonus / 100;
   const vulnMult = 1 + combat.vuln / 100;
   const effCritRate = Math.min(100, Math.max(0, combat.critRate));
-  const critMult = 1 + (effCritRate / 100) * (combat.critDmg / 100);
+  const critMult = 1 + (effCritRate / 100) * ((combat.critDmg + combat.critReceived) / 100);
   const toughnessMult = isBroken ? 1.0 : 0.9;
   const trueDmgMult = 1 + combat.trueDmg / 100;
 
@@ -347,7 +354,7 @@ function computeEffectiveLayers(combat, primaryStat, enemy) {
 
   return {
     primaryStat,
-    baseStatValue: Math.round(baseStatValue),
+    baseStatValue,
     defShredEff: round1(defShredEff),
     defIgnoreEff: round1(defIgnoreEff),
     totalDefPen: round1(totalDefPen),
@@ -373,52 +380,7 @@ export function getSetBonusSummary(setId, relicRules, relicsMap) {
   if (!setId) return null;
   const set = relicsMap.get(String(setId));
   const rule = relicRules[String(setId)];
-  const lines = [];
-
-  if (rule?.bonus2p) lines.push('2p estático • use a ficha já equipada, sem soma adicional');
-  if (rule?.self2p) {
-    lines.push(
-      `2p próprio: ${Object.entries(rule.self2p)
-        .map(([k, v]) => `+${v}% ${k}`)
-        .join(', ')}`
-    );
-  }
-  if (rule?.team2p) {
-    lines.push(
-      `2p equipe: ${Object.entries(rule.team2p)
-        .map(([k, v]) => `+${v}% ${k}`)
-        .join(', ')}`
-    );
-  }
-  if (rule?.target2p) {
-    lines.push(
-      `2p alvo: ${Object.entries(rule.target2p)
-        .map(([k, v]) => `+${v}% ${k}`)
-        .join(', ')}`
-    );
-  }
-  if (rule?.self4p) {
-    lines.push(
-      `4p próprio: ${Object.entries(rule.self4p)
-        .map(([k, v]) => `+${v}% ${k}`)
-        .join(', ')}`
-    );
-  }
-  if (rule?.team4p) {
-    lines.push(
-      `4p equipe: ${Object.entries(rule.team4p)
-        .map(([k, v]) => `+${v}% ${k}`)
-        .join(', ')}`
-    );
-  }
-  if (rule?.target4p) {
-    lines.push(
-      `4p alvo: ${Object.entries(rule.target4p)
-        .map(([k, v]) => `+${v}% ${k}`)
-        .join(', ')}`
-    );
-  }
-
+  const lines = ['Estáticos de ficha conforme o modo selecionado'];
   return {
     name: set?.name || `Conjunto ${setId}`,
     engineNote: rule?.engineNote || (set?.desc?.[0] || 'Sem regra extra no motor.'),
@@ -434,7 +396,7 @@ export function evaluateTeam({ team, catalog }) {
     coverage:integrity.errors.map(reason => ({source:'Catálogo', state:'invalid',reason}))
   };
   const { charsMap, conesMap, relicsMap, rules, raw } = catalog;
-  const { characters:charRules, sets:relicRules } = rules;
+  const { characters:charRules } = rules;
   const skill = (id, level) => raw.character_skills[id].params[level-1];
   const trace = id => raw.character_skill_trees[id].params[0];
   const carryIndex = Math.min(3, Math.max(0, Number(team.carrySlot) || 0));
@@ -454,6 +416,10 @@ export function evaluateTeam({ team, catalog }) {
     slot.birds ??= 0;
     slot.vibes ??= 0;
     slot.combustion ??= true;
+    slot.sheetMode ??= 'equipped';
+    slot.attackType ??= 'general';
+    slot.hasSummon ??= false;
+    slot.memoActive ??= false;
     slot.eidolon = Number(slot.eidolon);
     slot.superimpose = Number(slot.superimpose);
     const char = slot.charId ? charsMap.get(String(slot.charId)) || null : null;
@@ -482,7 +448,7 @@ export function evaluateTeam({ team, catalog }) {
 
     return {
       index: idx,
-      slot, coverage: [], memoBonuses: {critRate:0,dmgBonus:0},
+      slot, input:{...build}, equipment:[], setRules:[], coverage: [], memoBonuses: {critRate:0,critDmg:0,dmgBonus:0,healing:0,hpPct:0,defIgnore:0},
       estimated: Object.keys(defaults).some(k => slot.stats?.[k] == null),
       char,
       cone,
@@ -491,8 +457,7 @@ export function evaluateTeam({ team, catalog }) {
       primaryStat: getPrimaryScalingStat(rule),
       base: { hp: baseHp, atk: baseAtk, def: baseDef, spd: baseSpd },
       build,
-      solo: createLayerBucket(build),
-      combat: createLayerBucket(build),
+      solo:null, combat:null,
       soloSources: [],
       buffSources: [],
       statSources: createStatSources(),
@@ -501,7 +466,12 @@ export function evaluateTeam({ team, catalog }) {
     };
   });
 
-  for (const s of slotData) inspectSlot(s,catalog);
+  for (const s of slotData) {
+    inspectSlot(s,catalog);
+    if (stateOf(s.coverage)!=='invalid') prepareEquipment(s,slotData);
+    s.solo=createLayerBucket(s.build);
+    s.combat=createLayerBucket(s.build);
+  }
   // Ordem canônica para efetuar somas. Seletores posicionais usam sempre slotData.
   const activeSlots = slotData.filter(s => s.char && stateOf(s.coverage) !== 'invalid')
     .sort((a,b) => a.char.id.localeCompare(b.char.id));
@@ -518,43 +488,20 @@ export function evaluateTeam({ team, catalog }) {
       return;
     }
     if (!value) return;
-    if (stat === 'atkPct') {
-      bucket.atk += Math.round((target.base.atk || target.build.atk * 0.5) * (value / 100));
-    } else if (stat === 'atkFlat') {
-      bucket.atk += Math.round(value);
-    } else if (stat === 'hpPct') {
-      bucket.hp += Math.round((target.base.hp || target.build.hp * 0.5) * (value / 100));
-    } else if (stat === 'hpTotalPct') {
-      bucket.hp += Math.round(bucket.hp * (value / 100));
-    } else if (stat === 'hpFlat') {
-      bucket.hp += Math.round(value);
-    } else if (stat === 'spdPct') {
-      bucket.spd = round2(bucket.spd + target.base.spd * (value / 100));
-    } else if (stat === 'spdFlat') {
-      bucket.spd = round2(bucket.spd + value);
-    } else if (stat === 'critRate') {
-      bucket.critRate = round1(bucket.critRate + value);
-    } else if (stat === 'critDmg') {
-      bucket.critDmg = round1(bucket.critDmg + value);
-    } else if (stat === 'breakEffect') {
-      bucket.breakEffect = round1(bucket.breakEffect + value);
-    } else if (stat === 'err') {
-      bucket.err = round1(bucket.err + value);
-    } else if (stat === 'ehr') {
-      bucket.ehr = round1(bucket.ehr + value);
-    } else if (stat === 'effRes') {
-      bucket.effRes = round1(bucket.effRes + value);
-    } else if (stat === 'dmgBonus') {
-      bucket.dmgBonus = round1(bucket.dmgBonus + value);
-      bucket.elemDmg = round1(bucket.elemDmg + value);
-    } else if (['resPen','resShred','defShred','defIgnore','vuln','breakVuln','trueDmg'].includes(stat)) {
-      bucket[stat] = round1(bucket[stat] + value);
-    }
+    // Mantém os centésimos das curvas e as frações da base até a exibição.
+    const map = {atkPct:'atk',atkFlat:'atk',hpPct:'hp',hpFlat:'hp',hpTotalPct:'hp',
+      spdPct:'spd',spdFlat:'spd'};
+    const key=map[stat] ?? stat;
+    if (!Object.hasOwn(bucket,key)) throw new Error('Atributo sem camada '+stat);
+    const delta=stat==='hpTotalPct' ? bucket.hp*value/100 :
+      stat.endsWith('Pct') ? target.base[key]*value/100 : value;
+    bucket[key]=Number((bucket[key]+delta).toFixed(10));
+    if(stat==='dmgBonus') bucket.elemDmg=bucket.dmgBonus;
   };
 
   const formatEffectText = (stat, value) => {
     if (stat === 'defZero') return 'DEF mantida em 0';
-    const cleanVal = Number(value).toFixed(1).replace('.0', '');
+    const cleanVal = Number(value).toLocaleString('pt-BR',{maximumFractionDigits:4});
     const map = {
       atkPct: `+${cleanVal}% ATQ`,
       atkFlat: `+${Math.round(value)} ATQ`,
@@ -576,6 +523,9 @@ export function evaluateTeam({ team, catalog }) {
       defIgnore: `+${cleanVal}% Ignorar DEF`,
       vuln: `+${cleanVal}% Vulnerabilidade`,
       trueDmg: `+${cleanVal}% Dano Verdadeiro`,
+      healing: `+${cleanVal}% Cura Realizada`,
+      critReceived: `+${cleanVal}% Dano CRIT recebido`,
+      breakDmg: `+${cleanVal}% Dano de Quebra`,
       breakVuln: `+${cleanVal}% Vulnerabilidade a Quebra`
     };
     return map[stat] || String(value);
@@ -636,173 +586,7 @@ export function evaluateTeam({ team, catalog }) {
       ? [carrySlotObj]
       : [];
 
-  // 2. Passivas Próprias (Cones selfEffects, Relíquias 4p self4p, Ornamentos 2p self2p)
-  for (const s of activeSlots) {
-    if (s.slot.coneId) {
-      if (s.coneRule?.selfEffects) {
-        for (const ef of s.coneRule.selfEffects)
-          addSoloBuff(s, ef.stat, ef.values[s.slot.superimpose-1], sourceOf(s.cone) + ' S' + s.slot.superimpose);
-      }
-    }
-    const is4p = s.slot.relic1Id && (!s.slot.relic2Id || s.slot.relic2Id === s.slot.relic1Id);
-    if (is4p) {
-      const item = relicsMap.get(s.slot.relic1Id);
-      const rRule = relicRules[item.id];
-      if (item.id === ID.poet) {
-        const cr = s.build.spd < 95 ? 32 : s.build.spd < 110 ? 20 : 0;
-        if (s.char.path === 'Memory') s.memoBonuses.critRate = cr;
-        note(s,item,cr?'covered':'inactive','4p • VEL da ficha ' + s.build.spd + ' • +' + cr + '% CRIT (inclui Memoespírito)');
-        addSoloBuff(s,'critRate',cr,sourceOf(item) + ' (4p)');
-      } else if (rRule?.self4p) {
-        for (const [stat,val] of Object.entries(rRule.self4p)) addSoloBuff(s,stat,val,sourceOf(item) + ' (4p)');
-      }
-    }
-
-    if (s.slot.planarId) {
-      const pRule = relicRules[String(s.slot.planarId)];
-      const pSet = relicsMap.get(String(s.slot.planarId));
-      if (pRule?.self2p) {
-        Object.entries(pRule.self2p).forEach(([stat, val]) => {
-          addSoloBuff(s, stat, val, `${sourceOf(pSet)} (2p)`);
-        });
-      }
-    }
-  }
-
-  // 3. Detector de Conflitos (stackKey)
-  const coneStackGroups = new Map();
-  const relicStackGroups = new Map();
-
-  for (const s of activeSlots) {
-    if (s.slot.coneId) {
-      const cRule = s.coneRule;
-      if (cRule?.stackKey) {
-        if (!coneStackGroups.has(cRule.stackKey)) coneStackGroups.set(cRule.stackKey, []);
-        coneStackGroups.get(cRule.stackKey).push({
-          slotObj: s,
-          rule: cRule,
-          rank: Math.min(5, Math.max(1, Number(s.slot.superimpose) || 1))
-        });
-      }
-    }
-
-    const is4p = s.slot.relic1Id && (!s.slot.relic2Id || s.slot.relic2Id === s.slot.relic1Id);
-    if (is4p) {
-      const rRule = relicRules[String(s.slot.relic1Id)];
-      if (rRule?.stackKey) {
-        if (!relicStackGroups.has(rRule.stackKey)) relicStackGroups.set(rRule.stackKey, []);
-        relicStackGroups.get(rRule.stackKey).push({ slotObj: s, rule: rRule });
-      }
-    }
-
-    if (s.slot.planarId) {
-      const pRule = relicRules[String(s.slot.planarId)];
-      if (pRule?.stackKey) {
-        if (!relicStackGroups.has(pRule.stackKey)) relicStackGroups.set(pRule.stackKey, []);
-        relicStackGroups.get(pRule.stackKey).push({ slotObj: s, rule: pRule });
-      }
-    }
-  }
-
-  const winningConeSlots = new Set();
-  for (const [key, entries] of coneStackGroups.entries()) {
-    entries.sort((a, b) => b.rank - a.rank);
-    const winner = entries[0];
-    winningConeSlots.add(`${winner.slotObj.index}_${key}`);
-
-    if (entries.length > 1) {
-      const names = entries.map((e) => `${e.slotObj.char.displayName} (S${e.rank})`).join(' e ');
-      conflicts.push({
-        type: 'cone',
-        label: winner.rule.nonStackLabel || 'Cone duplicado',
-        message: `Cone não acumulável: ${winner.rule.nonStackLabel || winner.slotObj.cone?.name} equipado em ${names}. Aplicado apenas ${winner.slotObj.char.displayName} (S${winner.rank}).`
-      });
-    }
-  }
-
-  const winningRelicSlots = new Set();
-  for (const [key, entries] of relicStackGroups.entries()) {
-    const winner = entries[0];
-    winningRelicSlots.add(`${winner.slotObj.index}_${key}`);
-
-    if (entries.length > 1) {
-      const names = entries.map((e) => e.slotObj.char.displayName).join(' e ');
-      conflicts.push({
-        type: 'relic',
-        label: winner.rule.nonStackLabel || 'Conjunto duplicado',
-        message: `Conjunto não acumulável: ${winner.rule.nonStackLabel} equipado em ${names}. Bônus de equipe contado apenas 1x.`
-      });
-    }
-  }
-
-  // 4. Efeitos de Cones de Equipe/Alvo (com nome do portador)
-  for (const s of activeSlots) {
-    if (!s.slot.coneId) continue;
-    const cRule = s.coneRule;
-    if (!cRule) continue;
-
-    const rankIdx = s.slot.superimpose - 1;
-    const canApply = !cRule.stackKey || winningConeSlots.has(`${s.index}_${cRule.stackKey}`);
-    const label = `${sourceOf(s.cone)} S${rankIdx + 1}`;
-
-    if (canApply && Array.isArray(cRule.teamEffects)) {
-      cRule.teamEffects.forEach((ef) => {
-        const val = ef.values[rankIdx];
-        applyToTeam(ef.stat, val, label, sourceOf(s.char));
-      });
-    }
-
-    if (canApply && Array.isArray(cRule.targetEffects)) {
-      cRule.targetEffects.forEach((ef) => {
-        const val = ef.values[rankIdx];
-        targetSlotsForSingleBuff.forEach((t) => addTeamBuff(t, ef.stat, val, label, sourceOf(s.char)));
-      });
-    }
-  }
-
-  // 5. Efeitos de Relíquias 4p / Ornamentos 2p (com nome do portador)
-  for (const s of activeSlots) {
-    const is4p = s.slot.relic1Id && (!s.slot.relic2Id || s.slot.relic2Id === s.slot.relic1Id);
-    if (is4p) {
-      const rRule = relicRules[String(s.slot.relic1Id)];
-      const rSet = relicsMap.get(String(s.slot.relic1Id));
-      if (rRule) {
-        const canApply = !rRule.stackKey || winningRelicSlots.has(`${s.index}_${rRule.stackKey}`);
-        if (canApply && rRule.team4p) {
-          Object.entries(rRule.team4p).forEach(([stat, val]) => {
-            applyToTeam(stat, val, `${sourceOf(rSet)} (4p)`, sourceOf(s.char));
-          });
-        }
-        if (rRule.target4p) {
-          Object.entries(rRule.target4p).forEach(([stat, val]) => {
-            targetSlotsForSingleBuff.forEach((t) =>
-              addTeamBuff(t, stat, val, `${sourceOf(rSet)} (4p)`, sourceOf(s.char))
-            );
-          });
-        }
-      }
-    }
-
-    if (s.slot.planarId) {
-      const pRule = relicRules[String(s.slot.planarId)];
-      const pSet = relicsMap.get(String(s.slot.planarId));
-      if (pRule) {
-        const canApply = !pRule.stackKey || winningRelicSlots.has(`${s.index}_${pRule.stackKey}`);
-        if (pSet.id !== ID.fleet && canApply && pRule.team2p) {
-          Object.entries(pRule.team2p).forEach(([stat, val]) => {
-            applyToTeam(stat, val, `${sourceOf(pSet)} (2p)`, sourceOf(s.char));
-          });
-        }
-        if (pRule.target2p && s.index !== 0 && slotData[0]?.char) {
-          Object.entries(pRule.target2p).forEach(([stat, val]) => {
-            addTeamBuff(slotData[0], stat, val, `${sourceOf(pSet)} (Slot 1)`, sourceOf(s.char));
-          });
-        }
-      }
-    }
-  }
-
-  // 6. Repasses Dinâmicos de Personagens
+  // Bônus diretos dos personagens.
   const teamIds = new Set(activeSlots.map((s) => s.char.id));
   const eruditionCount = activeSlots.filter((s) => s.char.path === 'Mage').length;
   const nihilityCount = activeSlots.filter((s) => s.char.path === 'Warlock').length;
@@ -963,16 +747,13 @@ export function evaluateTeam({ team, catalog }) {
     }
   }
 
+  const afterConversion = applyEquipment(activeSlots,slotData,conflicts,
+    {addSoloBuff,addTeamBuff,formatEffectText});
+
   // 7. Limiares dinâmicos após os bônus diretos. Poetisa usa a ficha pré-batalha.
   for (const s of activeSlots) {
     const name = sourceOf(s.char);
     const id = s.char.id;
-    if (s.slot.planarId === ID.fleet) {
-      const set = relicsMap.get(ID.fleet);
-      const active = s.combat.spd >= 120;
-      note(s,set,active?'covered':'inactive','VEL ' + s.combat.spd + ' • requer 120 para +8% ATQ da equipe');
-      if (active) applyToTeam('atkPct',8,sourceOf(set) + ' (2p)',name);
-    }
     if (id === ID.cyrene) {
       const [limit,perSpeed,cap,bonus] = trace(BINDINGS.cyrene.skill_trees[0]);
       if (s.combat.spd >= limit) {
@@ -1049,12 +830,13 @@ export function evaluateTeam({ team, catalog }) {
     if (bonusHp > 0) addTeamBuff(tribbieSlot, 'hpFlat', bonusHp, 'Zona (+9% PV Time)', sourceOf(tribbieSlot.char));
   }
 
+  afterConversion();
   for (const s of activeSlots) {
     s.soloLayers = computeEffectiveLayers(s.solo, s.primaryStat, enemy);
     s.layers = computeEffectiveLayers(s.combat, s.primaryStat, enemy);
 
-    if (s.char.id === ID.hyacine) {
-      // Hyacine tem 5% base + 100% do Rastro = 105% inevitáveis; só há desperdício real se passar de 105%
+    s.naturalCap = s.char.id===ID.hyacine || s.char.id===ID.cerydra;
+    if (s.naturalCap) {
       s.critCappedNatural = s.combat.critRate >= 100 && s.combat.critRate <= 105.5;
       if (s.combat.critRate > 105.5) {
         pushWarning(
@@ -1191,7 +973,7 @@ export function evaluateTeam({ team, catalog }) {
     }
   }
   const comparisonKey = blocked ? null : JSON.stringify([catalog.manifest.revision,catalog.manifest.release,
-    team.teamMode,carrySlotObj.char.id,enemy,slotData.map(s => s.char ? s.estimated : null)]);
+    team.teamMode,carrySlotObj.char.id,enemy,slotData.map(s => s.char ? [s.estimated,s.slot.sheetMode,s.slot.attackType] : null)]);
   return {
     state, coverage, integrity, blocked, comparisonKey,
     enemy,

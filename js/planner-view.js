@@ -1,15 +1,16 @@
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=28';
-import { loadCatalog } from './catalog-resolver.js?v=28';
-import { ID, EX_MATERIAL } from './engine-contract.js?v=28';
-import { LABELS } from './coverage.js?v=28';
-import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=28';
+import { ATTACKS } from './equipment.js?v=29';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=29';
+import { loadCatalog } from './catalog-resolver.js?v=29';
+import { ID, EX_MATERIAL } from './engine-contract.js?v=29';
+import { LABELS } from './coverage.js?v=29';
+import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=29';
 import {
   createDefaultTeam,
   createEmptySlot,
   createMydeiRealTeam,
   evaluateTeam,
   getSetBonusSummary
-} from './planner-engine.js?v=28';
+} from './planner-engine.js?v=29';
 
 const ELEMENT_CLASS_MAP = {
   Physical: 'hsr-fisico-destaque',
@@ -72,7 +73,7 @@ function resolveCharDisplayName(c, pathName) {
 }
 
 function fmtNum(val) {
-  return Number(val || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  return Number(val || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 }
 
 export function createPlannerController({
@@ -209,7 +210,7 @@ export function createPlannerController({
       statKey === 'critRate' && s.critCappedNatural
         ? '<div class="tip-note">Teto de 100% atingido naturalmente (5% base + 100% do Rastro). Não invista em substatus de Chance de CRIT.</div>'
         : statKey === 'critRate' && s.combat.critRate > 100.5 && !s.critCappedNatural
-          ? `<div class="tip-note is-warn">⚠ Acima do teto de 100% (+${(s.combat.critRate - (s.char.id === '1409' ? 105 : 100)).toFixed(1)} p.p. desperdiçado).</div>`
+          ? `<div class="tip-note is-warn">⚠ Acima do teto de 100% (+${(s.combat.critRate - (s.naturalCap ? 105 : 100)).toFixed(1)} p.p. desperdiçado).</div>`
           : '';
 
     hoverTipEl.innerHTML = `
@@ -531,7 +532,7 @@ export function createPlannerController({
                   ${owned?.owned ? `<span class="badge-vault has-items">S${owned.superimpose}</span>` : `<span class="star-${c.rarity}" style="font-size:0.7rem;">${c.rarity}★</span>`}
                 </div>
                 <span class="picker-sub">
-                  PV ${c.stats80.hp} • ATQ ${c.stats80.atk} • DEF ${c.stats80.def}
+                  PV ${fmtNum(c.stats80.hp)} • ATQ ${fmtNum(c.stats80.atk)} • DEF ${fmtNum(c.stats80.def)}
                   ${cRule?.stackKey ? ' • ⚠ Não acumula' : ''}
                 </span>
               </div>
@@ -782,7 +783,7 @@ export function createPlannerController({
   }
 
   function renderCardStatRow(s, m) {
-    const buildVal = s.build[m.key];
+    const buildVal = s.slot.sheetMode==='calculated' ? s.input[m.key] : s.build[m.key];
     const combatVal = s.combat[m.key];
     const diff = Number((combatVal - buildVal).toFixed(1));
     const hasGain = diff > 0.05;
@@ -791,7 +792,7 @@ export function createPlannerController({
     const isOvercap =
       m.key === 'critRate' &&
       !isNaturalCap &&
-      (s.char.id === '1409' ? combatVal > 105.5 : combatVal > 100.5);
+      (s.naturalCap ? combatVal > 105.5 : combatVal > 100.5);
     const srcCount = (s.statSources?.[m.key] || []).length;
 
     const valueClass = isOvercap
@@ -804,7 +805,7 @@ export function createPlannerController({
             ? 'has-gain'
             : '';
 
-    const displayCombat = `${Math.round(combatVal * 10) / 10}${m.suffix}`;
+    const displayCombat = `${Number(Number(combatVal).toFixed(2))}${m.suffix}`;
 
     return `
       <div
@@ -823,7 +824,7 @@ export function createPlannerController({
             class="p-stat-input"
             data-slot="${s.index}"
             data-stat="${m.key}"
-            value="${Number(buildVal)}"
+            value="${Number(Number(buildVal).toFixed(4))}"
             step="${m.step}"
             aria-label="${m.label} na ficha"
           />
@@ -855,8 +856,23 @@ export function createPlannerController({
       controls.push(selector('Gerou Vibrações','robinTarget',[['','Escolher'],[-1,'Ninguém'],
         ...slots.filter(t=>t.char && t!==s).map(t=>[t.index,t.char.displayName])]));
     }
-    if (s.cone?.id === ID.moon && s.cone.path === char.path)
-      controls.push(selector('Segredo','moonBranch',[['','Escolher'],['atkPct','ATQ'],['critDmg','Dano CRIT'],['err','Reg. de Energia']]));
+    controls.push(selector('Ficha','sheetMode',[['equipped','Já equipada'],['calculated','Somar estáticos']]));
+    controls.push(selector('Ataque','attackType',Object.entries(ATTACKS)));
+    if (char.path==='Memory') controls.push(toggle('Memoespírito em campo','memoActive'));
+    if (slots.some(t=>t.coneRule?.mechanic==='fort')) controls.push(toggle('Possui invocação','hasSummon'));
+    for (const entry of s.equipment) {
+      for (const {key,label,options} of entry.controls??[]) {
+        const selected=String(entry.config[key]??'');
+        controls.push(`<label>${escapeHtml(label)}
+          <select class="p-mini-select" data-gear="${entry.item.id}" data-field="${key}" data-index="${s.index}">
+            <option value="">Escolher</option>
+            ${Object.entries(options).map(([v,name])=>`<option value="${v}" ${selected===v?'selected':''}>${escapeHtml(name)}</option>`).join('')}
+          </select></label>`);
+      }
+    }
+    controls.push(`<small class="muted">${slot.sheetMode==='calculated'
+      ? 'Informe a ficha sem bônus estáticos de equipamentos. Inclua a base do cone.'
+      : 'Informe a ficha já equipada. Atributos estimados recebem os estáticos uma vez.'}</small>`);
     return `<section class="p-integrity">
       <details>
         <summary><span class="p-state is-${s.state}">${LABELS[s.state]}</span>
@@ -1002,7 +1018,7 @@ export function createPlannerController({
             <div class="p-stats-box">
               <div class="p-stats-head">
                 <span>Atributo (passe p/ origem)</span>
-                <span>Ficha → Prévia</span>
+                <span>${s.slot.sheetMode==='calculated'?'Sem estáticos':'Ficha equipada'} → Prévia</span>
               </div>
               ${rowsMeta.map((m) => renderCardStatRow(s, m)).join('')}
             </div>
@@ -1159,7 +1175,7 @@ export function createPlannerController({
             <div class="layer-pill">
               <span>Fator CRIT</span>
               <strong class="hsr-numero hsr-imaginario-destaque">${L.critMult.toFixed(2)}×</strong>
-              <small>${L.effCritRate}% / ${c.combat.critDmg}%</small>
+              <small>${L.effCritRate}% / ${fmtNum(c.combat.critDmg)}%${c.combat.critReceived ? ` + ${fmtNum(c.combat.critReceived)}% recebido` : ''}</small>
             </div>
             <div class="layer-pill">
               <span>Bônus de Dano</span>
@@ -1445,12 +1461,20 @@ export function createPlannerController({
 
   benchEl?.addEventListener('change', (e) => {
     const team = getActiveTeam();
+    if (e.target.matches('[data-gear]')) {
+      const {gear,field,index}=e.target.dataset;
+      const slot=team.slots[Number(index)];
+      slot.gear={...slot.gear,[gear]:{...slot.gear?.[gear],[field]:e.target.value}};
+      if (gear===ID.moon) slot.moonBranch=e.target.value;
+      saveAndRender();
+      return;
+    }
     if (e.target.matches('[data-scenario]')) {
       const {scenario, index} = e.target.dataset;
       const slot = team.slots[Number(index)];
       const input = e.target;
       if (input.type === 'checkbox') slot[scenario] = input.checked;
-      else if (scenario === 'moonBranch') slot[scenario] = input.value;
+      else if (['sheetMode','attackType'].includes(scenario)) slot[scenario] = input.value;
       else slot[scenario] = input.value === '' ? null : Number(input.value);
       if (scenario === 'field' && input.checked && slot.charId === ID.robinsummeretto) slot.birds = 3;
       if (scenario === 'birds' && slot.birds < 3) slot.field = false;

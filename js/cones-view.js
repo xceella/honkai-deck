@@ -1,6 +1,6 @@
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=28';
-import { loadCatalog } from './catalog-resolver.js?v=28';
-import { escapeHtml, formatParameterizedDesc } from './text-format.js?v=28';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=29';
+import { loadCatalog } from './catalog-resolver.js?v=29';
+import { escapeHtml, formatParameterizedDesc } from './text-format.js?v=29';
 
 const PAGE_SIZE = 36;
 
@@ -187,9 +187,9 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
             <div class="cone-skill-name">${escapeHtml(cone.skillName || 'Habilidade passiva')}</div>
           </div>
           <div class="cone-stats-row">
-            <span>PV <strong>${Math.floor(cone.stats80.hp)}</strong></span>
-            <span>ATQ <strong>${Math.floor(cone.stats80.atk)}</strong></span>
-            <span>DEF <strong>${Math.floor(cone.stats80.def)}</strong></span>
+            <span>PV <strong>${cone.stats80.hp.toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></span>
+            <span>ATQ <strong>${cone.stats80.atk.toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></span>
+            <span>DEF <strong>${cone.stats80.def.toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></span>
           </div>
         </div>
       </button>
@@ -315,9 +315,9 @@ export function createConesController({ getAccount, persistAccount, openDrawer }
         <div class="cone-drawer-hero">
           <img class="cone-drawer-art" src="${getAssetUrl(cone.preview || cone.icon)}" data-fallback="${getAssetUrl(cone.icon, true)}" alt="${escapeHtml(cone.name)}" />
           <div class="cone-stats-grid">
-            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${Math.floor(cone.stats80.hp)}</strong></div>
-            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${Math.floor(cone.stats80.atk)}</strong></div>
-            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${Math.floor(cone.stats80.def)}</strong></div>
+            <div class="stat-pill"><span>PV (Nv.80)</span><strong>${cone.stats80.hp.toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></div>
+            <div class="stat-pill"><span>ATQ (Nv.80)</span><strong>${cone.stats80.atk.toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></div>
+            <div class="stat-pill"><span>DEF (Nv.80)</span><strong>${cone.stats80.def.toLocaleString('pt-BR',{maximumFractionDigits:2})}</strong></div>
           </div>
         </div>
 

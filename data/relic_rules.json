@@ -1,224 +1,180 @@
 {
-  "version": "3.0.0",
-  "release": 28,
+  "version": "4.0.0",
+  "release": 29,
   "sets": {
     "114": {
       "id": "114",
       "expectedName": "Mensageira Atravessando o Hackerspace",
       "expectedSlotType": "cavern",
-      "tags": ["VEL em Equipe", "Não Acumula"],
-      "stackKey": "relic_messenger_4p",
-      "nonStackLabel": "Mensageiro 4p (+12% VEL em Equipe)",
-      "bonus2p": {
-        "spdPct": 6
-      },
-      "team4p": {
-        "spdPct": 12
-      },
-      "engineNote": "2p: +6% VEL. 4p: Ao usar Suprema em aliado, +12% VEL para toda a equipe por 1 rodada (não acumula com outro portador)."
+      "mechanic": "messenger",
+      "columns": {"speed":0,"turns":1},
+      "phase": "combat",
+      "stackKey": "messenger",
+      "tags": ["VEL em Equipe","Não Acumula"],
+      "engineNote": "Suprema usada em aliado"
     },
     "118": {
       "id": "118",
       "expectedName": "Relojoeiro, Mestre de Maquinações de Sonhos",
       "expectedSlotType": "cavern",
-      "tags": ["Efeito de Quebra Equipe", "Não Acumula"],
-      "stackKey": "relic_watchmaker_4p",
-      "nonStackLabel": "Relojoeiro 4p (+30% Efeito de Quebra)",
-      "bonus2p": {
-        "breakEffect": 16
-      },
-      "team4p": {
-        "breakEffect": 30
-      },
-      "engineNote": "2p: +16% Efeito de Quebra. 4p: Ao usar Suprema em aliado, +30% Efeito de Quebra para toda a equipe (não acumula)."
+      "mechanic": "watchmaker",
+      "columns": {"breakEffect":0,"turns":1},
+      "phase": "combat",
+      "stackKey": "watchmaker",
+      "tags": ["Efeito de Quebra Equipe","Não Acumula"],
+      "engineNote": "Suprema usada em aliado"
     },
     "121": {
       "id": "121",
       "expectedName": "O Ordálio Revivido de Sacerdos",
       "expectedSlotType": "cavern",
-      "tags": ["VEL", "Dano CRIT Alvo Único"],
-      "bonus2p": {
-        "spdPct": 6
-      },
-      "target4p": {
-        "critDmg": 36
-      },
-      "engineNote": "2p: +6% VEL. 4p: Usar Perícia ou Suprema em 1 aliado concede +18% Dano CRIT (acumula até 2x = +36% no alvo)."
+      "mechanic": "sacerdos",
+      "columns": {"critDmg":0,"turns":1,"cap":2},
+      "phase": "combat",
+      "tags": ["VEL","Dano CRIT Alvo Único"],
+      "engineNote": "Acúmulos no aliado-alvo"
     },
     "122": {
       "id": "122",
       "expectedName": "Uma Erudita Perdida na Erudição",
       "expectedSlotType": "cavern",
-      "tags": ["Chance de CRIT", "Dano de Perícia/Suprema"],
-      "bonus2p": {
-        "critRate": 8
-      },
-      "self4p": {
-        "dmgBonus": 45
-      },
-      "engineNote": "2p: +8% Chance de CRIT. 4p: +20% Dano de Perícia/Suprema e +25% extra na próxima Perícia após a Suprema (+45% no pico)."
+      "mechanic": "scholar",
+      "columns": {"damage":0,"extra":1},
+      "phase": "attack",
+      "tags": ["Chance de CRIT","Dano de Perícia/Suprema"],
+      "engineNote": "Perícia ou Suprema, incluindo próxima Perícia"
     },
     "123": {
       "id": "123",
       "expectedName": "Herói da Melodia Triunfante",
       "expectedSlotType": "cavern",
-      "tags": ["ATQ%", "VEL", "Dano CRIT"],
-      "bonus2p": {
-        "atkPct": 12
-      },
-      "self4p": {
-        "spdPct": 6,
-        "critDmg": 30
-      },
-      "engineNote": "2p: +12% ATQ. 4p: Com Memoespírito em campo, +6% VEL e +30% Dano CRIT para portador e Memoespírito."
+      "mechanic": "hero",
+      "columns": {"speed":0,"critDmg":1,"turns":2},
+      "phase": "combat",
+      "tags": ["ATQ%","VEL","Dano CRIT"],
+      "engineNote": "Memoespírito presente e ataque recente"
     },
     "124": {
       "id": "124",
       "expectedName": "Poetisa do Colapso Enlutada",
       "expectedSlotType": "cavern",
-      "tags": ["Dano Quântico", "Chance de CRIT em Combate"],
-      "engineNote": "Antes da batalha, com VEL abaixo de 95 ganha 32% CRIT. De 95 a menos de 110 ganha 20%. Inclui o Memoespírito."
+      "mechanic": "poet",
+      "columns": {"slow":0,"low":1,"high":2,"critRate":3,"maxCrit":4},
+      "phase": "pre-battle",
+      "tags": ["Dano Quântico","Chance de CRIT em Combate"],
+      "engineNote": "VEL da ficha equipada, inclui Memoespírito"
     },
     "125": {
       "id": "125",
       "expectedName": "Deusa Guerreira do Sol e do Trovão",
       "expectedSlotType": "cavern",
-      "tags": ["VEL", "Cura", "Dano CRIT Equipe", "Não Acumula"],
-      "stackKey": "relic_warrior_goddess_4p",
-      "nonStackLabel": "Deusa Guerreira 4p (+15% Dano CRIT Equipe)",
-      "bonus2p": {
-        "spdPct": 6
-      },
-      "self4p": {
-        "spdPct": 6
-      },
-      "team4p": {
-        "critDmg": 15
-      },
-      "engineNote": "2p: +6% VEL. 4p: Ao curar aliados, concede +6% VEL ao portador e +15% Dano CRIT para toda a equipe (não acumula)."
+      "mechanic": "goddess",
+      "columns": {"turns":0,"speed":1,"critDmg":2},
+      "phase": "combat",
+      "stackKey": "goddess",
+      "tags": ["VEL","Cura","Dano CRIT em Equipe","Não Acumula"],
+      "engineNote": "Chuva Suave após curar outro aliado"
     },
     "127": {
       "id": "127",
       "expectedName": "Portador da Reconstrução do Mundo",
       "expectedSlotType": "cavern",
-      "tags": ["PV Máximo", "Dano em Equipe", "Memoespírito"],
-      "bonus2p": {
-        "critRate": 8
-      },
-      "self4p": {
-        "hpPct": 24
-      },
-      "team4p": {
-        "dmgBonus": 15
-      },
-      "engineNote": "2p: +8% Chance de CRIT. 4p: Com Memoespírito em campo após Básico/Perícia, +24% PV Máximo próprio e +15% Dano para toda a equipe."
+      "mechanic": "world",
+      "columns": {"hpPct":0,"damage":1},
+      "phase": "combat",
+      "tags": ["PV Máximo","Dano em Equipe","Memoespírito"],
+      "engineNote": "Básico ou Perícia com Memoespírito"
     },
     "128": {
       "id": "128",
       "expectedName": "Ermitão Envolto em Si Mesmo",
       "expectedSlotType": "cavern",
-      "tags": ["Escudo", "Dano CRIT Equipe"],
-      "team4p": {
-        "critDmg": 15
-      },
-      "engineNote": "4p: Quando um aliado possui Escudo fornecido pelo portador, concede +15% Dano CRIT ao aliado."
+      "mechanic": "hermit",
+      "columns": {"shield":0,"critDmg":1},
+      "phase": "combat",
+      "tags": ["Escudo","Dano CRIT em Equipe"],
+      "engineNote": "Aliados protegidos pelo escudo do usuário"
     },
     "302": {
       "id": "302",
       "expectedName": "Frota dos Eternos",
       "expectedSlotType": "planar",
-      "tags": ["PV%", "ATQ% em Equipe"],
-      "bonus2p": {
-        "hpPct": 12
-      },
-      "team2p": {
-        "atkPct": 8
-      },
-      "engineNote": "2p: +12% PV Máximo. Com 120+ VEL, concede +8% ATQ para todos os aliados (acumula entre portadores)."
+      "mechanic": "fleet",
+      "columns": {"hpPct":0,"threshold":1,"attack":2},
+      "phase": "combat",
+      "tags": ["PV%","ATQ% em Equipe"],
+      "engineNote": "VEL do usuário"
     },
     "306": {
       "id": "306",
       "expectedName": "Salsotto Inerte",
       "expectedSlotType": "planar",
-      "tags": ["Chance de CRIT", "Ataque Extra/Suprema"],
-      "bonus2p": {
-        "critRate": 8
-      },
-      "self2p": {
-        "dmgBonus": 15
-      },
-      "engineNote": "2p: +8% Chance de CRIT. Com 50%+ Chance de CRIT, +15% Dano de Suprema e Ataque Extra."
+      "mechanic": "salsotto",
+      "columns": {"critRate":0,"threshold":1,"damage":2},
+      "phase": "combat",
+      "tags": ["Chance de CRIT","Ataque Extra/Suprema"],
+      "engineNote": "CRIT atual e Ataque Extra ou Suprema"
     },
     "309": {
       "id": "309",
       "expectedName": "Arena Rutilante",
       "expectedSlotType": "planar",
-      "tags": ["Chance de CRIT", "Básico/Perícia"],
-      "bonus2p": {
-        "critRate": 8
-      },
-      "self2p": {
-        "dmgBonus": 20
-      },
-      "engineNote": "2p: +8% Chance de CRIT. Com 70%+ Chance de CRIT, +20% Dano de ATQ Básico e Perícia."
+      "mechanic": "arena",
+      "columns": {"critRate":0,"threshold":1,"damage":2},
+      "phase": "combat",
+      "tags": ["Chance de CRIT","Básico/Perícia"],
+      "engineNote": "CRIT atual e Básico ou Perícia"
     },
     "310": {
       "id": "310",
       "expectedName": "Quilha Quebrada",
       "expectedSlotType": "planar",
-      "tags": ["RES a Efeito", "Dano CRIT em Equipe"],
-      "team2p": {
-        "critDmg": 10
-      },
-      "engineNote": "2p: +10% RES a Efeito. Com 30%+ RES a Efeito, concede +10% Dano CRIT para toda a equipe (acumula)."
+      "mechanic": "keel",
+      "columns": {"effRes":0,"threshold":1,"critDmg":2},
+      "phase": "combat",
+      "tags": ["RES a Efeito","Dano CRIT em Equipe"],
+      "engineNote": "RES a Efeito do usuário"
     },
     "317": {
       "id": "317",
       "expectedName": "Lushaka, os Mares Submersos",
       "expectedSlotType": "planar",
-      "tags": ["Reg. Energia", "ATQ% ao Slot 1"],
-      "target2p": {
-        "atkPct": 12
-      },
-      "engineNote": "2p: +5% Reg. de Energia. Se o portador não for o 1º da formação, aumenta o ATQ do 1º aliado em +12% (acumula)."
+      "mechanic": "lushaka",
+      "columns": {"err":0,"attack":1},
+      "phase": "position",
+      "tags": ["Reg. Energia","ATQ% ao Slot 1"],
+      "engineNote": "Primeiro slot se o usuário estiver em outra posição"
     },
     "319": {
       "id": "319",
       "expectedName": "Domínio Sereno da Coleção de Ossos",
       "expectedSlotType": "planar",
-      "tags": ["PV%", "Dano CRIT"],
-      "bonus2p": {
-        "hpPct": 12
-      },
-      "self2p": {
-        "critDmg": 28
-      },
-      "engineNote": "2p: +12% PV Máximo. Com 5.000+ PV, concede +28% Dano CRIT ao portador e seu Memoespírito."
+      "mechanic": "bones",
+      "columns": {"hpPct":0,"threshold":1,"critDmg":2},
+      "phase": "combat",
+      "tags": ["PV%","Dano CRIT"],
+      "engineNote": "PV máximos, inclui Memoespírito"
     },
     "320": {
       "id": "320",
       "expectedName": "Árvore Gigante da Reflexão Arrebatadora",
       "expectedSlotType": "planar",
-      "tags": ["VEL", "Cura Realizada"],
-      "bonus2p": {
-        "spdPct": 6
-      },
-      "engineNote": "2p: +6% VEL. Com 135/180+ VEL, aumenta a Cura Realizada em +12%/+20%."
+      "mechanic": "tree",
+      "columns": {"speed":0,"low":1,"high":2,"healing":3,"maxHeal":4},
+      "phase": "combat",
+      "tags": ["VEL","Cura Realizada"],
+      "engineNote": "Cura Realizada por VEL, inclui Memoespírito"
     },
     "323": {
       "id": "323",
       "expectedName": "Amphoreus, a Terra Eterna",
       "expectedSlotType": "planar",
-      "tags": ["VEL em Equipe", "Memoespírito", "Não Acumula"],
-      "stackKey": "planar_amphoreus_2p",
-      "nonStackLabel": "Amphoreus, a Terra Eterna (+8% VEL Equipe)",
-      "bonus2p": {
-        "critRate": 8
-      },
-      "team2p": {
-        "spdPct": 8
-      },
-      "engineNote": "2p: +8% Chance de CRIT. Enquanto o Memoespírito está em campo, aumenta a VEL de toda a equipe em +8% (não acumula)."
+      "mechanic": "amphoreus",
+      "columns": {"critRate":0,"speed":1},
+      "phase": "combat",
+      "stackKey": "amphoreus",
+      "tags": ["VEL em Equipe","Memoespírito","Não Acumula"],
+      "engineNote": "Memoespírito do portador presente"
     }
   }
 }

@@ -70,6 +70,24 @@ export function highlightGameText(text = '', charId = '') {
   return applyHighlights(withoutPlaceholders(safe));
 }
 
+// Exceções do texto PT na revisão pinada. Nunca buscar outra linha ou fabricar o quinto valor.
+const missingFifth=new Set(['1140710','1140711']);
+export function classifyDescription(template,params,index,id,table='character_skills') {
+  // As três tabelas parametrizadas desta revisão não contêm HTML de origem.
+  if(/[<>]/.test(template)) return 'malformed';
+  const row=params[index]??[];
+  const source=cleanGameMarkup(template,id);
+  const missing=[];
+  const remainder=source.replace(/#(\d+)\[(i|f\d+)\](%?)/g,(token,col)=>{
+    if(!Number.isFinite(row[Number(col)-1])) missing.push(token);
+    return '';
+  });
+  if(/#\d+|[<>]|\{(?:NICKNAME|[MF]#)/.test(remainder)) return 'malformed';
+  if(!missing.length) return 'complete';
+  return table==='character_skills' && missingFifth.has(id) && row.length===1 &&
+    missing.length===1 && missing[0]==='#5[i]%' ? 'source_incomplete':'malformed';
+}
+
 export function formatParameterizedDesc(template = '', params = [], levelIndex = 0, charId = '', exact = false) {
   const cleaned = cleanGameMarkup(template, charId);
   const safe = escapeHtml(cleaned).replace(/\\n|\n/g, '<br>');

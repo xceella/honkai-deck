@@ -4,10 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolveCatalog, readCatalog, assertIntegrity, TABLES, LOCAL } from '../js/catalog-resolver.js';
-import { ENGINE, ID, EX_MATERIAL, COUNTERS, NOVAFLARE } from '../js/engine-contract.js?v=30';
+import { ENGINE, ID, EX_MATERIAL, COUNTERS, NOVAFLARE } from '../js/engine-contract.js?v=31';
 import { evaluateTeam, createDefaultTeam, buildFlags } from '../js/planner-engine.js';
-import { formatParameterizedDesc, highlightGameText } from '../js/text-format.js';
-import { REVISION, RELEASE } from '../js/data-loader.js?v=30';
+import { classifyDescription, formatParameterizedDesc, highlightGameText } from '../js/text-format.js';
+import { REVISION, RELEASE } from '../js/data-loader.js?v=31';
 import { regressions } from './regressions.mjs';
 
 import { verifyTexts, upstream, unique, artifacts, project, assertProjection } from './build-catalog.mjs';
@@ -223,11 +223,22 @@ for(const file of ['index.html',...js]) for(const [,v] of (await read(file)).mat
   assert.equal(+v,RELEASE,'Release '+file);
 assert.equal((await read('index.html')).match(/class="nav-tab\b/g).length,4);
 let outputs=0;
+const incomplete=new Set();
+assert.equal(classifyDescription('Dano #1[i]%',[[.5]],0,'x'),'complete');
+assert.equal(classifyDescription('Dano #2[f1]%',[[.5]],0,'x'),'malformed');
+assert.equal(classifyDescription('PV #5[i]%',[[.5]],0,'140709'),'malformed');
+assert.equal(classifyDescription('<color=#FFF>erro',[],0,'x'),'malformed');
+assert.throws(()=>html('<span>erro','negativo',true));
+assert.throws(()=>html('#1[i]','negativo',true));
 function checkOutput(str,id) { html(str,id,true); outputs++; }
 for (const table of ['character_skills','character_skill_trees','light_cone_ranks']) {
   for (const row of Object.values(raw[table])) {
-    for (let i=0;i<Math.max(row.params.length,1);i++)
+    for (let i=0;i<Math.max(row.params.length,1);i++) {
+      const status=classifyDescription(row.desc,row.params,i,row.id,table);
+      assert.notEqual(status,'malformed',table+' '+row.id+' nível '+(i+1));
+      if(status==='source_incomplete') incomplete.add(row.id);
       checkOutput(formatParameterizedDesc(row.desc,row.params,i,row.id),row.id);
+    }
   }
 }
 for (const key of ['characters','character_ranks','light_cones','relic_sets','relics','paths','elements']) {
@@ -235,6 +246,8 @@ for (const key of ['characters','character_ranks','light_cones','relic_sets','re
     for(const text of [item.name,...[item.desc].flat()].filter(Boolean)) checkOutput(highlightGameText(text,item.id),item.id);
   }
 }
+assert.deepEqual([...incomplete].sort(),['1140710','1140711']);
+console.log('OK A09 • fonte incompleta em 1140710 e 1140711, coluna 5 ausente • negativos de markup e placeholder');
 console.log('OK index, '+fragments+' fragmentos, '+outputs+' saídas formatadas, 0 vazamentos, precache v'+RELEASE);
 await regressions(catalog);
 console.log('PASS verify-1to1');

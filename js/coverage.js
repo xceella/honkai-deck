@@ -1,4 +1,4 @@
-import { ID, EX_MATERIAL } from './engine-contract.js?v=30';
+import { ID, EX_MATERIAL } from './engine-contract.js?v=31';
 
 export const LABELS = {
   covered: 'Coberto', inactive: 'Inativo / Fora do escopo',
@@ -29,16 +29,6 @@ export function inspectSlot(s, catalog) {
   if (typeof slot.exEidolon !== 'boolean') bad('Flag EX inválida');
   if (slot.exEidolon && !EX_MATERIAL[id]) bad('EX incompatível com este personagem');
   if (rule?.hasZeroMaxEnergy) note(s,char,'inactive','Contador próprio • Energia máxima 0, regeneração desativada');
-  if (id === ID.robinsummeretto) {
-    const limit = 50 + (e >= 2 ? rule.e2.vibesCapIncrease : 0);
-    if (!Number.isInteger(slot.vibes) || slot.vibes < 0 || slot.vibes > limit ||
-        !Number.isInteger(slot.birds) || slot.birds < 0 || slot.birds > 3 || slot.field && slot.birds !== 3)
-      bad('Cenário inválido • 0–' + limit + ' Vibrações, Campo exige 3 pássaros');
-    note(s,char,'covered','Talento • Campo ' + (slot.field?'ativo':'inativo') + ' • ' +
-      slot.vibes + ' Vibrações • ' + slot.birds + ' pássaros');
-    if (e >= 2) note(s,char,'covered','E2 [' + rule.e2.source + '] • +20 no limite e +18% PEN de RES');
-  }
-
   if (slot.coneId) {
     const r = catalog.rules.cones[slot.coneId];
     if (!cone) note(s,{id:slot.coneId,name:'Cone'},'invalid','ID desconhecido');
@@ -63,5 +53,28 @@ export function inspectSlot(s, catalog) {
     const r = catalog.rules.sets[setId];
     if (!r) note(s,item,'partial',parts+' • sem regra');
     else s.setRules.push({item,rule:r,parts});
+  }
+}
+
+export function inspectBirds(s) {
+  const {slot,char,rule,kit}=s;
+  const e=slot.eidolon;
+  const bad=reason=>note(s,char,'invalid',reason);
+  if (char.id === ID.robinsummeretto) {
+    const talent=kit.bySkill['151204'].row;
+    const limit=talent[4]+(e>=2 ? rule.e2.vibesCapIncrease : 0);
+    const {birds,vibes,field}=slot;
+    // Gravi pode ainda não ter sido invocado. Após entrar em Agitação a
+    // contagem regressiva conserva o trio até consumir a última Vibração.
+    const entering=vibes>=talent[6]?3:vibes>=talent[5]?2:1;
+    const validBirds=vibes===0 ? [0] : [...new Set([0,entering,3])];
+    s.birdOptions={limit,validBirds};
+    if(!Number.isInteger(vibes) || vibes<0 || vibes>limit || !validBirds.includes(birds) ||
+       field!==(birds===3) || slot.memoActive!==(birds>0))
+      bad('Vibrações de 0 a '+limit+' • Gravi chama Batera em '+talent[5]+' e Midi em '+talent[6]+
+        '. O trio mantém o Campo até zero. Confira os pássaros e o Memoespírito.');
+    else note(s,char,'covered','[151204 / 1151203] '+(field?'Agitação':'Sem Campo')+
+      ' • '+vibes+' Vibrações • '+birds+' pássaros');
+    if (e >= 2) note(s,char,'covered','Exceção editorial revisada • E2 [' + rule.e2.source + '] • +20 no limite e +18% PEN de RES');
   }
 }

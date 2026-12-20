@@ -1,5 +1,5 @@
 export const REVISION = '03907e798b46f9eb109a1f882055cdf49ce3d374';
-export const RELEASE = 30;
+export const RELEASE = 31;
 export const CONTRACT = 5;
 const DATA_BASES = [
   'https://raw.githubusercontent.com/Mar-7th/StarRailRes/' + REVISION + '/',

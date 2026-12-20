@@ -1,6 +1,6 @@
-import { ID, EX_MATERIAL, ODE } from './engine-contract.js?v=30';
-import { EX_REVIEW } from './ex-review.js?v=30';
-import { note, sourceOf } from './coverage.js?v=30';
+import { ID, EX_MATERIAL, ODE } from './engine-contract.js?v=31';
+import { EX_REVIEW } from './ex-review.js?v=31';
+import { note, sourceOf } from './coverage.js?v=31';
 
 // Limite auditado para o índice de uma ação. Eventos de rotação ficam discriminados.
 export const RANGE = {
@@ -20,6 +20,7 @@ const cases = {
   [ID.phainon]:[['transformed','Khaslana',true],['targeted','Alvo de aliado',true],['protected','Cura ou escudo',false],
     ['returns','Transformações encerradas (até 1)',0,1],['ignition','Ignição Eterna',true],['flames','Chamas Primordiais',12,30]],
   [ID.castorice]:[['halfHp','PV ≥ 50%',true],['losses','Perdas de PV',0,3],['dragonStrike','Garraespectral aprimorada',false],['foeHp','PV do inimigo (%)',100,100]],
+  [ID.mortenaxblade]:[['aboveOneHp','PV atuais acima de 1',true]],
   [ID.tribbie]:[['extras','Ataques Extras recentes',0,3],['primaryHit','Alvo único do Campo (E1)',false]],
   [ID.hyacine]:[['afterRain','Depois da Chuva',true],['loss','Aliado perdeu PV (E2)',false],['heals','Curas para Ikinha',0,3]],
   [ID.cerydra]:[['peerage','Pariato no Carry',false]],
@@ -68,14 +69,13 @@ function row(s,id,tree=false) {
 export function applyCharacters(active, slots, carry, enemy, odes, {addSoloBuff,addTeamBuff,applyGear,formatEffectText}) {
   const count=path=>active.filter(s=>s.char.path===path).length;
   const deferred=[], conversions=[];
-  const aura=(s,k,v,why)=>active.forEach(t=>addTeamBuff(t,k,v,why,sourceOf(s.char)));
+  const aura=(s,k,v,why)=>active.forEach(t=>addTeamBuff(t,k,v,why,sourceOf(s.char),true));
   const hit=(s,t,k,v,why)=>{
     if (!v || !t) return;
     t.attack[k]+=v;
     note(t,s.char,'covered',why+' • só neste ataque • '+formatEffectText(k,v));
   };
-  const convertedUlt=active.some(s=>s.char.id===ID.mortenaxblade && s.slot.eidolon>=2);
-  const follow=t=>t.slot.attackType==='follow' || (convertedUlt && t.slot.attackType==='ult');
+  const follow=t=>t.slot.attackType==='follow' || t.actions.converted;
   const cyrene=active.find(s=>s.char.id===ID.cyrene);
   const recipients=cyrene ? active.filter(t=>t.slot.ode) : [];
   for(const s of active) {
@@ -94,11 +94,9 @@ export function applyCharacters(active, slots, carry, enemy, odes, {addSoloBuff,
       if(id===ID.acheron) {
         if (a==='general') outside('EX • escolha o tipo do ataque');
         else if (q.exProc) {
-          if (a!=='ult') info('EX de Acheron exige cenário de Suprema','invalid');
-          else {
-            s.attack.coefficient=ex.area/100;
-            info('EX • área '+ex.area+'% de ATQ • '+ex.hits+' ricochetes de '+ex.bounce+'% excluídos do alvo individual','covered');
-          }
+          s.attack.coefficient=ex.area/100;
+          s.action={id:'EX-'+id,label:'EX de Acheron • área por alvo, com O Abismo • sem 6 ricochetes de 80%',scope:'area',coefficients:[s.attack.coefficient]};
+          info('Exceção editorial 4.7 • EX em área '+ex.area+'% de ATQ • '+ex.hits+' ricochetes de '+ex.bounce+'% excluídos do alvo individual','covered');
         } else info('EX • sem disparo neste ataque. Frequência e recursos fora do índice');
       } else {
         if(q.exWindow) own('dmgBonus',ex.damage,'EX • janela ativa');
@@ -125,8 +123,10 @@ export function applyCharacters(active, slots, carry, enemy, odes, {addSoloBuff,
           if(e>=4) own('critDmg',30,'E4 • Vingança');
           conversions.push(()=>own('hpFlat',s.preConv.hp*skill(140404)[4],'Vingança • PV da fotografia'));
         }
-        if(q.deicide && (!cyrene || !q.ode || a!=='skill' || !q.vengeance))
-          info('Deicida da Ode exige Perícia, Vingança e Ode recebida','invalid');
+        if(q.deicide) {
+          s.attack.coefficient=skill(140411)[0]+(e>=1 ? .3 : 0);
+          s.action={id:'140411',label:'Deicida da Ode • alvo principal',scope:'primary',coefficients:[s.attack.coefficient]};
+        }
         if(e>=1) info('E1 • +30 p.p. no coeficiente de Deicida, somente nesse golpe');
         break;
       }
@@ -153,7 +153,12 @@ export function applyCharacters(active, slots, carry, enemy, odes, {addSoloBuff,
           team('resShred',pct(skill(140703)[3]),'Reino Perdido');
           team('dmgBonus',pct(skill(1140705)[0]),'Dragão recém-invocado');
         }
-        if(q.dragonStrike && (a!=='skill'||!q.memoActive)) info('Garraespectral exige Perícia e Dragão','invalid');
+        if(q.dragonStrike) {
+          info('Perícia substituída pelo ataque conjunto • PV de Castorice nas duas parcelas','covered');
+          const [,hero,dragon]=skill(140709);
+          if(!(hero>0 && dragon>0)) throw new Error('Coeficientes de Garraespectral indisponíveis');
+          s.action={id:'140709',label:'Garraespectral • Castorice + Dragão por alvo',scope:'joint',coefficients:[hero,dragon]};
+        }
         if(e>=1 && q.dragonStrike) s.attack.independent=q.foeHp<=50?1.4:q.foeHp<=80?1.2:1;
         if(e>=2) info('E2 • avanço, Brotar e custo do Dragão fora do índice');
         break;
@@ -207,7 +212,6 @@ export function applyCharacters(active, slots, carry, enemy, odes, {addSoloBuff,
             case 1141516:
               if(t.slot.deicide && t.slot.vengeance && t.slot.attackType==='skill') {
                 hit(s,t,'critDmg',pct(p[0]),why);
-                t.attack.coefficient=row(t,140411)[0]+(t.slot.eidolon>=1 ? .3 : 0);
                 effect='+'+pct(p[0])+'% Dano CRIT em Deicida';
               }
               break;
@@ -387,13 +391,19 @@ export function applyCharacters(active, slots, carry, enemy, odes, {addSoloBuff,
         const p=skill(131302);
         give(target,'dmgBonus',pct(p[1]+(summon?p[3]:0))+(e>=2?30:0),'Beatificado '+(summon?'com invocação':'sem invocação'));
         give(target,'critRate',pct(skill(131304)[0]),'Talento');
+        if(target.slot.memoActive) {
+          memo(target,'dmgBonus',pct(p[1]+p[3])+(e>=2?30:0));
+          memo(target,'critRate',pct(skill(131304)[0]));
+        }
         if(e>=1) {
           give(target,'defIgnore',16,'E1 • personagem');
           if(summon) memo(target,'defIgnore',40);
         }
         conversions.push(()=>{
           const ult=skill(131303);
-          give(target,'critDmg',s.preConv.critDmg*ult[1]+pct(ult[3]),'Beatificado');
+          const cd=s.preConv.critDmg*ult[1]+pct(ult[3]);
+          give(target,'critDmg',cd,'Beatificado');
+          if(target.slot.memoActive) memo(target,'critDmg',cd);
         });
         break;
       }
@@ -517,7 +527,7 @@ export function applyCharacters(active, slots, carry, enemy, odes, {addSoloBuff,
         }
         if(q.birds) team('vuln',pct(birds[1+q.birds]),'Pássaros');
         if(e>=1) outside('E1 • contagem de dano por turno não modelada');
-        if(e>=2) team('resPen',s.rule.e2.resPen,'E2 • PEN de RES');
+        if(e>=2) team('resPen',s.rule.e2.resPen,'Exceção editorial [151202] • PEN de RES');
         conversions.push(()=>{
           const t=slots[q.robinTarget];
           if(q.robinTarget==null || q.robinTarget==='') outside('Acordes Dissonantes • indique quem gerou Vibrações');

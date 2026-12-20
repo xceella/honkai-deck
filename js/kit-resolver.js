@@ -1,4 +1,4 @@
-import { NOVAFLARE } from './engine-contract.js?v=30';
+import { NOVAFLARE } from './engine-contract.js?v=31';
 
 // Listas revisadas por espaço de nomes. Os ranks novos não constam em char.ranks.
 const enhanced = {
@@ -20,6 +20,12 @@ const shared = {
 
 function requireLink(ok, id) {
   if (!ok) throw new Error('Vínculo de kit inválido ' + id);
+}
+
+export function checkRankLinks(rank) {
+  const refs = rank?.level_up_skills;
+  requireLink(Array.isArray(refs) && refs.every(ref=>typeof ref?.id==='string') && new Set(refs.map(ref => ref.id)).size === refs.length,
+    rank?.id + ' • level_up_skills ausente ou repetido');
 }
 
 export function resolveKit(catalog, id, eidolon = 0, requested) {
@@ -57,6 +63,7 @@ export function resolveKit(catalog, id, eidolon = 0, requested) {
   const kitRanks=rankIds.map((rankId,index)=>{
     const rank=ranks[rankId];
     requireLink(rank?.id===rankId && rank.rank===index+1,rankId);
+    checkRankLinks(rank);
     for(const ref of rank.level_up_skills) {
       requireLink(links.has(ref.id) && Number.isInteger(ref.num) && ref.num>0,rankId+' → '+ref.id);
       if (rank.rank>eidolon) continue;

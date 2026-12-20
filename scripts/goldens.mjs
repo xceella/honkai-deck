@@ -1,21 +1,33 @@
 import assert from 'node:assert/strict';
 import { resolveKit } from '../js/catalog-resolver.js';
-import { NOVAFLARE, ODE } from '../js/engine-contract.js?v=30';
+import { NOVAFLARE, ODE } from '../js/engine-contract.js?v=31';
 import { lineups, expected, team, slot } from './lineups.mjs';
-import { RANGE } from '../js/character-effects.js?v=30';
+import { createHash } from 'node:crypto';
+import { semanticTests } from './semantic-tests.mjs';
+import { ACTIONS } from '../js/action-contract.js?v=31';
+
+// Matriz de aceite revisada, independente dos limites de despacho em produção.
+const EXPECTED_E = {
+  1404:6,8008:6,1306:6,1303:6,
+  1415:5,1403:5,1313:5,
+  1408:3,1407:3,1409:3,1412:3,1309:3,1101:3,1308:3,1507:3,
+  1413:0,1414:0,1402:0,1405:0,1406:0,1410:0,1005:0,1307:0,1217:0,
+  1310:0,1510:0,1512:0,1321:0,1106:0,1218:0,1225:0,1208:0,1401:0
+};
 import { createDefaultTeam, evaluateTeam } from '../js/planner-engine.js';
 
 const close = (x,y) => assert(Math.abs(x-y)<1e-7,x+' != '+y);
 
 export function treeTests(catalog) {
   const kit = (id,e=0,variant) => resolveKit(catalog,id,e,variant);
-  const pending = new Set();
+  const pending = new Set(),levels=[];
   let variants=0, ranks=0;
   for (const {id} of catalog.characters) {
     for (const variant of NOVAFLARE.has(id)?['novaflare','legacy']:['standard']) {
       for(let e=0;e<=6;e++) {
         const k=kit(id,e,variant);
         for(const skill of k.skills) {
+          if(!skill.pending && [0,3,5].includes(e)) levels.push([id,variant,e,skill.id,skill.level].join('/'));
           if(skill.pending) pending.add(skill.id);
           else if(skill.rows) assert.deepEqual(skill.row,skill.params[skill.level-1]);
         }
@@ -29,6 +41,11 @@ export function treeTests(catalog) {
       }
     }
   }
+  // Fotografia independente das árvores e ranks PT, inclusive IDs compartilhados.
+  assert.equal(levels.length,2400);
+  assert.equal(createHash('sha256').update(levels.sort().join('|')).digest('hex'),
+    '5825bd65679e47e981cc58c5e7c8b548c3c28f843781cea4e5a520782927738b','Drift nos níveis E0/E3/E5');
+  console.log('OK A07 • 2.400 níveis E0/E3/E5 conferidos contra referência independente');
   assert.equal(variants,10);
   assert.equal(ranks,60);
   assert.deepEqual([...pending].sort(),["150110","150129","150229","150329","150529","150629","150909","151129","151329","800929","801029"]);
@@ -73,13 +90,16 @@ export function goldens(catalog) {
   const run=t=>evaluateTeam({catalog,team:t});
   const trial=(...slots)=>run(team(...slots));
   const first=(...slots)=>trial(...slots).slots[0];
+  semanticTests(catalog);
   const teams=lineups();
   for(const [label,t] of Object.entries(teams)) {
     const x=run(t);
     assert(!x.blocked,label+JSON.stringify(x.coverage.filter(c=>c.state==='partial'||c.state==='invalid')));
     assert.equal(x.slots.filter(s=>s.state==='covered').length,4);
     assert.equal(x.carry.layers.effectiveIndex,expected[label],label);
-    console.log('OK golden',label,'4/4 •',x.carry.layers.effectiveIndex);
+    const special=['MydeiOde','Castorice','AcheronE0EX','AcheronE2EX'].includes(label);
+    assert.equal(x.metric.kind,special?'action_estimate':'normalized_100');
+    console.log('OK golden',label,'4/4 •',x.metric.kind,x.carry.layers.effectiveIndex,'• solo',x.carry.soloLayers.effectiveIndex);
   }
   const m=slot('1404',{stats:{hp:4500,critRate:5,critDmg:100},attackType:'skill',ode:true});
   for(const e of [0,2,3,5]) {
@@ -151,7 +171,7 @@ export function goldens(catalog) {
     assert.deepEqual(base.carry.combat,ex.carry.combat);
     close(ex.carry.layers.coefficient,3);
     close(ex.carry.attack.resShred,0);
-    assert.equal(ex.comparisonKey,base.comparisonKey);
+    assert.notEqual(ex.comparisonKey,base.comparisonKey);
     const off=slot('1308',{eidolon:e,attackType:'ult'});
     const active={...off,exEidolon:true};
     assert.deepEqual(first(off).layers,first(active).layers);
@@ -164,7 +184,7 @@ export function goldens(catalog) {
   assert.equal(first(slot('1404',{exEidolon:true})).state,'invalid');
   assert.equal(first(slot('1308',{exEidolon:true,exProc:true,attackType:'skill'})).state,'invalid');
   const stale=slot('1308',{exEidolon:false,exProc:true,attackType:'ult'});
-  close(first(stale).attack.resShred,20);
+  assert.equal(first(stale).state,'invalid');
   const blade=slot('1507',{eidolon:2});
   assert.equal(first(blade).state,'partial');
   for(const type of ['ult','follow']) {
@@ -240,14 +260,55 @@ export function goldens(catalog) {
   close(run(teams.Castorice).carry.attack.independent,1.4);
   close(run(teams.Phainon).carry.attack.critDmg,72);
   close(run(teams.Phainon).carry.combat.resPen,30);
-  assert.equal(Object.keys(RANGE).length,33);
+  // Valores por camada, sem reaproveitar as fórmulas ou a tabela do executor.
+  const own=(id,eidolon,q={})=>first(slot(id,{eidolon,...q}));
+  const support=(id,eidolon,q={})=>first(slot('1408'),slot(id,{eidolon,...q}));
+  close(own('1404',2).combat.defIgnore,15);
+  close(own('1404',4).combat.critDmg,130);
+  const deicide=first(slot('1404',{eidolon:3,ode:true,deicide:true,attackType:'skill'}),slot('1415'));
+  close(deicide.attack.coefficient,3.38);
+  close(own('1408',1).combat.critDmg-own('1408',0).combat.critDmg,50);
+  close(own('1408',2).combat.resPen,20);
+  close(own('1408',3).kit.bySkill['140803'].row[0],10.56);
+  close(own('1407',3).combat.resShred,22);
+  close(support('1403',3).combat.vuln,33);
+  close(support('1403',4).combat.defIgnore,18);
+  close(support('1403',5).combat.resPen,26.4);
+  close(support('1409',1).combat.hp-support('1409',0).combat.hp,support('1409',1).base.hp*.5);
+  close(own('1409',2,{loss:true}).combat.spd-own('1409',1,{loss:true}).combat.spd,own('1409',2).base.spd*.3);
+  close(support('1409',3).combat.hp-support('1409',2).combat.hp,support('1409',3).base.hp*.03+67.5);
+  close(support('1412',1).combat.defIgnore,16);
+  close(support('1412',2).combat.dmgBonus,40);
+  close(first(slot('1408',{attackType:'skill'}),slot('1412',{peerage:true,eidolon:3})).attack.critDmg,79.2);
+  close(support('8008',5).combat.trueDmg,36);
+  close(support('1313',3).combat.critDmg-support('1313',0).combat.critDmg,4.4);
+  close(support('1313',5).combat.dmgBonus,63);
+  close(support('1309',1).combat.resPen,24);
+  close(support('1309',2).combat.spd-support('1309',1).combat.spd,support('1309',2).base.spd*.16);
+  close(support('1309',3).combat.atk-own('1408',0).combat.atk,716.4);
+  close(support('1101',2,{acted:true}).combat.spd-support('1101',1).combat.spd,support('1101',2).base.spd*.3);
+  close(support('1101',3).combat.critDmg-support('1101',0).combat.critDmg,2.4);
+  close(support('1306',3).combat.critDmg-support('1306',2).combat.critDmg,6);
+  close(support('1306',5).combat.vuln,32.64);
+  close(support('1306',6).combat.critDmg-support('1306',5).combat.critDmg,30);
+  close(own('1308',1,{attackType:'ult'}).attack.critRate,18);
+  close(own('1308',3).kit.bySkill['130803'].row[5],4.0176);
+  close(support('1303',1).combat.defIgnore,20);
+  close(support('1303',3).combat.resPen,27);
+  close(own('1303',4,{recentBreak:true}).combat.breakEffect-own('1303',3).combat.breakEffect,100);
+  close(support('1303',5).combat.dmgBonus-support('1303',4).combat.dmgBonus,3.2);
+  close(own('1507',3,{attackType:'follow'}).combat.vuln,54);
+  assert.deepEqual(Object.keys(ACTIONS).sort(),Object.keys(EXPECTED_E).sort());
+  assert.equal(Object.keys(EXPECTED_E).length,33);
+  console.log('OK A08 • incrementos e coeficientes individuais em E1–E6');
   let ranks=0;
-  for(const [id,max] of Object.entries(RANGE)) for(let e=0;e<=6;e++) {
+  for(const [id,max] of Object.entries(EXPECTED_E)) for(let e=0;e<=6;e++) {
     const x=first(slot(id,{protocolOff:true,robinTarget:-1,attackType:id==='1507'?'follow':'general',eidolon:e}));
     assert.equal(x.state,e<=max?'covered':'partial',id+' E'+e);
     if(e<=max) ranks++;
   }
-  const other=Object.keys(catalog.rules.characters).filter(id=>!(id in RANGE));
+  assert.equal(ranks,96);
+  const other=Object.keys(catalog.rules.characters).filter(id=>!(id in EXPECTED_E));
   assert.equal(other.length,61);
   for(const id of other) assert.equal(first(slot(id)).state,'partial',id);
   console.log('OK 61 personagens fora do lote em Parcial • kits legados sem fallback');

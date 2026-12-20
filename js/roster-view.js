@@ -1,13 +1,13 @@
-import { EX_REVIEW } from './ex-review.js?v=30';
-import { NOVAFLARE, EX_MATERIAL, ODE } from './engine-contract.js?v=30';
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=30';
-import { loadCatalog, resolveKit } from './catalog-resolver.js?v=30';
+import { EX_REVIEW } from './ex-review.js?v=31';
+import { NOVAFLARE, EX_MATERIAL, ODE } from './engine-contract.js?v=31';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=31';
+import { loadCatalog, resolveKit } from './catalog-resolver.js?v=31';
 import {
   cleanGameMarkup,
   escapeHtml,
-  formatParameterizedDesc,
+  classifyDescription, formatParameterizedDesc,
   highlightGameText
-} from './text-format.js?v=30';
+} from './text-format.js?v=31';
 
 const PAGE_SIZE = 35;
 
@@ -427,9 +427,13 @@ export function createRosterController({
       const kit = resolveKit(sharedCatalog,char.id,Number(ownedEidolon),variant);
       const skillText = skill => {
         if(skill.pending) return 'Parcial • ['+skill.id+'] nível sem vínculo de árvore revisado';
+        const status=classifyDescription(skill.desc,skill.params,skill.level-1,skill.id);
+        const issue=status==='complete'?'':status==='source_incomplete'?
+          '<small>Parcial • limiar de PV ausente nos dados oficiais.</small><br>':
+          '<small>Descrição inválida na fonte.</small><br>';
         const up=skill.boosts.map(b=>' • E'+b.rank+' +'+b.num).join('');
         return `<span class="badge-brain" data-kit-skill="${skill.id}" data-level="${skill.level}">[${skill.id}] Nv. ${skill.level}${up}</span><br>`+
-          formatParameterizedDesc(skill.desc,skill.params,skill.level-1,char.id,true);
+          issue+formatParameterizedDesc(skill.desc,skill.params,skill.level-1,char.id,true);
       };
       const ownedCones = getAccount()?.cones || {};
       const sigOwned = sigConeId ? ownedCones[sigConeId] : null;

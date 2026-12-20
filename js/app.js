@@ -1,14 +1,14 @@
-import { initStarfield } from './starfield.js?v=30';
-import { loadCatalog, refreshCatalog } from './catalog-resolver.js?v=30';
+import { initStarfield } from './starfield.js?v=31';
+import { loadCatalog, refreshCatalog } from './catalog-resolver.js?v=31';
 import {
   bindImageFallbacks,
   loadAccountData,
   saveAccountData
-} from './data-loader.js?v=30';
-import { createRelicsController } from './relics-view.js?v=30';
-import { createConesController } from './cones-view.js?v=30';
-import { createRosterController } from './roster-view.js?v=30';
-import { createPlannerController } from './planner-view.js?v=30';
+} from './data-loader.js?v=31';
+import { createRelicsController } from './relics-view.js?v=31';
+import { createConesController } from './cones-view.js?v=31';
+import { createRosterController } from './roster-view.js?v=31';
+import { createPlannerController } from './planner-view.js?v=31';
 
 let account = loadAccountData();
 

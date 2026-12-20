@@ -1,16 +1,16 @@
-import { ATTACKS } from './equipment.js?v=30';
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=30';
-import { loadCatalog } from './catalog-resolver.js?v=30';
-import { ID, EX_MATERIAL } from './engine-contract.js?v=30';
-import { LABELS } from './coverage.js?v=30';
-import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=30';
+import { ATTACKS } from './equipment.js?v=31';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=31';
+import { loadCatalog } from './catalog-resolver.js?v=31';
+import { ID, EX_MATERIAL } from './engine-contract.js?v=31';
+import { LABELS } from './coverage.js?v=31';
+import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=31';
 import {
   createDefaultTeam,
   createEmptySlot,
   createMydeiRealTeam,
   evaluateTeam,
   getSetBonusSummary
-} from './planner-engine.js?v=30';
+} from './planner-engine.js?v=31';
 
 const ELEMENT_CLASS_MAP = {
   Physical: 'hsr-fisico-destaque',
@@ -849,24 +849,42 @@ export function createPlannerController({
     if (s.rule?.variant==='novaflare') controls.push(selector('Kit','variant',[
       ['','Novaflare (padrão adotado)'],['novaflare','Novaflare'],['legacy','Original • parcial']]));
     for(const [key,label,initial,max] of s.fields??[]) {
+      if(key==='exProc' && !s.actions?.canProc && !slot.exProc) continue;
+      if(key==='deicide' && !s.actions?.canDeicide && !slot.deicide) continue;
+      if(key==='dragonStrike' && slot.memoActive && slot.attackType==='skill') {
+        controls.push('<small>Com o Dragão em campo, a Perícia usa Garraespectral.</small>');
+        continue;
+      }
+      if(key==='dragonStrike' && !slot.dragonStrike) continue;
       if(typeof initial==='boolean') controls.push(toggle(label,key));
       else controls.push(`<label>${escapeHtml(label)}<input class="p-stat-input" data-scenario="${key}"
         type="number" min="0" max="${max}" data-index="${s.index}" value="${Number(slot[key])}"></label>`);
     }
-    if (char.id === ID.mortenaxblade) controls.push(toggle('Campo e Abraço ativos','field'));
+    if (char.id === ID.mortenaxblade) {
+      controls.push(toggle('Campo e Fúria Infinita','field'));
+      if(slot.field && s.chargeLimit) controls.push(selector('Carga','charge',
+        Array.from({length:s.chargeLimit+1},(_,i)=>[i,String(i)])));
+    }
     if (char.id === ID.sam) controls.push(toggle('Combustão Completa','combustion'));
     if (char.id === ID.robinsummeretto) {
-      controls.push(selector('Pássaros','birds',[[0,'0'],[1,'1'],[2,'2'],[3,'3']]));
-      controls.push(toggle('Campo ativo (3 pássaros)','field'));
       controls.push(`<label>Vibrações<input class="p-stat-input" data-scenario="vibes" data-index="${s.index}"
-        type="number" min="0" max="${slot.eidolon>=2?70:50}" value="${Number(slot.vibes)}"></label>`);
+        type="number" min="0" max="${s.birdOptions?.limit??50}" value="${Number(slot.vibes)}"></label>`);
+      const birds=(s.birdOptions?.validBirds??[0]).map(n=>[n,n===3?'3 • Campo ativo / manutenção':String(n)]);
+      if(!birds.some(([n])=>n===slot.birds) || slot.field!==(slot.birds===3) || slot.memoActive!==(slot.birds>0)) {
+        controls.push(`<button type="button" class="btn-chip" data-reset-birds="${s.index}">Retirar pássaros e desativar Campo</button>`);
+      }
+      controls.push(selector('Pássaros','birds',birds));
+      controls.push('<small>Com Gravi, os próximos pássaros chegam em 6 e 12 Vibrações. O trio permanece até zero.</small>');
       controls.push(selector('Gerou Vibrações','robinTarget',[['','Escolher'],[-1,'Ninguém'],
         ...slots.filter(t=>t.char && t!==s).map(t=>[t.index,t.char.displayName])]));
     }
     controls.push(selector('Ficha','sheetMode',[['equipped','Já equipada'],['calculated','Somar estáticos']]));
-    controls.push(selector('Ataque','attackType',Object.entries(ATTACKS)));
-    if (char.path==='Memory') controls.push(toggle('Memoespírito em campo','memoActive'));
-    if (slots.some(t=>t.coneRule?.mechanic==='fort'||t.char?.id===ID.sunday)) controls.push(toggle('Possui invocação','hasSummon'));
+    const attacks=(s.actions?.allowed??['general']).map(k=>[k,ATTACKS[k]]);
+    if(!attacks.some(([k])=>k===slot.attackType)) attacks.unshift(['','Selecione um ataque válido']);
+    controls.push(selector('Ataque','attackType',attacks));
+    if(char.path==='Memory' && char.id!==ID.robinsummeretto) controls.push(toggle('Memoespírito em campo','memoActive'));
+    if(s.actions?.summonSource) controls.push(`<small>${escapeHtml(s.actions.summonSource)}</small>`);
+    else if(slot.hasSummon) controls.push(toggle('Invocação sem fonte • desmarque para corrigir','hasSummon'));
     for (const entry of s.equipment) {
       for (const {key,label,options} of entry.controls??[]) {
         const selected=String(entry.config[key]??'');
@@ -901,6 +919,7 @@ export function createPlannerController({
           return `
             <div class="planner-card planner-card-empty">
               <div class="empty-slot-num">SLOT ${s.index + 1}</div>
+              ${evalResult.slots.length>4?`<button type="button" data-clear-slot="${s.index}">Remover slot excedente</button>`:''}
               <button class="btn-add-slot" data-open-char-picker="${s.index}" type="button">
                 <span class="plus-circle">+</span>
                 <strong>Escolher Personagem</strong>
@@ -1169,13 +1188,15 @@ export function createPlannerController({
               <span class="filter-group-label" style="margin:0;">Camadas Multiplicativas • ${escapeHtml(c.char.displayName)}</span>
               <span class="summary-sub">Inimigo Nv. ${evalResult.enemy.level} • ${evalResult.enemy.res}% RES • ${evalResult.enemy.broken ? 'Quebrado' : 'Intacto'}</span>
             </div>
-            <div class="index-badge">
-              <span>Índice Efetivo (100% mult.)</span>
+            <div class="index-badge" data-metric="${c.metric.kind}">
+              <span>${c.metric.kind==='normalized_100'?c.metric.label:'Estimativa de golpe'}</span>
               <strong class="hsr-numero ${elCls}">${fmtNum(L.effectiveIndex)}</strong>
-              <small>+${teamGainPct.toFixed(0)}% vs. solo</small>
+              <small>${teamGainPct>0?'+':''}${teamGainPct.toFixed(0)}% vs. solo</small>
             </div>
           </div>
 
+          ${c.metric.kind==='action_estimate'?`<p class="summary-sub">${escapeHtml(c.metric.label)} • ${c.metric.coefficients.map(k=>fmtNum(k*100)+'%').join(' + ')} • referência solo da mesma ação</p>`:''}
+          ${L.parts?`<p class="summary-sub">Castorice ${fmtNum(L.parts[0].effectiveIndex)} • Dragão ${fmtNum(L.parts[1].effectiveIndex)} (${fmtNum(L.parts[1].critDmg)}% Dano CRIT, ${fmtNum(L.parts[1].totalDefPen)}% DEF ignorada ou reduzida). Camadas abaixo de Castorice.</p>`:''}
           ${compareHtml}
 
           <div class="layers-grid layers-grid-4">
@@ -1440,11 +1461,22 @@ export function createPlannerController({
       saveAndRender();
       return;
     }
+    const resetBirds=e.target.closest('[data-reset-birds]');
+    if(resetBirds) {
+      const slot=getActiveTeam().slots[Number(resetBirds.dataset.resetBirds)];
+      Object.assign(slot,{birds:0,field:false,memoActive:false});
+      saveAndRender();
+      return;
+    }
     const clearBtn = e.target.closest('[data-clear-slot]');
     if (clearBtn) {
       const idx = Number(clearBtn.dataset.clearSlot);
       const team = getActiveTeam();
-      team.slots[idx] = createEmptySlot();
+      if(team.slots.length>4) {
+        team.slots.splice(idx,1);
+        if(team.carrySlot>idx) team.carrySlot--;
+        else if(team.carrySlot===idx) team.carrySlot=0;
+      } else team.slots[idx] = createEmptySlot();
       if (floatingSlotIdx === idx) floatingSlotIdx = null;
       saveAndRender();
       return;
@@ -1498,13 +1530,28 @@ export function createPlannerController({
       else slot[scenario] = input.value === '' ? null : Number(input.value);
       if (scenario==='robinTarget') slot.robinTargetId=team.slots[slot.robinTarget]?.charId;
       if (scenario==='exEidolon' && !input.checked) slot.exProc=false;
-      if (scenario === 'field' && input.checked && slot.charId === ID.robinsummeretto) slot.birds = 3;
-      if (scenario === 'birds' && slot.birds < 3) slot.field = false;
+      if(scenario==='memoActive' && !slot.memoActive) slot.dragonStrike=false;
+      if(scenario==='aboveOneHp' && !slot.aboveOneHp && ['skill','follow'].includes(slot.attackType)) slot.attackType='general';
+      if(scenario==='attackType') {
+        if(slot.attackType!=='ult') slot.exProc=false;
+        if(slot.attackType!=='skill') {slot.dragonStrike=false;slot.deicide=false;}
+      }
+      if(scenario==='field' && !slot.field && ['skill','follow','ult'].includes(slot.attackType)) slot.attackType='general';
+      if(scenario==='charge' && slot.attackType==='follow' && slot.charge!==lastEvalResult.slots[index].chargeLimit) slot.attackType='general';
+      if(String(slot.charId)===ID.robinsummeretto && ['birds','vibes'].includes(scenario)) {
+        const [,,,,,second,third]=lastEvalResult.slots[index].kit.bySkill['151204'].row;
+        if(!slot.vibes) slot.birds=0;
+        else if(slot.birds && slot.birds!==3) slot.birds=slot.vibes>=third?3:slot.vibes>=second?2:1;
+        slot.field=slot.birds===3;
+        slot.memoActive=slot.birds>0;
+      }
       saveAndRender();
       return;
     }
     if (e.target.matches('[data-slot-eidolon]')) {
-      team.slots[Number(e.target.dataset.slotEidolon)].eidolon = Number(e.target.value) || 0;
+      const target=team.slots[Number(e.target.dataset.slotEidolon)];
+      target.eidolon=Number(e.target.value)||0;
+      if(String(target.charId)===ID.mortenaxblade) delete target.charge;
       saveAndRender();
       return;
     }

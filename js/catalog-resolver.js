@@ -1,8 +1,8 @@
-import { resolveKit } from './kit-resolver.js?v=30';
+import { resolveKit, checkRankLinks } from './kit-resolver.js?v=31';
 export { resolveKit };
-import { CONTRACT, loadLocalJson, RELEASE, REVISION } from './data-loader.js?v=30';
-import { ENGINE, EQUIPMENT, COUNTERS, NOVAFLARE, SIGNATURES, EX_MATERIAL, BINDINGS } from './engine-contract.js?v=30';
-import { cleanGameMarkup, withoutPlaceholders } from './text-format.js?v=30';
+import { CONTRACT, loadLocalJson, RELEASE, REVISION } from './data-loader.js?v=31';
+import { ENGINE, EQUIPMENT, COUNTERS, NOVAFLARE, SIGNATURES, EX_MATERIAL, BINDINGS } from './engine-contract.js?v=31';
+import { cleanGameMarkup, withoutPlaceholders } from './text-format.js?v=31';
 
 export const TABLES = [
   'characters', 'character_promotions', 'character_skills', 'character_skill_trees', 'character_ranks',
@@ -177,6 +177,10 @@ export function verifyEngineIntegrity(catalog) {
     identity(id,r,charsMap,'Assinatura');
     identity(coneId,r.cone,conesMap,'Assinatura');
     check(SIGNATURES[id] === coneId && charsMap.get(id)?.path === conesMap.get(coneId)?.path, 'Vínculo de assinatura ' + id);
+  }
+  for (const rank of Object.values(raw.character_ranks)) {
+    try { checkRankLinks(rank); }
+    catch (err) { errors.push(err.message); }
   }
   const materials = Object.values(raw.items).filter(x => x.sub_type === 'AvatarExRankMaterial');
   check(materials.length === Object.keys(EX_MATERIAL).length, 'Inventário EX divergente');

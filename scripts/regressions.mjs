@@ -72,7 +72,7 @@ export async function regressions(catalog, resolver) {
     assert.equal(h.layers.effectiveIndex,null);
   });
   test('1512 Campo 30, pássaros 0/1/2/3, E2 e ramos de ATQ', () => {
-    const robin = (birds,eidolon=0,vibes=30) => build('1512',100,{birds,vibes,eidolon,field:birds===3,robinTarget:1});
+    const robin = (birds,eidolon=0,vibes=[0,5,6,30][birds]) => build('1512',100,{birds,vibes,eidolon,field:birds===3,robinTarget:1});
     for (const [n,v] of [[0,0],[1,8],[2,12],[3,16]]) {
       const s = first(robin(n),build('1507',100,{field:false}));
       near(s.combat.vuln,v);
@@ -87,7 +87,7 @@ export async function regressions(catalog, resolver) {
     assert.equal(first(robin(3,0,51)).state,'invalid');
   });
   test('Agitação de Robin • bônus pessoal e dos Pássaros, separado da aura', () => {
-    const robin = field => build('1512',100,{field,birds:field?3:2,vibes:30,robinTarget:-1});
+    const robin = field => build('1512',100,{field,birds:field?3:2,vibes:field?30:8,robinTarget:-1});
     const result = simulate(robin(true),build('1507',100,{field:false}));
     near(result.slots[0].combat.dmgBonus,120);
     near(result.slots[0].memoBonuses.dmgBonus,120);
@@ -283,7 +283,7 @@ export async function regressions(catalog, resolver) {
     near(b.combat.dmgBonus,54);
     near(b.memoBonuses.critDmg,54);
     near(b.base.spd,first(build('1402')).base.spd+12);
-    near(run('1510','23037',on,'skill').combat.dmgBonus,60);
+    near(run('1401','23037',on,'skill').combat.dmgBonus,60);
     near(run('1510','23037',on,'basic').combat.dmgBonus,0);
     near(run('1402','23040',on).memoBonuses.defIgnore,30);
     near(run('1510','23041',{state:'both'}).combat.defShred,12);
@@ -291,7 +291,7 @@ export async function regressions(catalog, resolver) {
   });
   test('lote prioritário • 23044, 23048, 23049, 23050, 23051', () => {
     near(first(gear('1008','23044',on)).combat.dmgBonus,60);
-    const pair=simulate(gear('1009','23048',{state:'on',target:1}),build('1510',100,{attackType:'skill'})).slots;
+    const pair=simulate(gear('1009','23048',{state:'on',target:1}),build('1401',100,{attackType:'skill'})).slots;
     near(pair[0].combat.dmgBonus,0);
     near(pair[1].combat.dmgBonus,54);
     const noctis=first(gear('1402','23049',on));
@@ -301,7 +301,7 @@ export async function regressions(catalog, resolver) {
     const flame=simulate(gear('1004','23050',{state:'auto'}),build('1510',100,{stats:{breakEffect:10}}),
       build('1001',100,{stats:{breakEffect:20}})).slots;
     assert.deepEqual(flame.slice(0,3).map(s=>s.combat.breakDmg),[32,0,32]);
-    const fort=simulate(gear('1001','23051',on),build('1510',100,{hasSummon:true})).slots;
+    const fort=simulate(gear('1001','23051',on),build('1402',100,{memoActive:true})).slots;
     near(fort[0].combat.dmgBonus,24);
     near(fort[1].combat.dmgBonus,36);
   });
@@ -335,7 +335,7 @@ export async function regressions(catalog, resolver) {
     }
   });
   test('122, 306, 309 • ataque compatível e CRIT em combate', () => {
-    const run=(id,attackType,critRate,state)=>first(build('1510',100,{
+    const run=(id,attackType,critRate,state)=>first(build(attackType==='follow'?'1005':'1401',100,{
       [id==='122'?'relic1Id':'planarId']:id,attackType,stats:{critRate,elemDmg:0},gear:{[id]:{state}}
     })).combat.dmgBonus;
     for(const id of ['122','306','309']) near(run(id,'general',100),0);
@@ -378,7 +378,7 @@ export async function regressions(catalog, resolver) {
     const a=first(build('1404',100,{planarId:'319',stats:{hp:4000,critDmg:110}}));
     near(a.combat.critDmg,138);
     near(a.preConv.critDmg,110);
-    const b=first(build('1404',100,{planarId:'309',attackType:'basic',stats:{hp:8000,critRate:30,elemDmg:0}}));
+    const b=first(build('1404',100,{planarId:'309',attackType:'skill',stats:{hp:8000,critRate:30,elemDmg:0}}));
     near(b.combat.dmgBonus,20);
     const c=first(build('1507',100,{stats:{critRate:100}}));
     near(c.layers.effCritRate,100);
@@ -396,8 +396,8 @@ export async function regressions(catalog, resolver) {
       const owner={Warrior:'1008',Warlock:'1004',Knight:'1001',Mage:'1003',Shaman:'1009',
         Memory:'1402',Priest:'1105'}[item.expectedPath];
       for(let rank=1;rank<=5;rank++) {
-        const slot=gear(owner,item.id,configs[item.mechanic],rank,{sheetMode:'calculated',attackType:'skill'});
-        const s=first(slot,build('1510',100,{attackType:'skill'}));
+        const slot=gear(owner,item.id,configs[item.mechanic],rank,{sheetMode:'calculated',attackType:owner==='1402'?'basic':'skill'});
+        const s=first(slot,build('1401',100,{attackType:'skill'}));
         const events=s.coverage.filter(x=>x.id===item.id);
         assert(events.length && events.every(x=>x.state==='covered' || x.state==='inactive'),item.id);
         assert(Object.values(s.combat).every(Number.isFinite),item.id);

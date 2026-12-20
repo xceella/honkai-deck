@@ -1,4 +1,5 @@
-import { note, sourceOf } from './coverage.js?v=30';
+import { ID } from './engine-contract.js?v=31';
+import { note, sourceOf } from './coverage.js?v=31';
 
 export const ATTACKS = {
   general:'Geral',basic:'Básico',skill:'Perícia',ult:'Suprema',
@@ -156,7 +157,7 @@ export function applyEquipment(active,slots,conflicts,{addSoloBuff,addTeamBuff,f
       self(stat,value);
       if (inMemory(s)) add(s,stat,value,null,'memo');
     };
-    const team=(stat,value,key=rule.stackKey)=>active.forEach(x=>add(x,stat,value,key));
+    const team=(stat,value,key=rule.stackKey)=>active.forEach(x=>add(x,stat,value,key,'aura'));
     const pct=toPct;
     const count=pending.length;
     switch(k) {
@@ -168,8 +169,8 @@ export function applyEquipment(active,slots,conflicts,{addSoloBuff,addTeamBuff,f
       case 'mirror': if(on) team('dmgBonus',pct(p.damage)); break;
       case 'mask':
         if(on) for(const x of active) if(x!==s) {
-          add(x,'critRate',pct(p.chance));
-          add(x,'critDmg',pct(p.teamCrit));
+          add(x,'critRate',pct(p.chance),rule.stackKey,'aura');
+          add(x,'critDmg',pct(p.teamCrit),rule.stackKey,'aura');
         }
         break;
       case 'cadence':
@@ -228,7 +229,7 @@ export function applyEquipment(active,slots,conflicts,{addSoloBuff,addTeamBuff,f
         self('defIgnore',pct(p.ignore));
         if(on) self('dmgBonus',pct(p.damage));
         break;
-      case 'engraved': if(on && t.slot.attackType==='skill') add(t,'dmgBonus',pct(p.damage)); break;
+      case 'engraved': if(on && t?.slot.attackType==='skill') add(t,'dmgBonus',pct(p.damage)); break;
       case 'noctis':
         if(on) {
           for(const x of active.filter(inMemory)) add(x,'defIgnore',pct(p.ignore),rule.stackKey,'memo');
@@ -246,7 +247,10 @@ export function applyEquipment(active,slots,conflicts,{addSoloBuff,addTeamBuff,f
         break;
       }
       case 'fort':
-        if(on) for(const x of active) add(x,'dmgBonus',pct(p.damage+(x.slot.hasSummon || x.slot.memoActive?p.extra:0)));
+        if(on) for(const x of active) {
+          add(x,'dmgBonus',pct(p.damage+(x.slot.hasSummon || x.slot.memoActive?p.extra:0)));
+          if(x.slot.memoActive) add(x,'dmgBonus',pct(p.damage),rule.stackKey,'memo');
+        }
         break;
       case 'messenger': if(on) team('spdPct',p.speed); break;
       case 'watchmaker': if(on) team('breakEffect',p.breakEffect); break;
@@ -331,10 +335,10 @@ export function applyEquipment(active,slots,conflicts,{addSoloBuff,addTeamBuff,f
         for(const loser of group.slice(1)) loser.status('inactive','Efeito duplicado • não acumula');
         group.length=1;
       }
-      for (const {target,s,scope,stat,value,label,status} of group) {
+      for (const {target,s,scope,stat,value,label,status,key} of group) {
         if(scope==='memo') target.memoBonuses[stat]=precise((target.memoBonuses[stat]??0)+value);
         else if(scope==='solo') addSoloBuff(target,stat,value,label);
-        else addTeamBuff(target,stat,value,label,sourceOf(s.char));
+        else addTeamBuff(target,stat,value,label,sourceOf(s.char),scope==='aura' || (s.char.id===ID.sunday && ['hymn','sacerdos'].includes(key)));
         const dest=scope==='memo'?'Memoespírito de '+target.char.displayName:target.char.displayName;
         status('covered',dest+' • '+formatEffectText(stat,value));
       }

@@ -1,11 +1,11 @@
-import { EX_REVIEW } from '../js/ex-review.js?v=30';
+import { EX_REVIEW } from '../js/ex-review.js?v=31';
 import assert from 'node:assert/strict';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { TABLES, LOCAL, resolveCatalog } from '../js/catalog-resolver.js';
-import { REVISION, RELEASE, CONTRACT } from '../js/data-loader.js?v=30';
+import { REVISION, RELEASE, CONTRACT } from '../js/data-loader.js?v=31';
 
 const read = name => readFile(name,'utf8');
 const hash = body => createHash('sha256').update(body).digest('hex');

@@ -37,7 +37,7 @@ export const expected = {
   "MydeiOde": 1210325,
   "Phainon": 14416,
   "PhainonRobin": 20164,
-  "Castorice": 20965,
+  "Castorice": 19987,
   "AcheronE0": 9442,
   "AcheronE0EX": 23604,
   "AcheronE2": 10491,

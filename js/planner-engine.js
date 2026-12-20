@@ -1,9 +1,10 @@
-import { prepareEquipment, applyEquipment } from './equipment.js?v=30';
-import { verifyEngineIntegrity, resolveKit } from './catalog-resolver.js?v=30';
-import { ID } from './engine-contract.js?v=30';
-import { inspectSlot, note, sourceOf, stateOf } from './coverage.js?v=30';
+import { prepareEquipment, applyEquipment } from './equipment.js?v=31';
+import { verifyEngineIntegrity, resolveKit } from './catalog-resolver.js?v=31';
+import { ID } from './engine-contract.js?v=31';
+import { inspectActions } from './action-contract.js?v=31';
+import { inspectSlot, inspectBirds, note, sourceOf, stateOf } from './coverage.js?v=31';
 
-import { applyCharacters, scenarioFields } from './character-effects.js?v=30';
+import { applyCharacters, scenarioFields } from './character-effects.js?v=31';
 
 const STAT_BUCKET_KEY = {
   hpPct: 'hp',
@@ -322,7 +323,7 @@ function computeEffectiveLayers(combat, primaryStat, enemy, {independent=1,coeff
     effCritRate: round1(effCritRate),
     critMult: round2(critMult),
     toughnessMult,
-    effectiveIndex: Math.round(effectiveIndex)
+    raw:effectiveIndex, effectiveIndex: Math.round(effectiveIndex)
   };
 }
 
@@ -337,6 +338,25 @@ export function getSetBonusSummary(setId, relicRules, relicsMap) {
     lines,
     stackKey: rule?.stackKey || null
   };
+}
+
+// A ficha fora de combate é comum. Bônus dirigidos ao portador não
+// atravessam para o Dragão. Ambos escalam com os PV finais de Castorice.
+function closeAction(s,enemy) {
+  const strike={...s.combat};
+  for(const [key,delta] of Object.entries(s.attack)) if(Object.hasOwn(strike,key)) strike[key]+=delta;
+  if(s.attack.fixedCrit) strike.critRate=s.attack.fixedCrit;
+  const metric=s.action ? {kind:'action_estimate',...s.action} :
+    {kind:'normalized_100',id:s.slot.attackType,scope:'reference',coefficients:[1],label:'Índice Efetivo • base 100%'};
+  const part=(stats,coefficient)=>computeEffectiveLayers(stats,s.primaryStat,enemy,{...s.attack,coefficient});
+  const hero=part(strike,metric.coefficients[0]);
+  if(metric.scope!=='joint') return {metric,layers:hero};
+  const memo={...s.memoBase,hp:s.combat.hp};
+  for(const [stat,bonus] of Object.entries(s.memoBonuses))
+    if(Object.hasOwn(memo,stat) && stat!=='hp') memo[stat]+=bonus;
+  const dragon=part(memo,metric.coefficients[1]);
+  const raw=hero.raw+dragon.raw;
+  return {metric,layers:{...hero,parts:[hero,dragon],raw,effectiveIndex:Math.round(raw)}};
 }
 
 export function evaluateTeam({ team, catalog }) {
@@ -356,7 +376,11 @@ export function evaluateTeam({ team, catalog }) {
   };
 
   // Normalização transitória. Saves antigos continuam exportáveis sem regravação.
-  const slotData = team.slots.map((saved, idx) => {
+  const savedSlots=Array.isArray(team.slots)?team.slots:[];
+  const ids=savedSlots.map(s=>String(s?.charId??'')).filter(Boolean);
+  const teamError=!Array.isArray(team.slots) || savedSlots.length>4 ? 'Equipe inválida • máximo de quatro slots' :
+    new Set(ids).size!==ids.length ? 'Equipe inválida • personagem repetido' : null;
+  const slotData = savedSlots.map((saved, idx) => {
     const slot = { ...createEmptySlot(), ...saved };
     for (const key of ['charId','coneId','relic1Id','relic2Id','planarId'])
       if (slot[key] != null) slot[key] = String(slot[key]);
@@ -371,7 +395,7 @@ export function evaluateTeam({ team, catalog }) {
     slot.sheetMode ??= 'equipped';
     slot.attackType ??= 'general';
     slot.hasSummon ??= false;
-    slot.memoActive ??= [ID.evernight,ID.playergirl4,ID.cyrene,ID.castorice,ID.hyacine].includes(slot.charId);
+    slot.memoActive ??= slot.charId===ID.robinsummeretto ? slot.birds>0 : [ID.evernight,ID.playergirl4,ID.cyrene,ID.castorice,ID.hyacine].includes(slot.charId);
     slot.eidolon = Number(slot.eidolon);
     slot.superimpose = Number(slot.superimpose);
     const char = slot.charId ? charsMap.get(String(slot.charId)) || null : null;
@@ -424,6 +448,7 @@ export function evaluateTeam({ team, catalog }) {
     if(s.char && stateOf(s.coverage)!=='invalid') {
       try {
         s.kit=resolveKit(catalog,s.char.id,s.slot.eidolon,s.slot.variant);
+        inspectBirds(s);
         s.fields=scenarioFields(s.char.id,slotData.map(t=>t.slot),s.slot);
         for(const [key,label,initial,max] of s.fields) {
           const value=s.slot[key]??=initial;
@@ -432,7 +457,16 @@ export function evaluateTeam({ team, catalog }) {
         }
       } catch(err) { note(s,s.char,'invalid',err.message); }
     }
-    if (stateOf(s.coverage)!=='invalid') prepareEquipment(s,slotData);
+  }
+  const selected=slotData[carryIndex]?.char ? slotData[carryIndex] : slotData.find(t=>t.char);
+  for(const s of slotData) {
+    if(s.kit) {
+      try { inspectActions(s,slotData,selected); }
+      catch(error) { note(s,s.char,'invalid',error.message); }
+    }
+    if(teamError && s.char) note(s,s.char,'invalid',teamError);
+    if (!teamError && stateOf(s.coverage)!=='invalid') prepareEquipment(s,slotData);
+    s.memoBase=createLayerBucket(s.build);
     s.solo=createLayerBucket(s.build);
     s.combat=createLayerBucket(s.build);
   }
@@ -520,9 +554,10 @@ export function evaluateTeam({ team, catalog }) {
     target.soloSources.push(line);
   };
 
-  const addTeamBuff = (target, stat, value, sourceLabel, ownerName) => {
+  const addTeamBuff = (target, stat, value, sourceLabel, ownerName,shared=false) => {
     if (!target?.char || value===0 || (stat === 'err' && target.char.maxSp === 0)) return;
     applyStatToBucket(target, target.combat, stat, value);
+    if(shared && target.slot.memoActive) applyStatToBucket(target,target.memoBase,stat,value);
     recordStatSource(
       target,
       stat,
@@ -544,21 +579,37 @@ export function evaluateTeam({ team, catalog }) {
   const carrySlotObj = activeSlots.includes(slotData[carryIndex]) ? slotData[carryIndex] : activeSlots[0] || null;
   const teamIds=new Set(activeSlots.map(s=>s.char.id));
   const elationCount=activeSlots.filter(s=>s.char.path==='Elation').length;
-  try {
-    applyCharacters(activeSlots,slotData,carrySlotObj,enemy,cyreneOdes,{
-      addSoloBuff,addTeamBuff,formatEffectText,
-      applyGear:()=>applyEquipment(activeSlots,slotData,conflicts,{addSoloBuff,addTeamBuff,formatEffectText})
+  const apply=(actors,slots,carry,odes,issues)=>{
+    const api={addSoloBuff,addTeamBuff,formatEffectText};
+    applyCharacters(actors,slots,carry,enemy,odes,{
+      ...api,applyGear:()=>applyEquipment(actors,slots,issues,api)
     });
+  };
+  try {
+    // Repete a ação sem aliados. Preserva condições pessoais e posição,
+    // sem reaplicar os bônus estáticos ou realimentar a fotografia da equipe.
+    const soloCases=activeSlots.map(s=>({
+      ...s,slot:{...s.slot,hasSummon:s.char.id===ID.jingyuan && s.slot.hasSummon},
+      actions:{...s.actions,converted:s.char.id===ID.mortenaxblade && s.actions.converted},
+      attack:{...s.attack},memoBonuses:{...s.memoBonuses},memoBase:{...s.memoBase},
+      combat:{...s.combat},solo:{...s.solo},coverage:[],references:new Set(),
+      soloSources:[],buffSources:[],statSources:createStatSources()
+    }));
+    apply(activeSlots,slotData,carrySlotObj,cyreneOdes,conflicts);
+    for(const solo of soloCases) {
+      const s=slotData[solo.index];
+      Object.assign(s,closeAction(s,enemy));
+      const isolated=[];
+      isolated[solo.index]=solo;
+      apply([solo],isolated,solo,[],[]);
+      s.solo=solo.combat;
+      s.soloLayers=closeAction(solo,enemy).layers;
+    }
   } catch(error) {
     if(carrySlotObj) note(carrySlotObj,carrySlotObj.char,'invalid',error.message);
     else throw error;
   }
   for (const s of activeSlots) {
-    s.soloLayers = computeEffectiveLayers(s.solo, s.primaryStat, enemy);
-    const strike={...s.combat};
-    for(const [key,delta] of Object.entries(s.attack)) if(Object.hasOwn(strike,key)) strike[key]+=delta;
-    if(s.attack.fixedCrit) strike.critRate=s.attack.fixedCrit;
-    s.layers = computeEffectiveLayers(strike,s.primaryStat,enemy,s.attack);
 
     s.naturalCap = s.char.id===ID.hyacine || s.char.id===ID.cerydra;
     if (s.naturalCap) {
@@ -576,7 +627,7 @@ export function evaluateTeam({ team, catalog }) {
       );
     }
 
-    if (s.layers.defOverflow) {
+    if (s.layers?.defOverflow) {
       pushWarning(s, `Redução + Ignorar DEF passou de 100% (${round1(s.combat.defShred + s.combat.defIgnore)}%)`);
     }
   }
@@ -680,6 +731,7 @@ export function evaluateTeam({ team, catalog }) {
   }
 
   const coverage = slotData.flatMap(s => s.coverage);
+  if(teamError && !coverage.length) coverage.push({source:'Equipe',state:'invalid',reason:teamError});
   const state = stateOf(coverage);
   const blocked = !carrySlotObj || state === 'invalid' || state === 'partial';
   for (const s of slotData) {
@@ -690,9 +742,9 @@ export function evaluateTeam({ team, catalog }) {
     }
   }
   const comparisonKey = blocked ? null : JSON.stringify([catalog.manifest.revision,catalog.manifest.release,
-    team.teamMode,carrySlotObj.char.id,enemy,slotData.map(s => s.char ? [s.estimated,s.slot.sheetMode,s.slot.attackType] : null)]);
+    team.teamMode,carrySlotObj.char.id,enemy,carrySlotObj.metric,slotData.map(s => s.char ? [s.estimated,s.slot.sheetMode,s.slot.attackType] : null)]);
   return {
-    state, coverage, integrity, blocked, comparisonKey,
+    state, coverage, integrity, blocked, comparisonKey, metric:blocked?null:carrySlotObj.metric,
     enemy,
     teamMode: team.teamMode || 'hypercarry',
     slots: slotData,

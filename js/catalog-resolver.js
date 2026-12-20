@@ -1,6 +1,8 @@
-import { CONTRACT, loadLocalJson, RELEASE, REVISION } from './data-loader.js?v=29';
-import { ENGINE, EQUIPMENT, COUNTERS, NOVAFLARE, SIGNATURES, EX_MATERIAL, BINDINGS } from './engine-contract.js?v=29';
-import { cleanGameMarkup, withoutPlaceholders } from './text-format.js?v=29';
+import { resolveKit } from './kit-resolver.js?v=30';
+export { resolveKit };
+import { CONTRACT, loadLocalJson, RELEASE, REVISION } from './data-loader.js?v=30';
+import { ENGINE, EQUIPMENT, COUNTERS, NOVAFLARE, SIGNATURES, EX_MATERIAL, BINDINGS } from './engine-contract.js?v=30';
+import { cleanGameMarkup, withoutPlaceholders } from './text-format.js?v=30';
 
 export const TABLES = [
   'characters', 'character_promotions', 'character_skills', 'character_skill_trees', 'character_ranks',
@@ -111,6 +113,8 @@ export function resolveCatalog(raw, local) {
       sets: local.relic_rules.sets, signatures: local.signature_cones.byCharacter },
     groups: local.character_rules.groups, prosCons: { ...local.pros_cons_1.characters, ...local.pros_cons_2.characters }
   };
+  // Antes de montar a primeira tela, recuse até os kits fora da equipe atual.
+  for (const char of characters) resolveKit(catalog,char.id,0);
   assertIntegrity(catalog);
   catalog.signatures = Object.fromEntries(Object.entries(catalog.rules.signatures).map(([id,r]) => [id,r.cone.id]));
   return catalog;
@@ -131,7 +135,7 @@ export function verifyEngineIntegrity(catalog) {
     for (const [key,val] of Object.entries(expected))
       check(r[key] === val, kind + ' [' + id + '] ' + key + ' divergente');
   }
-  for (const [key,map,count] of [['characters',charsMap,94],['cones',conesMap,28],['sets',relicsMap,17]]) {
+  for (const [key,map,count] of [['characters',charsMap,94],['cones',conesMap,28],['sets',relicsMap,20]]) {
     const entries = Object.entries(rules[key] ?? {});
     check(entries.length === count, 'Inventário de regras divergente: ' + key);
     for (const [id,rule] of entries) {
@@ -177,7 +181,7 @@ export function verifyEngineIntegrity(catalog) {
   const materials = Object.values(raw.items).filter(x => x.sub_type === 'AvatarExRankMaterial');
   check(materials.length === Object.keys(EX_MATERIAL).length, 'Inventário EX divergente');
   for (const [id,material] of Object.entries(EX_MATERIAL))
-    check(materials.some(x => x.id === material && x.name.endsWith(charsMap.get(id)?.name)), 'Material EX ' + id);
+    check(materials.some(x => x.id === material && x.icon==='icon/item/'+material+'.png' && x.name.endsWith(charsMap.get(id)?.name)), 'Material EX ' + id);
   for (const [tag,links] of Object.entries(BINDINGS)) {
     const owner = charsMap.get(ENGINE[tag].id);
     for (const [kind,ids] of Object.entries(links)) for (const id of ids)
@@ -185,13 +189,11 @@ export function verifyEngineIntegrity(catalog) {
   }
   const e2 = rules.characters?.[ENGINE.robinsummeretto.id]?.e2;
   check(e2?.source === BINDINGS.robinsummeretto.ranks[0] && e2?.resPen === 18 && e2?.vibesCapIncrease === 20, 'Exceção E2 de Robin');
-  for (const [table,id,row,width] of [
-    ['character_skills','130302',9,1], ['character_skills','151204',9,9], ['character_skills','1151203',5,5], ['character_skill_trees','1512101',0,5],
-    ['character_skills','150703',9,8], ['character_skill_trees','1507103',0,3], ['character_skills','1131003',9,1],
-    ['character_skill_trees','1415103',0,4]
-  ]) {
-    const values = raw[table][id]?.params?.[row];
-    check(values?.length >= width && values.every(Number.isFinite), 'Parâmetro inválido ' + id);
+  for (const id of NOVAFLARE) {
+    for(const variant of ['legacy','novaflare']) {
+      try { resolveKit(catalog,id,6,variant); }
+      catch (err) { errors.push(err.message); }
+    }
   }
   check(conesMap.get(ENGINE.moon.id)?.params?.every(row => row.length === 3 && row.every(Number.isFinite)), 'Ramos do cone Segredo');
   return {valid:errors.length === 0, errors};

@@ -1,8 +1,8 @@
-import { note, sourceOf } from './coverage.js?v=29';
+import { note, sourceOf } from './coverage.js?v=30';
 
 export const ATTACKS = {
   general:'Geral',basic:'Básico',skill:'Perícia',ult:'Suprema',
-  follow:'Ataque Extra',assist:'Assistência'
+  follow:'Ataque Extra',assist:'Assistência',break:'Quebra',superBreak:'Superquebra'
 };
 const STATIC = {
   HPAddedRatio:['hp','hp'], AttackAddedRatio:['atk','atk'], SpeedAddedRatio:['spd','spd'],
@@ -273,6 +273,20 @@ export function applyEquipment(active,slots,conflicts,{addSoloBuff,addTeamBuff,f
         for(const x of active) if(g['shield'+x.index]==='on') add(x,'critDmg',p.critDmg);
         disabled('Intensidade de Escudo fora do índice ofensivo');
         break;
+      case 'glamoth':
+        self('dmgBonus',s.combat.spd>=p.high?p.maxDamage:s.combat.spd>=p.low?p.damage:0);
+        break;
+      case 'cosmos':
+        if (s.char.maxSp>=p.threshold)
+          self('dmgBonus',Math.min(p.cap,Math.floor((s.char.maxSp-p.threshold)/p.step)*p.damage));
+        break;
+      case 'cavalry':
+        if (['break','superBreak'].includes(a) && s.combat.breakEffect>=p.threshold) {
+          const ignore=p.ignore+(a==='superBreak' && s.combat.breakEffect>=p.superThreshold?p.extra:0);
+          s.attack.defIgnore+=ignore;
+          return status('covered','Ignorar DEF +'+ignore+'% • '+ATTACKS[a]);
+        }
+        break;
       case 'fleet': if(s.combat.spd>=p.threshold) team('atkPct',p.attack); break;
       case 'salsotto':
         if(s.combat.critRate>=p.threshold && ['follow','ult'].includes(a)) self('dmgBonus',p.damage);
@@ -327,7 +341,7 @@ export function applyEquipment(active,slots,conflicts,{addSoloBuff,addTeamBuff,f
     }
   }
   for (const s of active) for(const entry of s.equipment.filter(x=>x.ready)) {
-    if(['fleet','keel','bones','tree','salsotto','arena','lies','flame'].includes(entry.rule.mechanic))
+    if(['glamoth','cavalry','fleet','keel','bones','tree','salsotto','arena','lies','flame'].includes(entry.rule.mechanic))
       limits.push([s,entry]);
     else plan(s,entry);
   }
@@ -336,7 +350,7 @@ export function applyEquipment(active,slots,conflicts,{addSoloBuff,addTeamBuff,f
   for(const [s,entry] of limits) {
     const k=entry.rule.mechanic;
     // CRIT pode mudar com os repasses. PV já suficientes liberam Ossos agora.
-    if (k==='salsotto' || k==='arena' || (k==='bones' && s.combat.hp<entry.p.threshold))
+    if (k==='cavalry' || k==='salsotto' || k==='arena' || (k==='bones' && s.combat.hp<entry.p.threshold))
       final.push([s,entry]);
     else plan(s,entry);
   }

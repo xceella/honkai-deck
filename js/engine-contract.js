@@ -9,6 +9,7 @@ export const ENGINE = {
   jingyuan: {"id":"1204","expectedName":"Jing Yuan","tag":"jingyuan","expectedPath":"Mage","expectedElement":"Thunder","variant":"standard"},
   fuxuan: {"id":"1208","expectedName":"Fu Xuan","tag":"fuxuan","expectedPath":"Knight","expectedElement":"Quantum","variant":"standard"},
   danhengil: {"id":"1213","expectedName":"Dan Heng - Embebidor Lunae","tag":"danhengil","expectedPath":"Warrior","expectedElement":"Imaginary","variant":"standard"},
+  huohuo: {"id":"1217","expectedName":"Huohuo","tag":"huohuo","expectedPath":"Priest","expectedElement":"Wind","variant":"novaflare"},
   jiaoqiu: {"id":"1218","expectedName":"Jiaoqiu","tag":"jiaoqiu","expectedPath":"Warlock","expectedElement":"Fire","variant":"standard"},
   scholar: {"id":"122","expectedName":"Uma Erudita Perdida na Erudição","expectedSlotType":"cavern"},
   feixiao: {"id":"1220","expectedName":"Feixiao","tag":"feixiao","expectedPath":"Rogue","expectedElement":"Wind","variant":"standard"},
@@ -60,6 +61,13 @@ export const ENGINE = {
   playergirl4: {"id":"8008","expectedName":"{NICKNAME}","tag":"playergirl4","expectedPath":"Memory","expectedElement":"Ice","variant":"standard"},
 };
 export const ID = Object.freeze(Object.fromEntries(Object.entries(ENGINE).map(([key, rule]) => [key, rule.id])));
+
+export const ODE = {
+  [ID.playergirl4]:1141513,[ID.aglaea]:1141514,[ID.tribbie]:1141515,[ID.mydei]:1141516,
+  [ID.castorice]:1141517,[ID.anaxa]:1141518,[ID.hyacine]:1141519,[ID.cipher]:1141520,
+  [ID.phainon]:1141521,[ID.hysilens]:1141522,[ID.cerydra]:1141523,[ID.evernight]:1141524,
+  [ID.danhengpt]:1141525,[ID.cyrene]:1141526
+};
 
 export const EX_MATERIAL = Object.freeze({"1204":"131204","1213":"131213","1308":"131308"});
 export const COUNTERS = new Set(["1220","1308","1407","1408","1415","1511"]);
@@ -147,6 +155,9 @@ export const BINDINGS = {
 // Ordem revisada das colunas. "_" mantém a posição reservada pela fonte.
 // Cones usam params[S-1]. Conjuntos usam a última descrição PT desta revisão.
 export const EQUIPMENT = {
+  "328": ["cosmos","threshold step damage cap",null,"combat"],
+  "311": ["glamoth","attack low high damage maxDamage",null,"combat"],
+  "119": ["cavalry","threshold ignore superThreshold extra",null,"attack"],
   "114": ["messenger","speed turns","messenger","combat"],
   "118": ["watchmaker","breakEffect turns","watchmaker","combat"],
   "121": ["sacerdos","critDmg turns cap",null,"combat"],

@@ -1,11 +1,13 @@
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=29';
-import { loadCatalog } from './catalog-resolver.js?v=29';
+import { EX_REVIEW } from './ex-review.js?v=30';
+import { NOVAFLARE, EX_MATERIAL, ODE } from './engine-contract.js?v=30';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=30';
+import { loadCatalog, resolveKit } from './catalog-resolver.js?v=30';
 import {
   cleanGameMarkup,
   escapeHtml,
   formatParameterizedDesc,
   highlightGameText
-} from './text-format.js?v=29';
+} from './text-format.js?v=30';
 
 const PAGE_SIZE = 35;
 
@@ -22,22 +24,7 @@ const TRAILBLAZER_PATHS = {
   '8010': 'Desbravadora'
 };
 
-const ODE_TARGET_HINTS = [
-  { charId: '1415', shortName: 'Cyrene',        keywords: ['ego', 'cyrene', 'todas as vidas'] },
-  { charId: '1404', shortName: 'Mydei',         keywords: ['conflito', 'mydei'] },
-  { charId: '1408', shortName: 'Phainon',       keywords: ['portador do mundo', 'phainon', 'mundo'] },
-  { charId: '1407', shortName: 'Castorice',     keywords: ['vida e a morte', 'morte', 'castorice'] },
-  { charId: '1405', shortName: 'Anaxa',         keywords: ['razao', 'anaxa'] },
-  { charId: '1406', shortName: 'Cipher',        keywords: ['trapaca', 'enganacao', 'cipher'] },
-  { charId: '1402', shortName: 'Aglaea',        keywords: ['romance', 'aglaea'] },
-  { charId: '1409', shortName: 'Hyacine',       keywords: ['ceu', 'hyacine'] },
-  { charId: '1403', shortName: 'Tribbie',       keywords: ['passagem', 'tribbie'] },
-  { charId: '1410', shortName: 'Hysilens',      keywords: ['oceano', 'hysilens'] },
-  { charId: '1412', shortName: 'Cerydra',       keywords: ['lei', 'cerydra'] },
-  { charId: '1414', shortName: 'Dan Heng • PT', keywords: ['terra', 'permansor terrae'] },
-  { charId: '1413', shortName: 'Noite Eterna',  keywords: ['tempo', 'noite eterna', 'evernight'] },
-  { charId: '8008', shortName: 'Desbravadora',  keywords: ['criacao', 'desbravador', 'desbravadora', 'genese'] }
-];
+const odeTargets = new Map(Object.entries(ODE).map(([owner,skill])=>[String(skill),owner]));
 
 function isMaleTrailblazer(id) {
   const num = Number(id);
@@ -77,22 +64,11 @@ function shortSkillLabel(typeText = '', type = '') {
 
 function resolveOdeMeta(odeSkill, allChars, charId) {
   const cleanName = cleanGameMarkup(odeSkill.name || '', charId);
-  const cleanDesc = cleanGameMarkup(odeSkill.desc || '', charId);
-  const haystack = normalizeText(`${cleanName} ${cleanDesc}`);
-
-  for (const hint of ODE_TARGET_HINTS) {
-    if (hint.keywords.some((kw) => haystack.includes(kw))) {
-      const targetChar = allChars.find((c) => c.id === hint.charId) || null;
-      return {
-        targetChar,
-        shortName: hint.shortName,
-        fullName: targetChar?.displayName || hint.shortName,
-        portrait: targetChar?.icon || odeSkill.icon || '',
-        preview: targetChar?.preview || targetChar?.icon || odeSkill.icon || ''
-      };
-    }
-  }
-
+  const targetChar=allChars.find(c=>c.id===odeTargets.get(odeSkill.id));
+  if(targetChar) return {
+    targetChar, shortName:targetChar.displayName, fullName:targetChar.displayName,
+    portrait:targetChar.icon, preview:targetChar.preview||targetChar.icon
+  };
   return {
     targetChar: null,
     shortName: cleanName.replace(/^Ode\s+(?:à|ao|a|aos|às)\s+/i, '').slice(0, 12),
@@ -127,8 +103,7 @@ export function createRosterController({
   let charGroups = {};
   let prosConsMap = {};
 
-  let ranksCache = null;
-  let skillsCache = null;
+  let sharedCatalog;
 
   let loaded = false;
   let loadPromise = null;
@@ -198,6 +173,8 @@ export function createRosterController({
       account.characters[String(charId)] = {
         ...account.characters[String(charId)],
         owned: true,
+        exEidolon: Boolean(EX_MATERIAL[charId] && data.exEidolon),
+        ...(data.variant && NOVAFLARE.has(charId)?{variant:data.variant}:{}),
         eidolon: Math.min(6, Math.max(0, Number(data.eidolon) || 0)),
         level: Math.min(80, Math.max(1, Number(data.level) || 80)),
         styleProfile: String(data.styleProfile || '').trim()
@@ -437,8 +414,9 @@ export function createRosterController({
     let selectedEidolonTab = 1;
     let selectedSkillIdx = 0;
     let selectedOdeIdx = 0;
-    let ranksData = ranksCache;
-    let skillsData = skillsCache;
+    let variant = getOwnedChar(char.id)?.variant;
+    const material = sharedCatalog.raw.items[EX_MATERIAL[char.id]];
+    const review = EX_REVIEW.effects[char.id];
 
     const renderBody = () => {
       const currentOwned = getOwnedChar(char.id);
@@ -446,6 +424,13 @@ export function createRosterController({
       const ownedEidolon = currentOwned?.eidolon ?? 0;
       const ownedProfile = currentOwned?.styleProfile || '';
 
+      const kit = resolveKit(sharedCatalog,char.id,Number(ownedEidolon),variant);
+      const skillText = skill => {
+        if(skill.pending) return 'Parcial • ['+skill.id+'] nível sem vínculo de árvore revisado';
+        const up=skill.boosts.map(b=>' • E'+b.rank+' +'+b.num).join('');
+        return `<span class="badge-brain" data-kit-skill="${skill.id}" data-level="${skill.level}">[${skill.id}] Nv. ${skill.level}${up}</span><br>`+
+          formatParameterizedDesc(skill.desc,skill.params,skill.level-1,char.id,true);
+      };
       const ownedCones = getAccount()?.cones || {};
       const sigOwned = sigConeId ? ownedCones[sigConeId] : null;
 
@@ -551,20 +536,9 @@ export function createRosterController({
         </div>
       `;
 
-      if (skillsData) {
-        const seenKeys = new Set();
-        const rawEntries = (char.skills || [])
-          .map((sid) => skillsData[sid])
-          .filter((sk) => {
-            if (!sk || !sk.name || !sk.desc) return false;
-            if (sk.type === 'MazeNormal') return false;
-            const key = `${sk.type_text || sk.type}_${sk.name}`;
-            if (seenKeys.has(key)) return false;
-            seenKeys.add(key);
-            return true;
-          });
-
-        const odeEntries = rawEntries.filter((sk) => /^ode\b/i.test(cleanGameMarkup(sk.name, char.id).trim()));
+      {
+        const rawEntries=kit.skills.filter(sk=>sk.name && sk.desc && sk.type!=='MazeNormal');
+        const odeEntries = rawEntries.filter(sk=>odeTargets.has(sk.id));
         const shouldGroupOdes = odeEntries.length >= 3;
 
         const displayTabs = shouldGroupOdes
@@ -590,7 +564,6 @@ export function createRosterController({
             if (selectedOdeIdx >= activeTab.odes.length) selectedOdeIdx = 0;
             const activeOde = activeTab.odes[selectedOdeIdx];
             const activeMeta = resolveOdeMeta(activeOde, allChars, char.id);
-            const targetIdx = Math.min(9, (activeOde.params?.length || 1) - 1);
 
             const portraitsHtml = activeTab.odes
               .map((ode, oIdx) => {
@@ -626,15 +599,11 @@ export function createRosterController({
                       <h4 class="ode-scroll-title">✦ ${escapeHtml(cleanGameMarkup(activeOde.name, char.id))} ✦</h4>
                     </div>
                   </div>
-                  <p class="cone-passive-desc ode-scroll-desc">${formatParameterizedDesc(activeOde.desc, activeOde.params, targetIdx, char.id)}</p>
+                  <p class="cone-passive-desc ode-scroll-desc">${skillText(activeOde)}</p>
                 </div>
               </div>
             `;
           } else {
-            const targetIdx =
-              activeTab.type === 'Normal'
-                ? Math.min(5, (activeTab.params?.length || 1) - 1)
-                : Math.min(9, (activeTab.params?.length || 1) - 1);
 
             detailSectionHtml = `
               <div class="eidolon-detail">
@@ -644,7 +613,7 @@ export function createRosterController({
                     <h4 class="cone-passive-title" style="margin:2px 0 0;">${escapeHtml(cleanGameMarkup(activeTab.name, char.id))}</h4>
                   </div>
                 </div>
-                <p class="cone-passive-desc" style="margin-top:8px;">${formatParameterizedDesc(activeTab.desc, activeTab.params, targetIdx, char.id)}</p>
+                <p class="cone-passive-desc" style="margin-top:8px;">${skillText(activeTab)}</p>
               </div>
             `;
           }
@@ -674,12 +643,11 @@ export function createRosterController({
           <p class="muted" style="margin:0;">Carregando Eidolons...</p>
         </div>
       `;
-      if (ranksData) {
-        const charRanks = (char.ranks || [])
-          .map((rid) => ranksData[rid])
-          .filter(Boolean)
-          .sort((a, b) => (a.rank || 0) - (b.rank || 0));
-
+      {
+        const charRanks = kit.ranks.slice();
+        if (material) charRanks.push({...material,rank:'EX',desc:material.desc ||
+          'O catálogo só informa nome e ícone. Resumo revisado 4.7 • '+review.text});
+        const unlockedRank = r => isOwned && (r.rank==='EX' ? currentOwned.exEidolon : r.rank<=ownedEidolon);
         const activeRankObj = charRanks.find((r) => r.rank === selectedEidolonTab) || charRanks[0];
 
         if (charRanks.length) {
@@ -688,11 +656,11 @@ export function createRosterController({
               <div class="eidolon-tabs" role="tablist">
                 ${charRanks
                   .map((r) => {
-                    const unlocked = isOwned && r.rank <= ownedEidolon;
+                    const unlocked = unlockedRank(r);
                     return `
                       <button class="e-tab ${r.rank === activeRankObj.rank ? 'is-active' : ''} ${unlocked ? 'is-unlocked' : ''}" data-e-tab="${r.rank}" type="button" title="${escapeHtml(cleanGameMarkup(r.name, char.id))}">
                         ${r.icon ? `<img src="${getAssetUrl(r.icon)}" data-fallback="${getAssetUrl(r.icon, true)}" alt="" loading="lazy" />` : ''}
-                        <span>E${r.rank}</span>
+                        <span>${r.rank==='EX'?'EX':'E'+r.rank}</span>
                       </button>
                     `;
                   })
@@ -700,10 +668,11 @@ export function createRosterController({
               </div>
               <div class="eidolon-detail">
                 <div class="eidolon-detail-head">
-                  <h4 class="cone-passive-title" style="margin:0;">E${activeRankObj.rank} • ${escapeHtml(cleanGameMarkup(activeRankObj.name, char.id))}</h4>
-                  ${isOwned && activeRankObj.rank <= ownedEidolon ? '<span class="badge-vault has-items">Desbloqueado</span>' : ''}
+                  <h4 class="cone-passive-title" style="margin:0;">${activeRankObj.rank==='EX'?'EX':'E'+activeRankObj.rank} • ${escapeHtml(cleanGameMarkup(activeRankObj.name, char.id))}</h4>
+                  ${unlockedRank(activeRankObj) ? '<span class="badge-vault has-items">Desbloqueado</span>' : ''}
                 </div>
                 <p class="cone-passive-desc" style="margin-top:8px;">${highlightGameText(activeRankObj.desc || '', char.id)}</p>
+                ${activeRankObj.rank==='EX'?`<a target="_blank" rel="noopener" href="${EX_REVIEW.notes}">Notas 4.7</a> · <a target="_blank" rel="noopener" href="${review.source}">Ficha do efeito</a>`:''}
               </div>
             </div>
           `;
@@ -733,6 +702,7 @@ export function createRosterController({
                   <div>
                     <div class="filter-group-label" style="margin-bottom:6px;">Eidolon</div>
                     <div class="superimpose-tabs" style="margin-bottom:0;">${eButtons}</div>
+                    ${material?`<button id="btn-owned-ex" class="e-tab" type="button" aria-pressed="${!!currentOwned?.exEidolon}">EX • ${currentOwned?.exEidolon?'Obtido':'Marcar posse'}</button>`:''}
                   </div>
                   <input type="text" class="ownership-note-input" id="input-char-profile" value="${escapeHtml(ownedProfile)}" placeholder="Perfil de estilo (ex: Mydei Lento, Suporte 160 VEL, Hypercarry)..." />
                 `
@@ -763,11 +733,15 @@ export function createRosterController({
 
         <div>
           <h3 class="drawer-section-title">Habilidades do Kit</h3>
+          ${NOVAFLARE.has(char.id)?`<label>Kit <select class="p-mini-select" id="roster-variant">
+            <option value="novaflare" ${kit.variant==='novaflare'?'selected':''}>Novaflare${kit.assumed?' (padrão adotado)':''}</option>
+            <option value="legacy" ${kit.variant==='legacy'?'selected':''}>Original</option>
+          </select></label>`:''}
           ${skillsHtml}
         </div>
 
         <div>
-          <h3 class="drawer-section-title">Eidolons (E1–E6)</h3>
+          <h3 class="drawer-section-title">Eidolons (E1–E6${material?' e EX':''})</h3>
           ${eidolonsHtml}
         </div>
 
@@ -781,11 +755,21 @@ export function createRosterController({
         title: char.displayName,
         bodyHtml,
         onMounted: (bodyEl) => {
+          bodyEl.querySelector('#btn-owned-ex')?.addEventListener('click',()=>{
+            setOwnedChar(char.id,{...currentOwned,owned:true,exEidolon:!currentOwned?.exEidolon});
+            renderBody();
+          });
+          bodyEl.querySelector('#roster-variant')?.addEventListener('change',event=>{
+            variant=event.target.value;
+            selectedSkillIdx=0;
+            if(isOwned) setOwnedChar(char.id,{...currentOwned,variant});
+            renderBody();
+          });
           bodyEl.querySelector('#btn-toggle-char-owned')?.addEventListener('click', () => {
             if (isOwned) {
               setOwnedChar(char.id, null);
             } else {
-              setOwnedChar(char.id, { owned: true, eidolon: 0, level: 80, styleProfile: '' });
+              setOwnedChar(char.id, { owned: true, variant, eidolon: 0, level: 80, styleProfile: '' });
             }
             renderBody();
           });
@@ -824,7 +808,7 @@ export function createRosterController({
 
           bodyEl.querySelectorAll('[data-e-tab]').forEach((btn) => {
             btn.addEventListener('click', () => {
-              selectedEidolonTab = Number(btn.dataset.eTab);
+              selectedEidolonTab = btn.dataset.eTab==='EX'?'EX':Number(btn.dataset.eTab);
               renderBody();
             });
           });
@@ -987,8 +971,7 @@ export function createRosterController({
         charGroups = catalog.groups;
         charRules = catalog.rules.characters;
         prosConsMap = catalog.prosCons;
-        ranksCache = catalog.raw.character_ranks;
-        skillsCache = catalog.raw.character_skills;
+        sharedCatalog = catalog;
         hydrateFromCompact(catalog);
         return { totalChars: allChars.length };
       } catch (err) {

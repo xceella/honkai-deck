@@ -1,7 +1,59 @@
 {
   "version": "4.0.0",
-  "release": 29,
+  "release": 30,
   "sets": {
+    "328": {
+      "id": "328",
+      "expectedName": "Instituto de Ciências da Vida Cósmica",
+      "expectedSlotType": "planar",
+      "mechanic": "cosmos",
+      "columns": {
+        "threshold": 0,
+        "step": 1,
+        "damage": 2,
+        "cap": 3
+      },
+      "phase": "combat",
+      "tags": [
+        "Energia máxima real"
+      ],
+      "engineNote": "Energia máxima real"
+    },
+    "311": {
+      "id": "311",
+      "expectedName": "Linha de Frente: Firmamento de Glamoth",
+      "expectedSlotType": "planar",
+      "mechanic": "glamoth",
+      "columns": {
+        "attack": 0,
+        "low": 1,
+        "high": 2,
+        "damage": 3,
+        "maxDamage": 4
+      },
+      "phase": "combat",
+      "tags": [
+        "VEL em combate"
+      ],
+      "engineNote": "VEL em combate"
+    },
+    "119": {
+      "id": "119",
+      "expectedName": "Cavalaria de Ferro Contra a Praga",
+      "expectedSlotType": "cavern",
+      "mechanic": "cavalry",
+      "columns": {
+        "threshold": 0,
+        "ignore": 1,
+        "superThreshold": 2,
+        "extra": 3
+      },
+      "phase": "attack",
+      "tags": [
+        "Quebra e Superquebra"
+      ],
+      "engineNote": "Quebra e Superquebra"
+    },
     "114": {
       "id": "114",
       "expectedName": "Mensageira Atravessando o Hackerspace",

@@ -1,16 +1,16 @@
-import { ATTACKS } from './equipment.js?v=29';
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=29';
-import { loadCatalog } from './catalog-resolver.js?v=29';
-import { ID, EX_MATERIAL } from './engine-contract.js?v=29';
-import { LABELS } from './coverage.js?v=29';
-import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=29';
+import { ATTACKS } from './equipment.js?v=30';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=30';
+import { loadCatalog } from './catalog-resolver.js?v=30';
+import { ID, EX_MATERIAL } from './engine-contract.js?v=30';
+import { LABELS } from './coverage.js?v=30';
+import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=30';
 import {
   createDefaultTeam,
   createEmptySlot,
   createMydeiRealTeam,
   evaluateTeam,
   getSetBonusSummary
-} from './planner-engine.js?v=29';
+} from './planner-engine.js?v=30';
 
 const ELEMENT_CLASS_MAP = {
   Physical: 'hsr-fisico-destaque',
@@ -473,6 +473,7 @@ export function createPlannerController({
             charId,
             eidolon: owned?.owned ? owned.eidolon : 0,
             exEidolon: owned?.exEidolon ?? false,
+            variant: owned?.variant,
             coneId: sigId,
             superimpose: defaultS
           };
@@ -697,7 +698,7 @@ export function createPlannerController({
 
         <div class="planner-team-actions">
           <input type="text" class="team-name-input" id="input-team-name" value="${escapeHtml(activeTeam.name)}" aria-label="Nome do time" />
-          <button class="btn-chip ${isDoubleDps ? 'is-active' : ''}" id="btn-toggle-team-mode" type="button" title="Alterna entre Carry único ou Double DPS para buffs de alvo único">
+          <button class="btn-chip ${isDoubleDps ? 'is-active' : ''}" id="btn-toggle-team-mode" type="button" title="Alterna o modo de equipe. Efeitos de alvo único usam o Carry selecionado.">
             ${isDoubleDps ? 'Modo: Double DPS' : 'Modo: Carry Único'}
           </button>
           <button class="btn-chip" id="btn-planner-clear-team" type="button">Limpar</button>
@@ -845,7 +846,13 @@ export function createPlannerController({
       </select></label>`;
     const toggle = (title,key) => `<label>${title}<input type="checkbox" data-scenario="${key}" data-index="${s.index}" ${slot[key] ? 'checked':''}></label>`;
     const controls = [];
-    if (EX_MATERIAL[char.id] || slot.exEidolon) controls.push(toggle('Eidolon de Afinidade (EX)','exEidolon'));
+    if (s.rule?.variant==='novaflare') controls.push(selector('Kit','variant',[
+      ['','Novaflare (padrão adotado)'],['novaflare','Novaflare'],['legacy','Original • parcial']]));
+    for(const [key,label,initial,max] of s.fields??[]) {
+      if(typeof initial==='boolean') controls.push(toggle(label,key));
+      else controls.push(`<label>${escapeHtml(label)}<input class="p-stat-input" data-scenario="${key}"
+        type="number" min="0" max="${max}" data-index="${s.index}" value="${Number(slot[key])}"></label>`);
+    }
     if (char.id === ID.mortenaxblade) controls.push(toggle('Campo e Abraço ativos','field'));
     if (char.id === ID.sam) controls.push(toggle('Combustão Completa','combustion'));
     if (char.id === ID.robinsummeretto) {
@@ -859,7 +866,7 @@ export function createPlannerController({
     controls.push(selector('Ficha','sheetMode',[['equipped','Já equipada'],['calculated','Somar estáticos']]));
     controls.push(selector('Ataque','attackType',Object.entries(ATTACKS)));
     if (char.path==='Memory') controls.push(toggle('Memoespírito em campo','memoActive'));
-    if (slots.some(t=>t.coneRule?.mechanic==='fort')) controls.push(toggle('Possui invocação','hasSummon'));
+    if (slots.some(t=>t.coneRule?.mechanic==='fort'||t.char?.id===ID.sunday)) controls.push(toggle('Possui invocação','hasSummon'));
     for (const entry of s.equipment) {
       for (const {key,label,options} of entry.controls??[]) {
         const selected=String(entry.config[key]??'');
@@ -878,6 +885,9 @@ export function createPlannerController({
         <summary><span class="p-state is-${s.state}">${LABELS[s.state]}</span>
           ${s.estimated?'<span class="p-state is-estimated">Build estimada</span>':''}
         </summary>
+        ${s.buffSources.length?`<ul>${s.buffSources.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`:''}
+        ${s.slot.memoActive || s.slot.hasSummon?`<small>Invocação • bônus próprios</small><ul>${Object.entries(s.memoBonuses)
+          .filter(([,value])=>value).map(([key,value])=>`<li>${escapeHtml(({atkFlat:'ATQ',critDmg:'Dano CRIT',critRate:'Chance de CRIT',dmgBonus:'Dano',defIgnore:'Ignorar DEF',hpPct:'PV',healing:'Cura',trueDmg:'Dano Verdadeiro'})[key]??key)} +${fmtNum(value)}${key==='atkFlat'?'':'%'}</li>`).join('')}</ul>`:''}
         <ul>${s.coverage.map(x=>`<li><b class="is-${x.state}">${LABELS[x.state]}</b> • ${escapeHtml(x.source)}<br>${escapeHtml(x.reason)}</li>`).join('')}</ul>
       </details>
       ${controls.join('')}
@@ -944,6 +954,7 @@ export function createPlannerController({
                       .map((e) => `<option value="${e}" ${Number(s.slot.eidolon) === e ? 'selected' : ''}>E${e}</option>`)
                       .join('')}
                   </select>
+                  ${EX_MATERIAL[s.char.id]?`<label class="p-mini-select">EX <input type="checkbox" data-scenario="exEidolon" data-index="${s.index}" ${s.slot.exEidolon?'checked':''}></label>`:''}
                 </div>
                 ${
                   s.rule?.role
@@ -1050,7 +1061,7 @@ export function createPlannerController({
         <div class="ode-bench-panel">
           <div class="ode-bench-head">
             <span class="ode-stage-eyebrow">✦ Vínculo Ativo • Esta Ode, a Todas as Vidas (Cyrene)</span>
-            <span class="ode-stage-count">${evalResult.cyreneOdes.length} ${evalResult.cyreneOdes.length === 1 ? 'Herdeiro' : 'Herdeiros'} na bancada</span>
+            <span class="ode-stage-count">${evalResult.cyreneOdes.length} ${evalResult.cyreneOdes.length === 1 ? 'destinatário' : 'destinatários'} na bancada</span>
           </div>
           <div class="ode-bench-grid">
             ${evalResult.cyreneOdes
@@ -1175,11 +1186,11 @@ export function createPlannerController({
             <div class="layer-pill">
               <span>Fator CRIT</span>
               <strong class="hsr-numero hsr-imaginario-destaque">${L.critMult.toFixed(2)}×</strong>
-              <small>${L.effCritRate}% / ${fmtNum(c.combat.critDmg)}%${c.combat.critReceived ? ` + ${fmtNum(c.combat.critReceived)}% recebido` : ''}</small>
+              <small>${L.effCritRate}% / ${fmtNum(L.critDmg)}%${c.combat.critReceived ? ` + ${fmtNum(c.combat.critReceived)}% recebido` : ''}</small>
             </div>
             <div class="layer-pill">
               <span>Bônus de Dano</span>
-              <strong class="hsr-numero ${elCls}">+${c.combat.dmgBonus}%</strong>
+              <strong class="hsr-numero ${elCls}">+${fmtNum(c.combat.dmgBonus+c.attack.dmgBonus)}%</strong>
               <small>${L.dmgMult.toFixed(2)}×</small>
             </div>
             <div class="layer-pill">
@@ -1201,6 +1212,10 @@ export function createPlannerController({
               <span>Dano Verdadeiro</span>
               <strong class="hsr-numero hsr-verdadeiro">+${L.trueDmgEff}%</strong>
               <small>${L.trueDmgMult.toFixed(2)}×</small>
+            </div>
+            <div class="layer-pill">
+              <span>Multiplicador independente × coeficiente</span>
+              <strong class="hsr-numero hsr-total">${fmtNum(L.independent)} × ${fmtNum(L.coefficient)}</strong>
             </div>
             <div class="layer-pill">
               <span>Tenacidade</span>
@@ -1253,7 +1268,11 @@ export function createPlannerController({
     if (!loaded) return;
     const teams = ensureTeams();
     const activeTeam = getActiveTeam();
-    lastEvalResult = evaluateTeam({ team: activeTeam, catalog });
+    // Um slot antigo sem a flag herda a posse. Uma escolha explícita, inclusive false, prevalece.
+    const owned=getAccount()?.characters;
+    const slots=activeTeam.slots.map(slot=>EX_MATERIAL[slot.charId] && slot.exEidolon===undefined
+      ? {...slot,exEidolon:owned?.[slot.charId]?.exEidolon??false}:slot);
+    lastEvalResult = evaluateTeam({ team:{...activeTeam,slots}, catalog });
     if (!lastEvalResult.integrity.valid) return blockPlanner(lastEvalResult.integrity.errors.join(' • '));
     if (lastEvalResult.blocked || pinnedBaseline?.key !== lastEvalResult.comparisonKey) pinnedBaseline = null;
     renderTeamBar(teams, activeTeam);
@@ -1474,8 +1493,11 @@ export function createPlannerController({
       const slot = team.slots[Number(index)];
       const input = e.target;
       if (input.type === 'checkbox') slot[scenario] = input.checked;
+      else if (scenario==='variant') slot.variant=input.value||undefined;
       else if (['sheetMode','attackType'].includes(scenario)) slot[scenario] = input.value;
       else slot[scenario] = input.value === '' ? null : Number(input.value);
+      if (scenario==='robinTarget') slot.robinTargetId=team.slots[slot.robinTarget]?.charId;
+      if (scenario==='exEidolon' && !input.checked) slot.exProc=false;
       if (scenario === 'field' && input.checked && slot.charId === ID.robinsummeretto) slot.birds = 3;
       if (scenario === 'birds' && slot.birds < 3) slot.field = false;
       saveAndRender();

@@ -1,7 +1,7 @@
 // O gerador fixa o hash do manifesto. Cada instalação usa um cache por conteúdo.
-const RELEASE = 29;
+const RELEASE = 30;
 const REVISION = '03907e798b46f9eb109a1f882055cdf49ce3d374';
-const MANIFEST_HASH = '498f5f5645556bdfcfd4f4208aca0f91fa6945baf310049cc60ecc4a650ca480';
+const MANIFEST_HASH = '441a4eec552b193d39fa449e614d262ecbacd4b5e3eb11e0f22b26442e403314';
 const CACHE_NAME = 'honkai-deck-v'+RELEASE+'-'+MANIFEST_HASH;
 const assetURL = file => './'+file+(/^(js|css|data)\//.test(file)?'?v='+RELEASE:'');
 
@@ -19,7 +19,7 @@ async function prepare() {
   const path = 'data/manifest.json';
   const response = await verified(path,MANIFEST_HASH);
   const manifest = await response.clone().json();
-  if(manifest.revision!==REVISION || manifest.release!==RELEASE || manifest.contract!==4)
+  if(manifest.revision!==REVISION || manifest.release!==RELEASE || manifest.contract!==5)
     throw new Error('Revisão incompatível');
   const cache = await caches.open(CACHE_NAME);
   // A instalação só conclui depois de todas as respostas validadas e gravadas.

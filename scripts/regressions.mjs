@@ -1,3 +1,4 @@
+import { goldens } from './goldens.mjs';
 import assert from 'node:assert/strict';
 import { createDefaultTeam, createEmptySlot, evaluateTeam } from '../js/planner-engine.js';
 import { formatParameterizedDesc, highlightGameText } from '../js/text-format.js';
@@ -60,7 +61,8 @@ export async function regressions(catalog, resolver) {
     for (const [spd, bonus] of [[94.99,32],[95,20],[109.99,20],[110,0]]) {
       const s = first(build('1415',spd,{relic1Id:'124'}));
       near(s.combat.critRate - first(build('1415',spd)).combat.critRate,bonus);
-      near(s.memoBonuses.critRate,bonus);
+      near(s.memoBonuses.critRate,50+bonus);
+      near(s.memoBonuses.critRate-first(build('1415',spd)).memoBonuses.critRate,bonus);
     }
   });
   test('1510 não herda Canção de Robin', () => {
@@ -121,7 +123,7 @@ export async function regressions(catalog, resolver) {
     const f = first(build('1310',100,{combustion:true}));
     near(f.combat.breakVuln,20);
     near(f.combat.vuln,0);
-    near(f.combat.breakEffect,f.build.breakEffect);
+    near(f.combat.breakEffect,f.build.breakEffect+25+16);
     near(first(build('1310',100,{combustion:false})).combat.breakVuln,0);
   });
   test('EX independente em E0 e E6, proprietário inválido bloqueado', () => {
@@ -219,7 +221,7 @@ export async function regressions(catalog, resolver) {
   });
   test('Cerydra e Hyacine naturais em 105%, crítico limitado', () => {
     for (const id of ['1412','1409']) {
-      const a=first(build(id,100,{stats:{critRate:id==='1412'?105:5}}));
+      const a=first(build(id,100,{stats:{critRate:5}}));
       near(a.combat.critRate,105);
       assert(a.critCappedNatural && !a.warnings.some(t=>t.includes('desperdiçado')));
     }
@@ -416,8 +418,9 @@ export async function regressions(catalog, resolver) {
     const c=first(build('1402',110,{relic1Id:'124',sheetMode:'calculated'}),build('1303'));
     near(c.memoBonuses.critRate,20);
     assert(c.combat.spd>=110 && c.build.spd<110);
-    assert.equal(first(build('1507',100,{relic1Id:'119'})).state,'partial');
+    assert.equal(first(build('1507',100,{relic1Id:'120'})).state,'partial');
   });
   assert.equal(failures,0);
+  goldens(catalog);
   console.log(passed,'regressões de combate e texto aprovadas');
 }

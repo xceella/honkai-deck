@@ -1,4 +1,4 @@
-import { ID, EX_MATERIAL } from './engine-contract.js?v=29';
+import { ID, EX_MATERIAL } from './engine-contract.js?v=30';
 
 export const LABELS = {
   covered: 'Coberto', inactive: 'Inativo / Fora do escopo',
@@ -27,31 +27,16 @@ export function inspectSlot(s, catalog) {
   if (!Object.values(s.build).every(Number.isFinite)) bad('Atributo inválido');
   if (typeof slot.field !== 'boolean' || typeof slot.combustion !== 'boolean') bad('Estado de combate inválido');
   if (typeof slot.exEidolon !== 'boolean') bad('Flag EX inválida');
-  if (slot.exEidolon) {
-    if (!EX_MATERIAL[id]) bad('EX incompatível com este personagem');
-    else note(s,char,'partial','EX ativo • material ' + EX_MATERIAL[id] + ' • efeito ainda sem regra');
-  }
+  if (slot.exEidolon && !EX_MATERIAL[id]) bad('EX incompatível com este personagem');
   if (rule?.hasZeroMaxEnergy) note(s,char,'inactive','Contador próprio • Energia máxima 0, regeneração desativada');
-  if (id === ID.mortenaxblade) {
-    note(s,char,'covered',slot.field ? 'Campo e Abraço ativos • Suprema Nv. 10 e rastro • índice geral' : 'Campo e Abraço desativados');
-    if (e >= 1) note(s,char,slot.field ? 'covered':'inactive','E1 • redução de RES sob Campo');
-    if (e >= 2) note(s,char,'partial','E2 • Ataques Extras, Supremas e Carga pendentes' + (e>2?' até E'+e:''));
-  } else if (id === ID.robinsummeretto) {
+  if (id === ID.robinsummeretto) {
     const limit = 50 + (e >= 2 ? rule.e2.vibesCapIncrease : 0);
     if (!Number.isInteger(slot.vibes) || slot.vibes < 0 || slot.vibes > limit ||
         !Number.isInteger(slot.birds) || slot.birds < 0 || slot.birds > 3 || slot.field && slot.birds !== 3)
       bad('Cenário inválido • 0–' + limit + ' Vibrações, Campo exige 3 pássaros');
-    note(s,char,'covered','Talento Nv. 10 • Campo ' + (slot.field?'ativo':'inativo') + ' • ' +
-      slot.vibes + ' Vibrações • ' + slot.birds + ' pássaros Nv. 6');
+    note(s,char,'covered','Talento • Campo ' + (slot.field?'ativo':'inativo') + ' • ' +
+      slot.vibes + ' Vibrações • ' + slot.birds + ' pássaros');
     if (e >= 2) note(s,char,'covered','E2 [' + rule.e2.source + '] • +20 no limite e +18% PEN de RES');
-    if (e >= 1) note(s,char,'partial','E1 • Dano Verdadeiro pendente' + (e>2?' • E3–E'+e+' pendente':''));
-  } else if (id === ID.ruanmei && e <= 1) {
-    note(s,char,'covered','Melodia, Campo e rastros ativos • E' + e);
-  } else {
-    const pending = id === ID.himekonova ? 'Assistência e protocolos' :
-      id === ID.cyrene ? 'Odes e efeitos específicos de alvo' :
-      rule?.variant === 'novaflare' ? 'Kit Novaflare e rastros' : 'Kit e rastros';
-    note(s,char,'partial',pending + ' • E' + e + ' sem validação integral');
   }
 
   if (slot.coneId) {

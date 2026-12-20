@@ -70,7 +70,7 @@ export function highlightGameText(text = '', charId = '') {
   return applyHighlights(withoutPlaceholders(safe));
 }
 
-export function formatParameterizedDesc(template = '', params = [], levelIndex = 0, charId = '') {
+export function formatParameterizedDesc(template = '', params = [], levelIndex = 0, charId = '', exact = false) {
   const cleaned = cleanGameMarkup(template, charId);
   const safe = escapeHtml(cleaned).replace(/\\n|\n/g, '<br>');
   const row = params?.[levelIndex] ?? [];
@@ -81,7 +81,9 @@ export function formatParameterizedDesc(template = '', params = [], levelIndex =
 
     const scaled = pct === '%' ? rawVal * 100 : rawVal;
     let formatted;
-    if (fmt === 'i') {
+    if (exact) {
+      formatted = String(Number(scaled.toFixed(6))).replace('.', ',');
+    } else if (fmt === 'i') {
       formatted = String(Math.round(scaled));
     } else {
       const decimals = Number(fmt.slice(1)) || 1;

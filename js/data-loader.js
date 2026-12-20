@@ -1,6 +1,6 @@
 export const REVISION = '03907e798b46f9eb109a1f882055cdf49ce3d374';
-export const RELEASE = 29;
-export const CONTRACT = 4;
+export const RELEASE = 30;
+export const CONTRACT = 5;
 const DATA_BASES = [
   'https://raw.githubusercontent.com/Mar-7th/StarRailRes/' + REVISION + '/',
   'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@' + REVISION + '/'

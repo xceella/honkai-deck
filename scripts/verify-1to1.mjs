@@ -1,15 +1,16 @@
+import { treeTests } from './goldens.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolveCatalog, readCatalog, assertIntegrity, TABLES, LOCAL } from '../js/catalog-resolver.js';
-import { ENGINE, ID, EX_MATERIAL, COUNTERS, NOVAFLARE } from '../js/engine-contract.js?v=29';
+import { ENGINE, ID, EX_MATERIAL, COUNTERS, NOVAFLARE } from '../js/engine-contract.js?v=30';
 import { evaluateTeam, createDefaultTeam, buildFlags } from '../js/planner-engine.js';
 import { formatParameterizedDesc, highlightGameText } from '../js/text-format.js';
-import { REVISION, RELEASE } from '../js/data-loader.js?v=29';
+import { REVISION, RELEASE } from '../js/data-loader.js?v=30';
 import { regressions } from './regressions.mjs';
 
-import { upstream, unique, artifacts, project, assertProjection } from './build-catalog.mjs';
+import { verifyTexts, upstream, unique, artifacts, project, assertProjection } from './build-catalog.mjs';
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const read = path => readFile(path,'utf8');
@@ -50,6 +51,21 @@ for(const [items,promotions] of [[catalog.characters,raw.character_promotions],[
   }
 }
 console.log('OK fonte '+REVISION+' • '+TABLES.length+' tabelas PT sem chaves duplicadas');
+treeTests(catalog);
+const altered=structuredClone(raw);
+altered.relic_sets['119'].desc[1]+='!';
+assert.throws(()=>verifyTexts(altered),/Revisar texto PT 119/);
+altered.relic_sets=raw.relic_sets;
+altered.character_ranks['151202'].desc+='!';
+assert.throws(()=>verifyTexts(altered),/Revisar texto PT Eidolons/);
+assert.throws(()=>verifyTexts(raw,{}),/Revisar texto PT EX/);
+altered.character_ranks=raw.character_ranks;
+altered.character_skills['1141513'].desc+='!';
+assert.throws(()=>verifyTexts(altered),/Revisar texto PT Habilidades/);
+altered.character_skills=raw.character_skills;
+altered.character_skill_trees['1404103'].desc+='!';
+assert.throws(()=>verifyTexts(altered),/Revisar texto PT Rastros/);
+console.log('OK assinaturas PT • 20 conjuntos, 654 ranks, habilidades, rastros e registro EX • 5 negativos');
 const rules = catalog.rules;
 const flags=Object.values(rules.characters).map(r=>[r.id,buildFlags(r)]);
 for(const [flag,num,exclude] of [['isHpScaler',16,['1111','1410']],['isCritSupport',4,['1413','1505']]]) {
@@ -92,6 +108,12 @@ function verifyDispatch(source) {
     assert(Object.hasOwn(ID,name),'Referência órfã ID.'+name);
 }
 verifyDispatch(await read('js/planner-engine.js'));
+const effects=await read('js/character-effects.js');
+for (const [,key] of effects.matchAll(/\bID\.(\w+)/g)) assert(Object.hasOwn(ID,key),'Titular órfão '+key);
+for (const [,kind,id] of effects.matchAll(/\b(skill|trace)\((\d+)\)/g)) {
+  const row=raw[kind==='skill'?'character_skills':'character_skill_trees'][id];
+  assert.equal(row?.id,id,'Referência órfã '+id);
+}
 assert.throws(()=>verifyDispatch("if (id === '9999') {}"),/fora do contrato/);
 assert.throws(()=>verifyDispatch('if (s.char.id === 9999) {}'),/fora do contrato/);
 assert.throws(()=>verifyDispatch('const map = {9999: 1}'),/fora do contrato/);

@@ -1,13 +1,24 @@
+import { EX_REVIEW } from '../js/ex-review.js?v=30';
 import assert from 'node:assert/strict';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { TABLES, LOCAL, resolveCatalog } from '../js/catalog-resolver.js';
-import { REVISION, RELEASE, CONTRACT } from '../js/data-loader.js?v=29';
+import { REVISION, RELEASE, CONTRACT } from '../js/data-loader.js?v=30';
 
 const read = name => readFile(name,'utf8');
 const hash = body => createHash('sha256').update(body).digest('hex');
+const lock=unique(await read(new URL('./review-lock.json',import.meta.url)),'review-lock');
+export function verifyTexts(raw, review=EX_REVIEW) {
+  const check=(value,digest,key)=>assert.equal(hash(JSON.stringify(value)),digest,'Revisar texto PT '+key);
+  for (const [id,digest] of Object.entries(lock.sets)) check(raw.relic_sets[id].desc,digest,id);
+  check(Object.entries(raw.character_ranks).map(([id,v])=>[id,v.desc]),lock.ranks,'Eidolons');
+  check(Object.entries(raw.character_skills).map(([id,v])=>[id,v.desc]),lock.skills,'Habilidades');
+  check(Object.entries(raw.character_skill_trees).map(([id,v])=>[id,v.desc]),lock.trees,'Rastros');
+  check(review,lock.ex,'EX');
+}
+
 const pack = data => JSON.stringify(data)+'\n';
 const map = (rows, select) => Object.fromEntries(Object.entries(rows).map(([id,row])=>{
   assert.equal(row.id,id);
@@ -62,12 +73,15 @@ function promote(table,keys) {
 }
 
 export function project(raw) {
+  verifyTexts(raw);
   const tables = {
     characters:raw.characters,
     character_promotions:promote(raw.character_promotions,['hp','atk','def','spd']),
-    character_skills:raw.character_skills,
-    character_skill_trees:map(raw.character_skill_trees,({id,params})=>({id,params})),
-    character_ranks:map(raw.character_ranks,({materials,...rank})=>rank),
+    character_skills:map(raw.character_skills,({id,name,type,type_text,desc,params,icon})=>
+      ({id,name,type,type_text,desc,params,rows:params.length,icon})),
+    character_skill_trees:map(raw.character_skill_trees,({id,max_level,level_up_skills,params})=>
+      ({id,max_level,level_up_skills,...(params[0]?.length?{params:[params[0]]}:{})})),
+    character_ranks:map(raw.character_ranks,({id,rank,name,desc,level_up_skills,icon})=>({id,rank,name,desc,level_up_skills,icon})),
     light_cones:raw.light_cones,
     light_cone_promotions:promote(raw.light_cone_promotions,['hp','atk','def']),
     light_cone_ranks:raw.light_cone_ranks,
@@ -78,7 +92,7 @@ export function project(raw) {
     })),
     paths:raw.paths,elements:raw.elements,
     items:map(Object.fromEntries(Object.entries(raw.items).filter(([,x])=>x.sub_type==='AvatarExRankMaterial')),
-      ({id,name,sub_type})=>({id,name,sub_type}))
+      ({id,name,sub_type,icon,desc})=>({id,name,sub_type,icon,desc}))
   };
   return {revision:REVISION,contract:CONTRACT,release:RELEASE,tables};
 }
@@ -100,6 +114,7 @@ export async function artifacts(raw) {
     paths.push(file);
     local[k] = unique(await read(file),file);
   }
+  assert.deepEqual(Object.keys(local.relic_rules.sets),Object.keys(lock.sets),'Conjunto sem revisão PT');
   const files = {};
   for (const name of paths) files[name] = hash(await readFile(name));
   files['data/catalog.json'] = hash(contents);

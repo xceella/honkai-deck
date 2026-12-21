@@ -6,7 +6,7 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo. Toda nova l
 
 | Origem | Lacuna na fonte pinada (`StarRailRes` `03907e7`) | Conferência atual | Lote de fechamento |
 |---|---|---|---|
-| `items.json` e `character_ranks.json` | Materiais EX `131204`, `131213`, `131308` sem `desc` e sem tabela numérica EX | Vetores confirmados em `TurnBasedGameData@2528556` e textos mecânicos conferidos via Prydwen/Game8 (ver seção 0.1). Seguem como `external_summary` até eventual conferência in-game PT-BR (`in_game_verified`). | Lotes 1 (`1308`), 6 (`1213`) e 11 (`1204`) |
+| `items.json` e `character_ranks.json` | Materiais EX `131204`, `131213`, `131308` sem `desc` e sem tabela numérica EX | Vetores confirmados em `TurnBasedGameData@2528556` e textos mecânicos conferidos via Prydwen/Game8 (ver seção 0.1). Seguem como `external_summary` até eventual conferência in-game PT-BR (`in_game_verified`). | Lotes 1 (`1308` — spec pronta), 6 (`1213`) e 11 (`1204`) |
 | `character_skills.json` (`1140710`, `1140711`) | Sopro de Chama Negra da Castorice pede `#5[i]%` com apenas 1 coluna na linha | Limiar confirmado via Prydwen/Game8: **25% dos PV máximos do Dragão** (reduz PV a 1 e dispara *Asas que Varrem as Ruínas*). | Lote 4 (`1407`) |
 | `characters.json` (`1407`) | `max_sp` nulo na Castorice | Tratado estruturalmente como `energyModel: "zero_counter"` (Energia 0). | Lote 4 (`1407`) |
 | `character_skills.json` | 7 habilidades sem `desc` (`131714`–`131717` também sem `name`; `150110`, `150709`, `150909`) | Conferir nos respectivos lotes (as 4 da Rappa são sub-habilidades internas). | Lotes 9 (`1509`), 13 (`1507`), 15 (`1317`) e 17 (`1501`) |
@@ -19,7 +19,7 @@ Os Eidolons EX são **habilidades/bônus extras e independentes de E0–E6** (`e
 
 | Titular | Nome EX (EN) | Vetor (`TurnBasedGameData@2528556`) | Resumo mecânico conferido | Observação de auditoria |
 |---|---|---|---|---|
-| **[1308] Acheron** (`131308`) | *A Glance Through Rime to Bone* | `3 · 1 · 1 · 0,8` | Quando aliado ataca inimigo com Nó Rubro, Acheron lança Ataque Extra (1× por turno da Acheron): 300% ATQ em área + 6 acertos aleatórios de 80% ATQ, +1 Sonho Cortado e +1 Nó Rubro no alvo com mais acúmulos. Conta como Dano de Suprema e ativa *O Abismo*. | Já coberto em `action_estimate` na parcela de área (`300% ATQ` + *O Abismo*, excluindo os 6 ricochetes aleatórios), exigindo aliado no time. Fechamento final no **Lote 1**. |
+| **[1308] Acheron** (`131308`) | *A Glance Through Rime to Bone* | `3 · 1 · 1 · 0,8` | Quando aliado ataca inimigo com Nó Rubro, Acheron lança Ataque Extra (1× por turno da Acheron): 300% ATQ em área + 6 acertos aleatórios de 80% ATQ, +1 Sonho Cortado e +1 Nó Rubro no alvo com mais acúmulos. Conta como Dano de Suprema e ativa *O Abismo*. | Coberto em `action_estimate` (`300% ATQ` + *O Abismo*, excluindo 6 ricochetes), exigindo aliado. **Auditado no Lote 01** (inclui herança de E4 `+8%` Vuln e E6 `+20%` PEN de RES, sem herdar `-20%/22%` RES do Talento). |
 | **[1213] Dan Heng • Embebidor Lunae** (`131213`) | *Moonset Stills the Deep* | `5 · 5 · 1 · 2,4 · 1 · 3` | Aumenta o teto de Escama Sacrossanta em +1. A cada 5 Pontos de Perícia consumidos por aliados, lança Ataque Extra que aumenta seu Dano em +240% por 3 turnos, causa 500% ATQ Imaginário em área (conta como Dano de Ataque Básico) e ganha +1 Escama Sacrossanta. | **Correção registrada:** trata-se de 1 golpe em área de `500% ATQ` contando como Ataque Básico (corrigindo o resumo anterior de "6 golpes adicionais"). Aplicar no **Lote 6**. |
 | **[1204] Jing Yuan** (`131204`) | *One Quiet Cup of Thunder* | `1 · 2,4 · 6 · 12 · 4 · 20` | Teto de acertos do Senhor dos Raios +20; ao atingir o teto, age imediatamente. No início do combate e após cada 1 ação do Senhor dos Raios, aprimora-o concedendo +240% de Dano a Jing Yuan e +6/+12 acertos extras em Perícia/Suprema por 4 turnos. | Janela de `+240%` Dano entra no cenário explícito; ação imediata e acertos extras ficam em `dynamic`. Fechamento final no **Lote 11**. |
 | **[1407] Castorice** (`1140710`, `1140711`) | *Sopro de Chama Negra* | Coluna `#5` = `25%` | Quando os PV atuais do Dragão estão em `<= 25%` dos PV máximos, ativar o Sopro reduz os PV dele a 1 e dispara o efeito do Talento *Asas que Varrem as Ruínas*. | Registra limiar de `25%` sem inventar coluna no JSON oficial. Fechamento final no **Lote 4**. |
@@ -94,11 +94,12 @@ Os itens abaixo já possuem regras funcionando na Bancada (passaram nas Fases 1�
 # 4. Painel de Progresso — 19 Lotes de Personagens (A–Z)
 
 Legenda de estado atual no motor: **P** = `phase3_partial` · **C** = `catalog_only`.
-Progresso definitivo (`audited_full_e0_e6`): **0 / 19 lotes (0 / 94 personagens)**.
+- **Especificações auditadas (salvas em `docs/lotes/`):** **1 / 19 lotes (5 / 94 personagens)**.
+- **Implementados e validados no CI (`audited_full_e0_e6`):** **0 / 19 lotes (0 / 94 personagens)**.
 
 | Lote | Personagens (5 por lote; Lote 19 com 4) | Itens especiais / pendências | Status da Auditoria | Especificação |
 |---:|---|---|---|---|
-| **01** | `[1001]` 7 de Março C · `[1224]` 7 de Março C · `[1321]` A Dália **P** · `[1401]` A Herta **P** · `[1308]` Acheron **P** | EX da Acheron (`131308`) | ⏳ Pendente | `Lote-01-especificacao.md` |
+| **01** | `[1001]` 7 de Março C · `[1224]` 7 de Março C · `[1321]` A Dália **P** · `[1401]` A Herta **P** · `[1308]` Acheron **P** | EX da Acheron (`131308`) | ✅ Spec auditada (aguardando execução local) | [`Lote-01-especificacao.md`](Lote-01-especificacao.md) |
 | **02** | `[1511]` Aeon ★ Aha C · `[1402]` Aglaea **P** · `[1405]` Anaxa **P** · `[1015]` Archer C · `[1302]` Argenti C | `151129` sem nó · Energia 0 (`1511`) | ⏳ Pendente | `Lote-02-especificacao.md` |
 | **03** | `[1008]` Arlan C · `[1504]` Ashveil C · `[1009]` Asta C · `[1304]` Aventurine C · `[1513]` Aventurine - Veraneio C | `151329` sem nó · Escudo (`1304`) | ⏳ Pendente | `Lote-03-especificacao.md` |
 | **04** | `[1211]` Bailu C · `[1205]` Blade C · `[1315]` Boothill C · `[1101]` Bronya **P** · `[1407]` Castorice **P** | Novaflare (`1205`) · Castorice `#5` (`25%`) e `max_sp` nulo | ⏳ Pendente | `Lote-04-especificacao.md` |

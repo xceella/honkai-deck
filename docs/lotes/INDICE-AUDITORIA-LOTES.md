@@ -1,0 +1,127 @@
+# 0. DADOS FALTANTES PARA CONFERÊNCIA DO USUÁRIO
+
+Este documento centraliza tudo o que já foi auditado no projeto **honkai-deck** até o **Nível 0 (`eae0445`)** e acompanha o progresso definitivo do pente-fino em **19 lotes de 5 personagens (A–Z)**, além das etapas posteriores de Cones de Luz e Relíquias/Ornamentos.
+
+Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo. Toda nova lacuna encontrada nos lotes será registrada aqui no topo.
+
+| Origem | Lacuna na fonte pinada (`StarRailRes` `03907e7`) | Conferência atual | Lote de fechamento |
+|---|---|---|---|
+| `items.json` e `character_ranks.json` | Materiais EX `131204`, `131213`, `131308` sem `desc` e sem tabela numérica EX | Vetores confirmados em `TurnBasedGameData@2528556` e textos mecânicos conferidos via Prydwen/Game8 (ver seção 0.1). Seguem como `external_summary` até eventual conferência in-game PT-BR (`in_game_verified`). | Lotes 1 (`1308`), 6 (`1213`) e 11 (`1204`) |
+| `character_skills.json` (`1140710`, `1140711`) | Sopro de Chama Negra da Castorice pede `#5[i]%` com apenas 1 coluna na linha | Limiar confirmado via Prydwen/Game8: **25% dos PV máximos do Dragão** (reduz PV a 1 e dispara *Asas que Varrem as Ruínas*). | Lote 4 (`1407`) |
+| `characters.json` (`1407`) | `max_sp` nulo na Castorice | Tratado estruturalmente como `energyModel: "zero_counter"` (Energia 0). | Lote 4 (`1407`) |
+| `character_skills.json` | 7 habilidades sem `desc` (`131714`–`131717` também sem `name`; `150110`, `150709`, `150909`) | Conferir nos respectivos lotes (as 4 da Rappa são sub-habilidades internas). | Lotes 9 (`1509`), 13 (`1507`), 15 (`1317`) e 17 (`1501`) |
+| `character_skill_trees.json` | 11 habilidades multi-linha sem nó direto em `level_up_skills` (`150110`, `150129`, `150229`, `150329`, `150529`, `150629`, `150909`, `151129`, `151329`, `800929`, `801029`) | Mantidas sem inferência de teto; quase todas `*29` são habilidades de Euforia. | Lotes 2, 3, 6, 7, 9, 12, 14, 17 e 19 |
+| `signature_cones.json` | 28 personagens sem vínculo local de assinatura (4★ e 5 caminhos da Desbravadora) | Esperado (sem cone 5★ exclusivo); nenhum vínculo inferido. | — |
+
+### 0.1. Conferência consolidada dos 3 Eidolons EX e Castorice (Prydwen / Game8 + `TurnBasedGameData@2528556`)
+
+Os Eidolons EX são **habilidades/bônus extras e independentes de E0–E6** (`exEidolon: true/false`, nunca "E7").
+
+| Titular | Nome EX (EN) | Vetor (`TurnBasedGameData@2528556`) | Resumo mecânico conferido | Observação de auditoria |
+|---|---|---|---|---|
+| **[1308] Acheron** (`131308`) | *A Glance Through Rime to Bone* | `3 · 1 · 1 · 0,8` | Quando aliado ataca inimigo com Nó Rubro, Acheron lança Ataque Extra (1× por turno da Acheron): 300% ATQ em área + 6 acertos aleatórios de 80% ATQ, +1 Sonho Cortado e +1 Nó Rubro no alvo com mais acúmulos. Conta como Dano de Suprema e ativa *O Abismo*. | Já coberto em `action_estimate` na parcela de área (`300% ATQ` + *O Abismo*, excluindo os 6 ricochetes aleatórios), exigindo aliado no time. Fechamento final no **Lote 1**. |
+| **[1213] Dan Heng • Embebidor Lunae** (`131213`) | *Moonset Stills the Deep* | `5 · 5 · 1 · 2,4 · 1 · 3` | Aumenta o teto de Escama Sacrossanta em +1. A cada 5 Pontos de Perícia consumidos por aliados, lança Ataque Extra que aumenta seu Dano em +240% por 3 turnos, causa 500% ATQ Imaginário em área (conta como Dano de Ataque Básico) e ganha +1 Escama Sacrossanta. | **Correção registrada:** trata-se de 1 golpe em área de `500% ATQ` contando como Ataque Básico (corrigindo o resumo anterior de "6 golpes adicionais"). Aplicar no **Lote 6**. |
+| **[1204] Jing Yuan** (`131204`) | *One Quiet Cup of Thunder* | `1 · 2,4 · 6 · 12 · 4 · 20` | Teto de acertos do Senhor dos Raios +20; ao atingir o teto, age imediatamente. No início do combate e após cada 1 ação do Senhor dos Raios, aprimora-o concedendo +240% de Dano a Jing Yuan e +6/+12 acertos extras em Perícia/Suprema por 4 turnos. | Janela de `+240%` Dano entra no cenário explícito; ação imediata e acertos extras ficam em `dynamic`. Fechamento final no **Lote 11**. |
+| **[1407] Castorice** (`1140710`, `1140711`) | *Sopro de Chama Negra* | Coluna `#5` = `25%` | Quando os PV atuais do Dragão estão em `<= 25%` dos PV máximos, ativar o Sopro reduz os PV dele a 1 e dispara o efeito do Talento *Asas que Varrem as Ruínas*. | Registra limiar de `25%` sem inventar coluna no JSON oficial. Fechamento final no **Lote 4**. |
+
+---
+
+# 1. Estado do Repositório, Branches e Arquitetura Auditada
+
+- **Repositório:** `xceella/honkai-deck`
+- **Fonte canônica pinada:** `Mar-7th/StarRailRes` (`index_new/pt/`) no commit `03907e798b46f9eb109a1f882055cdf49ce3d374`
+- **Catálogo auditado em identidade 1:1:** 94 personagens selecionáveis (99 na fonte), 172 Cones de Luz, 64 conjuntos de Relíquias/Ornamentos, 66 pares de cones assinatura (0 divergências de Caminho), 10 variantes Novaflare + 60 ranks fortalecidos, 3 materiais EX, 1.982 ícones verificados e 0 vazamentos de markup em 13.360 textos.
+
+| Etapa | Branch | SHA | PWA | O que foi auditado e validado no CI |
+|---|---|---|---|---|
+| Base produção | `main` | `dbbb211` | — | Preservada intacta (nenhum PR ou merge efetuado). |
+| Fase 1 | `feat/phase1-integrity-containment` | `8d839fe` | v28 | Contratos 1:1, política *fail-closed*, separação `1510`/`1512`, `21023`/`21032`, `302`, `124`, contadores Energia 0, `exEidolon` independente, sanitização HTML. |
+| Fase 2 | `feat/phase2-data-unification` | `7c57a10` | v29 | Correção das 4 tags/flags (`isHpScaler` 16, `isCritSupport` 4, `"Dano CRIT em Equipe"`, `critCappedNatural` Hyacine/Cerydra, remoção de `zzz`), `build-catalog.mjs`, 28 cones S1–S5, 17 conjuntos, PWA atômica. |
+| Fase 3 | `feat/phase3-kits-and-trees` | `d2a1e67` | v30 | `kit-resolver.js` compartilhado Elenco ↔ Bancada (763 resoluções E0–E6), 10 Novaflare + 60 ranks fortalecidos, 33 personagens, conjuntos `119`/`311`/`328` (total 20), `review-lock.json`, 12 golden tests e 120 permutações `preConv`. |
+| Fase 3.1 | `feat/phase3.1-semantic-integrity` | `aa4d64e` | v31 | Fechamento de `A01`–`A09` + gatilho EX Acheron: `action-contract.js`, Castorice 2 parcelas (`19.987 → 21.664`), separação `normalized_100` vs `action_estimate`, consistência de estados de Robin Summeretto, bloqueio de duplicatas/5º slot, `vs. solo` justo (`0%`), unicidade `level_up_skills` (2.400 níveis independentes), desacoplamento de `RANGE` e classificação `A09`. |
+| Nível 0 | `feat/level0-tags-synergy-foundation` | `eae0445` | v32 | `mechanics-schema.js` (45 tags em 8 eixos), `synergy-rules.js` (3 grupos na Bancada: `synergy`, `dynamic`, `conflict`), `scan-mechanics.mjs`, `export-batch.mjs` (19 lotes), `missing-report.json` e `check-ex-source.mjs`. |
+| Documentação de lotes | `docs/auditoria-lotes` | atual | — | Branch dedicada para salvar este índice e as especificações auditadas `docs/lotes/Lote-XX-especificacao.md`. |
+
+---
+
+# 2. Inventário Já Coberto até o Nível 0 (`phase3_partial`)
+
+Os itens abaixo já possuem regras funcionando na Bancada (passaram nas Fases 1–3.1 e Nível 0), mas ainda aguardam o pente-fino definitivo dos 8 eixos + revisão integral E0–E6 para virarem **`audited_full_e0_e6`**.
+
+### 2.1. 33 Personagens atualmente em `phase3_partial`
+
+| Faixa atual coberta | Personagens (ID e nome oficial) | Qtd |
+|---|---|---:|
+| **E0–E6** | `[1404]` Mydei · `[8008]` Desbravadora (A Recordação) · `[1306]` Sparkle (Novaflare) · `[1303]` Ruan Mei | 4 |
+| **E0–E5** | `[1415]` Cyrene · `[1403]` Tribbie · `[1313]` Sunday | 3 |
+| **E0–E3** | `[1408]` Phainon · `[1407]` Castorice · `[1409]` Hyacine · `[1412]` Cerydra · `[1309]` Robin · `[1101]` Bronya · `[1308]` Acheron · `[1507]` Mortenax Blade | 8 |
+| **Somente E0** | `[1413]` Noite Eterna · `[1414]` Dan Heng - Permansor Terrae · `[1402]` Aglaea · `[1405]` Anaxa · `[1406]` Cipher · `[1410]` Hysilens · `[1005]` Kafka (Novaflare) · `[1307]` Cisne Negro (Novaflare) · `[1217]` Huohuo (Novaflare) · `[1310]` Vaga-lume (Novaflare) · `[1510]` Himeko - Nova · `[1512]` Robin - Summeretto · `[1321]` A Dália · `[1106]` Pela · `[1218]` Jiaoqiu · `[1225]` Fugue · `[1208]` Fu Xuan · `[1401]` A Herta | 18 |
+
+- **61 personagens restantes** seguem em `catalog_only` (fail-closed) até passarem pelos seus lotes.
+- **6 titulares `zero_counter` (Energia 0):** `1220` Feixiao, `1308` Acheron, `1407` Castorice, `1408` Phainon, `1415` Cyrene, `1511` Aeon ★ Aha.
+- **10 variantes Novaflare mapeadas (60 ranks fortalecidos):** `1004` Welt, `1005` Kafka, `1006` Loba Prateada, `1102` Seele, `1205` Blade, `1212` Jingliu, `1217` Huohuo, `1306` Sparkle, `1307` Cisne Negro, `1310` Vaga-lume.
+
+### 2.2. 28 Cones de Luz com contrato S1–S5 (`phase3_partial`)
+
+`21015`, `21023`, `21032`, `23011`, `23017`, `23019`, `23021`, `23024`, `23026`, `23029`, `23034`, `23036`, `23037`, `23038`, `23039`, `23040`, `23041`, `23042`, `23043`, `23044`, `23048`, `23049`, `23050`, `23051`, `23052`, `23059`, `23060`, `23063`. *(144 cones restantes em `catalog_only`.)*
+
+### 2.3. 20 Conjuntos de Relíquias e Ornamentos (`phase3_partial`)
+
+- **Caverna (10):** `114`, `118`, `119`, `121`, `122`, `123`, `124`, `125`, `127`, `128`.
+- **Planares (10):** `302`, `306`, `309`, `310`, `311`, `317`, `319`, `320`, `323`, `328`.
+- *(44 conjuntos restantes em `catalog_only`.)*
+
+---
+
+# 3. Método Permanente dos Lotes (Dicionário Mestre e Fontes)
+
+- **Fonte primária de números e textos:** `Lote-XX.md` gerado localmente por `scripts/export-batch.mjs` a partir de `data/catalog.json` (`StarRailRes` `03907e7`).
+- **Referência externa principal para mecânicas escondidas:** **Prydwen** (com apoio pontual de KeqingMains HSR, Game8, `DimbreathBot/TurnBasedGameData` e Project Yatta).
+- **8 Eixos (45 tags em `js/mechanics-schema.js`):**
+  1. Recurso e Energia (`energyModel`, `grantsAllyEnergy`, `scalesWithAllyMaxEnergy`)
+  2. Invocações e Memoespíritos (`summonKind`, `grantsSummonToAlly`, `buffsSummon`)
+  3. Sobrevivência: PV vs. Escudo (`selfHpDrain`, `teamHpDrain`, `wantsHpLoss`, `convertsHealToCharge`, `providesShield`, `providesMainHeal`, `providesSecondaryHeal`, `reducesDamageTaken`)
+  4. Escala e Ramos Condicionais (`primaryScaling`, `buffsAtk`, `buffsHp`, `buffsCrit`, `buffsDamage`, `buffsEffectHitRate`, `hasConditionalBranch`)
+  5. Ações e Gatilhos (`actionProfile`, `followUp`, `counterAttack`, `elation`, `breakAttack`)
+  6. Ritmo, VEL, Atraso e Aggro (`actionAdvance100`, `teamActionAdvance`, `extraTurn`, `teamSpdAura`, `selfSpeed`, `prefersSlowBuild`, `wantsToBeHit`, `delaysOrFreezesEnemy`)
+  7. Território, Zona e Campo (`exclusiveTerritory`, `deploysZoneOrField`, `fieldTicksOnOwnTurn`)
+  8. Composição e Pontos de Perícia (`pathRequirement`, `chrysosHeir`, `frequentDebuffer`, `heavySpConsumer`, `spGenerator`, `enablesSuperBreak`, `dotApplier`, `dotDetonator`)
+- **3 Níveis de Aviso na Bancada (`js/synergy-rules.js`):** `synergy` (por que ativou/não ativou), `dynamic` (dinâmicas fora do índice estático) e `conflict` (antissinergias como Escudo × Perda de PV, Energia × Energia Zero, Território exclusivo, ATQ × PV, VEL × Poetisa/build lenta e gargalo de SP).
+- **Entrega de cada lote:** especificação salva em `docs/lotes/Lote-XX-especificacao.md` nesta branch (`docs/auditoria-lotes`) para execução local no Antigravity/Codex e validação obrigatória com `node scripts/build-catalog.mjs --check`, `node scripts/verify-1to1.mjs` e `node scripts/level0-tests.mjs`.
+
+---
+
+# 4. Painel de Progresso — 19 Lotes de Personagens (A–Z)
+
+Legenda de estado atual no motor: **P** = `phase3_partial` · **C** = `catalog_only`.
+Progresso definitivo (`audited_full_e0_e6`): **0 / 19 lotes (0 / 94 personagens)**.
+
+| Lote | Personagens (5 por lote; Lote 19 com 4) | Itens especiais / pendências | Status da Auditoria | Especificação |
+|---:|---|---|---|---|
+| **01** | `[1001]` 7 de Março C · `[1224]` 7 de Março C · `[1321]` A Dália **P** · `[1401]` A Herta **P** · `[1308]` Acheron **P** | EX da Acheron (`131308`) | ⏳ Pendente | `Lote-01-especificacao.md` |
+| **02** | `[1511]` Aeon ★ Aha C · `[1402]` Aglaea **P** · `[1405]` Anaxa **P** · `[1015]` Archer C · `[1302]` Argenti C | `151129` sem nó · Energia 0 (`1511`) | ⏳ Pendente | `Lote-02-especificacao.md` |
+| **03** | `[1008]` Arlan C · `[1504]` Ashveil C · `[1009]` Asta C · `[1304]` Aventurine C · `[1513]` Aventurine - Veraneio C | `151329` sem nó · Escudo (`1304`) | ⏳ Pendente | `Lote-03-especificacao.md` |
+| **04** | `[1211]` Bailu C · `[1205]` Blade C · `[1315]` Boothill C · `[1101]` Bronya **P** · `[1407]` Castorice **P** | Novaflare (`1205`) · Castorice `#5` (`25%`) e `max_sp` nulo | ⏳ Pendente | `Lote-04-especificacao.md` |
+| **05** | `[1412]` Cerydra **P** · `[1406]` Cipher **P** · `[1307]` Cisne Negro **P** · `[1107]` Clara C · `[1415]` Cyrene **P** | Novaflare (`1307`) · Odes/Energia 0 (`1415`) | ⏳ Pendente | `Lote-05-especificacao.md` |
+| **06** | `[1002]` Dan Heng C · `[1213]` Dan Heng - Embebidor Lunae C · `[1414]` Dan Heng - Permansor Terrae **P** · `[8002]` Desbravadora (Destruição) C · `[8010]` Desbravadora (Euforia) C | EX Dan Heng IL (`131213`, correção 500% área) · `801029` sem nó | ⏳ Pendente | `Lote-06-especificacao.md` |
+| **07** | `[8006]` Desbravadora (Harmonia) C · `[8004]` Desbravadora (Preservação) C · `[8008]` Desbravadora (Recordação) **P** · `[1305]` Dr. Ratio C · `[1505]` Evanescia C | `150529` sem nó · Mem compartilhada (`8008`) | ⏳ Pendente | `Lote-07-especificacao.md` |
+| **08** | `[1220]` Feixiao C · `[1208]` Fu Xuan **P** · `[1225]` Fugue **P** · `[1301]` Gallagher C · `[1104]` Gepard C | Energia 0 (`1220`) · Escudo (`1104`) | ⏳ Pendente | `Lote-08-especificacao.md` |
+| **09** | `[1509]` Gilgamesh C · `[1210]` Guinaifen C · `[1215]` Hanya C · `[1013]` Herta C · `[1003]` Himeko C | `150909` sem desc e sem nó | ⏳ Pendente | `Lote-09-especificacao.md` |
+| **10** | `[1510]` Himeko - Nova **P** · `[1109]` Hook C · `[1217]` Huohuo **P** · `[1409]` Hyacine **P** · `[1410]` Hysilens **P** | Novaflare (`1217`) · Assistência (`1510`) | ⏳ Pendente | `Lote-10-especificacao.md` |
+| **11** | `[1314]` Jade C · `[1218]` Jiaoqiu **P** · `[1204]` Jing Yuan C · `[1212]` Jingliu C · `[1005]` Kafka **P** | EX Jing Yuan (`131204`) · Novaflare (`1212`, `1005`) | ⏳ Pendente | `Lote-11-especificacao.md` |
+| **12** | `[1222]` Lingsha C · `[1006]` Loba Prateada C · `[1506]` Loba Prateada Nv. 999 C · `[1111]` Luka C · `[1203]` Luocha C | Novaflare (`1006`) · `150629` sem nó · Invocação Fuyuan (`1222`) | ⏳ Pendente | `Lote-12-especificacao.md` |
+| **13** | `[1110]` Lynx C · `[1312]` Misha C · `[1507]` Mortenax Blade **P** · `[1223]` Moze C · `[1404]` Mydei **P** | `150709` sem desc · Build lenta/PV (`1404`) | ⏳ Pendente | `Lote-13-especificacao.md` |
+| **14** | `[1105]` Natasha C · `[1413]` Noite Eterna **P** · `[1503]` Pearl C · `[1106]` Pela **P** · `[1408]` Phainon **P** | `150329` sem nó · Território/Energia 0 (`1408`) | ⏳ Pendente | `Lote-14-especificacao.md` |
+| **15** | `[1201]` Qingque C · `[1317]` Rappa C · `[1508]` Rin Tohsaka C · `[1309]` Robin **P** · `[1512]` Robin - Summeretto **P** | `131714`–`131717` sem nome/desc · E1/E2 (`1512`) | ⏳ Pendente | `Lote-15-especificacao.md` |
+| **16** | `[1303]` Ruan Mei **P** · `[1014]` Saber C · `[1108]` Sampo C · `[1102]` Seele C · `[1103]` Serval C | Novaflare (`1102`) | ⏳ Pendente | `Lote-16-especificacao.md` |
+| **17** | `[1306]` Sparkle **P** · `[1501]` Sparxie C · `[1313]` Sunday **P** · `[1206]` Sushang C · `[1202]` Tingyun C | Novaflare (`1306`) · `150110`/`150129` sem nó/desc | ⏳ Pendente | `Lote-17-especificacao.md` |
+| **18** | `[1112]` Topaz e Dinheirinho C · `[1403]` Tribbie **P** · `[1310]` Vaga-lume **P** · `[1004]` Welt C · `[1214]` Xueyi C | Novaflare (`1310`, `1004`) · Invocação Dinheirinho (`1112`) | ⏳ Pendente | `Lote-18-especificacao.md` |
+| **19** | `[1209]` Yanqing C · `[1502]` Yao Guang C · `[1207]` Yukong C · `[1221]` Yunli C | `150229` sem nó · Contra-ataque (`1221`, não é invocação) | ⏳ Pendente | `Lote-19-especificacao.md` |
+
+---
+
+# 5. Etapas Posteriores (Pós-Lote 19)
+
+1. **Cones de Luz (172 itens):** revisão das tags dos 28 já cobertos + auditoria em lotes (8–10 por lote nos 5★; 12–15 nos 4★/3★) para os 144 restantes.
+2. **Relíquias e Ornamentos (64 conjuntos):** revisão das tags dos 20 já cobertos + auditoria em 4–5 lotes para os 44 restantes.
+3. **Aceite Real no Windows (Microsoft Edge):** verificação interativa com os times reais da conta antes de abrir PR e realizar o merge final na `main`.

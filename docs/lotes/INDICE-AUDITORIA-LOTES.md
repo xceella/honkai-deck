@@ -7,10 +7,12 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo. Toda nova l
 | Origem | Lacuna na fonte pinada (`StarRailRes` `03907e7`) | Conferência atual | Lote de fechamento |
 |---|---|---|---|
 | `items.json` e `character_ranks.json` | Materiais EX `131204`, `131213`, `131308` sem `desc` e sem tabela numérica EX | Vetores confirmados em `TurnBasedGameData@2528556` e textos mecânicos conferidos via Prydwen/Game8 (ver seção 0.1). Seguem como `external_summary` até eventual conferência in-game PT-BR (`in_game_verified`). | Lotes 1 (`1308` — spec pronta), 6 (`1213`) e 11 (`1204`) |
+| `character_ranks.json` (`151102`) e `character_skills.json` (`151129`) | **Aeon ★ Aha:** `151129` sem nó em `level_up_skills` (2 linhas) + vazamento de template `#{series_ref_skill_desc:UIText_SeriesSkillDescFormat,151129,2}` no E2 + Passiva Global (Prydwen) ausente no export + fórmula de `Dano de Euforia` pendente no motor | Resolvido via Prydwen: Linha 1 = E0–E1 (`+12% CRIT`, `30% Ignorar DEF`) e Linha 2 = E2+ (`+20% CRIT`, `60% Ignorar DEF`). `Elation DMG` não usa `DMG Boost`; dano pessoal mantido `partial` (*fail-closed*) até fórmula de Euforia. | Lote 2 (`1511` — spec pronta) |
+| `character_skills.json` (`101502`) | **Archer:** texto PT-BR de *Caladbolg II* não informa custo de **2 SP por uso** | Confirmado ao vivo no Prydwen (`2 SP/Perícia`); registrado no motor de SP e avisos sem alterar texto oficial. | Lote 2 (`1015` — spec pronta) |
 | `character_skills.json` (`1140710`, `1140711`) | Sopro de Chama Negra da Castorice pede `#5[i]%` com apenas 1 coluna na linha | Limiar confirmado via Prydwen/Game8: **25% dos PV máximos do Dragão** (reduz PV a 1 e dispara *Asas que Varrem as Ruínas*). | Lote 4 (`1407`) |
 | `characters.json` (`1407`) | `max_sp` nulo na Castorice | Tratado estruturalmente como `energyModel: "zero_counter"` (Energia 0). | Lote 4 (`1407`) |
 | `character_skills.json` | 7 habilidades sem `desc` (`131714`–`131717` também sem `name`; `150110`, `150709`, `150909`) | Conferir nos respectivos lotes (as 4 da Rappa são sub-habilidades internas). | Lotes 9 (`1509`), 13 (`1507`), 15 (`1317`) e 17 (`1501`) |
-| `character_skill_trees.json` | 11 habilidades multi-linha sem nó direto em `level_up_skills` (`150110`, `150129`, `150229`, `150329`, `150529`, `150629`, `150909`, `151129`, `151329`, `800929`, `801029`) | Mantidas sem inferência de teto; quase todas `*29` são habilidades de Euforia. | Lotes 2, 3, 6, 7, 9, 12, 14, 17 e 19 |
+| `character_skill_trees.json` | 11 habilidades multi-linha sem nó direto em `level_up_skills` (`150110`, `150129`, `150229`, `150329`, `150529`, `150629`, `150909`, `151129`, `151329`, `800929`, `801029`) | `151129` resolvido no Lote 2 (Linha 1 = E0–E1, Linha 2 = E2+); demais `*29` seguem o mesmo padrão de Ascensão da Euforia e serão conferidas em cada lote. | Lotes 2 (spec pronta), 3, 6, 7, 9, 12, 14, 17 e 19 |
 | `signature_cones.json` | 28 personagens sem vínculo local de assinatura (4★ e 5 caminhos da Desbravadora) | Esperado (sem cone 5★ exclusivo); nenhum vínculo inferido. | — |
 
 ### 0.1. Conferência consolidada dos 3 Eidolons EX e Castorice (Prydwen / Game8 + `TurnBasedGameData@2528556`)
@@ -76,7 +78,7 @@ Os itens abaixo já possuem regras funcionando na Bancada (passaram nas Fases 1�
 # 3. Método Permanente dos Lotes (Dicionário Mestre e Fontes)
 
 - **Fonte primária de números e textos:** `Lote-XX.md` gerado localmente por `scripts/export-batch.mjs` a partir de `data/catalog.json` (`StarRailRes` `03907e7`).
-- **Referência externa principal para mecânicas escondidas:** **Prydwen** (com apoio pontual de KeqingMains HSR, Game8, `DimbreathBot/TurnBasedGameData` e Project Yatta).
+- **Referência externa obrigatória ao vivo:** **Prydwen** (com apoio pontual de KeqingMains HSR, Game8, `DimbreathBot/TurnBasedGameData` e Project Yatta).
 - **8 Eixos (45 tags em `js/mechanics-schema.js`):**
   1. Recurso e Energia (`energyModel`, `grantsAllyEnergy`, `scalesWithAllyMaxEnergy`)
   2. Invocações e Memoespíritos (`summonKind`, `grantsSummonToAlly`, `buffsSummon`)
@@ -94,13 +96,13 @@ Os itens abaixo já possuem regras funcionando na Bancada (passaram nas Fases 1�
 # 4. Painel de Progresso — 19 Lotes de Personagens (A–Z)
 
 Legenda de estado atual no motor: **P** = `phase3_partial` · **C** = `catalog_only`.
-- **Especificações auditadas (salvas em `docs/lotes/`):** **1 / 19 lotes (5 / 94 personagens)**.
+- **Especificações auditadas (salvas em `docs/lotes/`):** **2 / 19 lotes (10 / 94 personagens)**.
 - **Implementados e validados no CI (`audited_full_e0_e6`):** **0 / 19 lotes (0 / 94 personagens)**.
 
 | Lote | Personagens (5 por lote; Lote 19 com 4) | Itens especiais / pendências | Status da Auditoria | Especificação |
 |---:|---|---|---|---|
 | **01** | `[1001]` 7 de Março C · `[1224]` 7 de Março C · `[1321]` A Dália **P** · `[1401]` A Herta **P** · `[1308]` Acheron **P** | EX da Acheron (`131308`) | ✅ Spec auditada (aguardando execução local) | [`Lote-01-especificacao.md`](Lote-01-especificacao.md) |
-| **02** | `[1511]` Aeon ★ Aha C · `[1402]` Aglaea **P** · `[1405]` Anaxa **P** · `[1015]` Archer C · `[1302]` Argenti C | `151129` sem nó · Energia 0 (`1511`) | ⏳ Pendente | `Lote-02-especificacao.md` |
+| **02** | `[1511]` Aeon ★ Aha C · `[1402]` Aglaea **P** · `[1405]` Anaxa **P** · `[1015]` Archer C · `[1302]` Argenti C | `151129`/E2 markup · `Elation DMG` fail-closed · Archer `2 SP` | ✅ Spec auditada (aguardando execução local) | [`Lote-02-especificacao.md`](Lote-02-especificacao.md) |
 | **03** | `[1008]` Arlan C · `[1504]` Ashveil C · `[1009]` Asta C · `[1304]` Aventurine C · `[1513]` Aventurine - Veraneio C | `151329` sem nó · Escudo (`1304`) | ⏳ Pendente | `Lote-03-especificacao.md` |
 | **04** | `[1211]` Bailu C · `[1205]` Blade C · `[1315]` Boothill C · `[1101]` Bronya **P** · `[1407]` Castorice **P** | Novaflare (`1205`) · Castorice `#5` (`25%`) e `max_sp` nulo | ⏳ Pendente | `Lote-04-especificacao.md` |
 | **05** | `[1412]` Cerydra **P** · `[1406]` Cipher **P** · `[1307]` Cisne Negro **P** · `[1107]` Clara C · `[1415]` Cyrene **P** | Novaflare (`1307`) · Odes/Energia 0 (`1415`) | ⏳ Pendente | `Lote-05-especificacao.md` |
@@ -125,4 +127,5 @@ Legenda de estado atual no motor: **P** = `phase3_partial` · **C** = `catalog_o
 
 1. **Cones de Luz (172 itens):** revisão das tags dos 28 já cobertos + auditoria em lotes (8–10 por lote nos 5★; 12–15 nos 4★/3★) para os 144 restantes.
 2. **Relíquias e Ornamentos (64 conjuntos):** revisão das tags dos 20 já cobertos + auditoria em 4–5 lotes para os 44 restantes.
-3. **Aceite Real no Windows (Microsoft Edge):** verificação interativa com os times reais da conta antes de abrir PR e realizar o merge final na `main`.
+3. **Fórmula dedicada de Dano de Euforia (`Elation DMG`):** liberação do cálculo de dano pessoal para personagens da Euforia (a partir do inventário consolidado de todos os lotes).
+4. **Aceite Real no Windows (Microsoft Edge):** verificação interativa com os times reais da conta antes de abrir PR e realizar o merge final na `main`.

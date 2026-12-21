@@ -1,10 +1,11 @@
-import { prepareEquipment, applyEquipment } from './equipment.js?v=31';
-import { verifyEngineIntegrity, resolveKit } from './catalog-resolver.js?v=31';
-import { ID } from './engine-contract.js?v=31';
-import { inspectActions } from './action-contract.js?v=31';
-import { inspectSlot, inspectBirds, note, sourceOf, stateOf } from './coverage.js?v=31';
+import { synergyRules } from './synergy-rules.js?v=32';
+import { prepareEquipment, applyEquipment } from './equipment.js?v=32';
+import { verifyEngineIntegrity, resolveKit } from './catalog-resolver.js?v=32';
+import { ID } from './engine-contract.js?v=32';
+import { inspectActions } from './action-contract.js?v=32';
+import { inspectSlot, inspectBirds, note, sourceOf, stateOf } from './coverage.js?v=32';
 
-import { applyCharacters, scenarioFields } from './character-effects.js?v=31';
+import { applyCharacters, scenarioFields } from './character-effects.js?v=32';
 
 const STAT_BUCKET_KEY = {
   hpPct: 'hp',
@@ -475,7 +476,6 @@ export function evaluateTeam({ team, catalog }) {
     .sort((a,b) => a.char.id.localeCompare(b.char.id));
   const conflicts = [];
   const buildWarnings = [];
-  const synergies = [];
   const cyreneOdes = [];
   const speedNotes = [];
 
@@ -577,8 +577,6 @@ export function evaluateTeam({ team, catalog }) {
   };
 
   const carrySlotObj = activeSlots.includes(slotData[carryIndex]) ? slotData[carryIndex] : activeSlots[0] || null;
-  const teamIds=new Set(activeSlots.map(s=>s.char.id));
-  const elationCount=activeSlots.filter(s=>s.char.path==='Elation').length;
   const apply=(actors,slots,carry,odes,issues)=>{
     const api={addSoloBuff,addTeamBuff,formatEffectText};
     applyCharacters(actors,slots,carry,enemy,odes,{
@@ -630,56 +628,6 @@ export function evaluateTeam({ team, catalog }) {
     if (s.layers?.defOverflow) {
       pushWarning(s, `Redução + Ignorar DEF passou de 100% (${round1(s.combat.defShred + s.combat.defIgnore)}%)`);
     }
-  }
-
-  if (teamIds.has(ID.saber) && teamIds.has(ID.gilgamesh)) {
-    synergies.push({
-      badge: 'Fate • Dupla',
-      color: '#f87171',
-      title: 'Saber + Gilgamesh',
-      text: 'Ataque Extra conjunto liberado após 8 ataques somados da dupla; Gilgamesh abastece Energia e dobra o multiplicador final da Suprema da Saber.'
-    });
-  }
-
-  if (teamIds.has(ID.archer) && teamIds.has(ID.tohsakarin)) {
-    synergies.push({
-      badge: 'Fate • Dupla',
-      color: '#f87171',
-      title: 'Archer + Rin Tohsaka',
-      text: 'Rin compartilha seus bônus pessoais com Archer e ativa o Ataque Extra conjunto ao final da sequência de disparos da Perícia.'
-    });
-  }
-
-  if (elationCount >= 2 || teamIds.has(ID.nihilux)) {
-    const hasPearl = teamIds.has(ID.pearl);
-    synergies.push({
-      badge: `Euforia (${elationCount}/4)`,
-      color: '#eb73cf',
-      title: teamIds.has(ID.nihilux) ? 'Núcleo de Euforia • Aeon ★ Aha' : 'Núcleo de Euforia',
-      text: hasPearl && elationCount < 4
-        ? `Equipe com ${elationCount} unidade(s) da Euforia. Atenção: Pearl precisa de 4 personagens da Euforia para liberar o turno extra completo.`
-        : `Equipe com ${elationCount} unidade(s) da Euforia gerando pontos de Piada e acelerando o Instante Aha.`
-    });
-  }
-
-  if (teamIds.has(ID.kafka) && (teamIds.has(ID.blackswan) || teamIds.has(ID.hysilens))) {
-    synergies.push({
-      badge: 'DoT',
-      color: '#c86be5',
-      title: 'Núcleo de Detonação de DoT',
-      text: 'Kafka detona os efeitos contínuos ativos e concede +100% de ATQ a cada aliado com 75%+ de Taxa de Acerto de Efeito.'
-    });
-  }
-
-  if (teamIds.has(ID.dahlia) || teamIds.has(ID.fugue) || teamIds.has(ID.playergirl3)) {
-    synergies.push({
-      badge: 'Superquebra',
-      color: '#de506b',
-      title: 'Motor de Superquebra Ativo',
-      text: teamIds.has(ID.dahlia)
-        ? 'A Dália habilita Superquebra mesmo antes de zerar a barra de Tenacidade inimiga.'
-        : 'Superquebra habilitada na equipe sobre inimigos com Fraqueza Quebrada.'
-    });
   }
 
   // 9. Timeline de AV (Ciclo 0 = 150 AV | Ciclo 1 = 250 AV)
@@ -751,7 +699,7 @@ export function evaluateTeam({ team, catalog }) {
     carry: carrySlotObj,
     conflicts,
     buildWarnings,
-    synergies,
+    synergies:state==='invalid'?[]:synergyRules(activeSlots,carrySlotObj),
     cyreneOdes,
     timeline,
     speedNotes

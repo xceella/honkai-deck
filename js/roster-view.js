@@ -1,13 +1,13 @@
-import { EX_REVIEW } from './ex-review.js?v=31';
-import { NOVAFLARE, EX_MATERIAL, ODE } from './engine-contract.js?v=31';
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=31';
-import { loadCatalog, resolveKit } from './catalog-resolver.js?v=31';
+import { EX_REVIEW, exOrigin } from './ex-review.js?v=32';
+import { NOVAFLARE, EX_MATERIAL, ODE } from './engine-contract.js?v=32';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=32';
+import { loadCatalog, resolveKit } from './catalog-resolver.js?v=32';
 import {
   cleanGameMarkup,
   escapeHtml,
   classifyDescription, formatParameterizedDesc,
   highlightGameText
-} from './text-format.js?v=31';
+} from './text-format.js?v=32';
 
 const PAGE_SIZE = 35;
 
@@ -426,7 +426,8 @@ export function createRosterController({
 
       const kit = resolveKit(sharedCatalog,char.id,Number(ownedEidolon),variant);
       const skillText = skill => {
-        if(skill.pending) return 'Parcial • ['+skill.id+'] nível sem vínculo de árvore revisado';
+        if(skill.pending || !skill.desc || !skill.name) return 'Parcial • ['+skill.id+'] '+
+          [!skill.name && 'nome ausente',!skill.desc && 'descrição ausente',skill.pending && 'nível sem vínculo de árvore revisado'].filter(Boolean).join(' • ');
         const status=classifyDescription(skill.desc,skill.params,skill.level-1,skill.id);
         const issue=status==='complete'?'':status==='source_incomplete'?
           '<small>Parcial • limiar de PV ausente nos dados oficiais.</small><br>':
@@ -541,7 +542,7 @@ export function createRosterController({
       `;
 
       {
-        const rawEntries=kit.skills.filter(sk=>sk.name && sk.desc && sk.type!=='MazeNormal');
+        const rawEntries=kit.skills.filter(sk=>sk.type!=='MazeNormal');
         const odeEntries = rawEntries.filter(sk=>odeTargets.has(sk.id));
         const shouldGroupOdes = odeEntries.length >= 3;
 
@@ -614,7 +615,7 @@ export function createRosterController({
                 <div class="eidolon-detail-head">
                   <div>
                     <span class="piece-slot-label">${escapeHtml(cleanGameMarkup(activeTab.type_text || activeTab.type || 'Habilidade', char.id))}</span>
-                    <h4 class="cone-passive-title" style="margin:2px 0 0;">${escapeHtml(cleanGameMarkup(activeTab.name, char.id))}</h4>
+                    <h4 class="cone-passive-title" style="margin:2px 0 0;">${escapeHtml(cleanGameMarkup(activeTab.name || 'Nome ausente', char.id))}</h4>
                   </div>
                 </div>
                 <p class="cone-passive-desc" style="margin-top:8px;">${skillText(activeTab)}</p>
@@ -650,7 +651,7 @@ export function createRosterController({
       {
         const charRanks = kit.ranks.slice();
         if (material) charRanks.push({...material,rank:'EX',desc:material.desc ||
-          'O catálogo só informa nome e ícone. Resumo revisado 4.7 • '+review.text});
+          'StarRailRes sem descrição EX ou tabela numérica. '+exOrigin(review)+' 4.7 • '+review.text});
         const unlockedRank = r => isOwned && (r.rank==='EX' ? currentOwned.exEidolon : r.rank<=ownedEidolon);
         const activeRankObj = charRanks.find((r) => r.rank === selectedEidolonTab) || charRanks[0];
 

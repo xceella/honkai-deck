@@ -1,6 +1,6 @@
 {
   "version": "3.0.0",
-  "release": 31,
+  "release": 32,
   "groups": {
     "chrysos": {
       "label": "Herdeiro de Chrysos",
@@ -16,6 +16,8 @@
   "characters": {
     "1001": {
       "id": "1001",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "7 de Março",
       "tag": "mar7th",
       "expectedPath": "Knight",
@@ -30,6 +32,8 @@
     },
     "1002": {
       "id": "1002",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Dan Heng",
       "tag": "danheng",
       "expectedPath": "Rogue",
@@ -43,6 +47,8 @@
     },
     "1003": {
       "id": "1003",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Himeko",
       "tag": "himeko",
       "expectedPath": "Mage",
@@ -56,6 +62,8 @@
     },
     "1004": {
       "id": "1004",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Welt",
       "tag": "welt",
       "expectedPath": "Warlock",
@@ -70,6 +78,8 @@
     },
     "1005": {
       "id": "1005",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"atk","frequentDebuffer":true,"dotApplier":true,"dotDetonator":true,"followUp":true,"buffsAtk":true},
       "expectedName": "Kafka",
       "tag": "kafka",
       "expectedPath": "Warlock",
@@ -84,6 +94,8 @@
     },
     "1006": {
       "id": "1006",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Loba Prateada",
       "tag": "silverwolf",
       "expectedPath": "Warlock",
@@ -98,6 +110,8 @@
     },
     "1008": {
       "id": "1008",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Arlan",
       "tag": "arlan",
       "expectedPath": "Warrior",
@@ -112,6 +126,8 @@
     },
     "1009": {
       "id": "1009",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Asta",
       "tag": "asta",
       "expectedPath": "Shaman",
@@ -126,6 +142,8 @@
     },
     "1013": {
       "id": "1013",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Herta",
       "tag": "herta",
       "expectedPath": "Mage",
@@ -139,6 +157,8 @@
     },
     "1014": {
       "id": "1014",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Saber",
       "tag": "saber",
       "expectedPath": "Warrior",
@@ -153,6 +173,8 @@
     },
     "1015": {
       "id": "1015",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","heavySpConsumer":true},
       "expectedName": "Archer",
       "tag": "archer",
       "expectedPath": "Rogue",
@@ -167,6 +189,8 @@
     },
     "1101": {
       "id": "1101",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"atk","buffsAtk":true,"buffsCrit":true,"actionAdvance100":true},
       "expectedName": "Bronya",
       "tag": "bronya",
       "expectedPath": "Shaman",
@@ -181,6 +205,8 @@
     },
     "1102": {
       "id": "1102",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Seele",
       "tag": "seele",
       "expectedPath": "Rogue",
@@ -194,6 +220,8 @@
     },
     "1103": {
       "id": "1103",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Serval",
       "tag": "serval",
       "expectedPath": "Mage",
@@ -207,6 +235,8 @@
     },
     "1104": {
       "id": "1104",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","providesShield":true},
       "expectedName": "Gepard",
       "tag": "gepard",
       "expectedPath": "Knight",
@@ -221,6 +251,8 @@
     },
     "1105": {
       "id": "1105",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Natasha",
       "tag": "natasha",
       "expectedPath": "Priest",
@@ -235,6 +267,8 @@
     },
     "1106": {
       "id": "1106",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"atk","frequentDebuffer":true},
       "expectedName": "Pela",
       "tag": "pela",
       "expectedPath": "Warlock",
@@ -249,6 +283,8 @@
     },
     "1107": {
       "id": "1107",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","wantsToBeHit":true,"counterAttack":true},
       "expectedName": "Clara",
       "tag": "clara",
       "expectedPath": "Warrior",
@@ -262,6 +298,8 @@
     },
     "1108": {
       "id": "1108",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Sampo",
       "tag": "sampo",
       "expectedPath": "Warlock",
@@ -275,6 +313,8 @@
     },
     "1109": {
       "id": "1109",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Hook",
       "tag": "hook",
       "expectedPath": "Warrior",
@@ -288,6 +328,8 @@
     },
     "1110": {
       "id": "1110",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Lynx",
       "tag": "lynx",
       "expectedPath": "Priest",
@@ -301,6 +343,8 @@
     },
     "1111": {
       "id": "1111",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Luka",
       "tag": "luka",
       "expectedPath": "Warlock",
@@ -314,6 +358,8 @@
     },
     "1112": {
       "id": "1112",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","summonKind":"action_bar_summon"},
       "expectedName": "Topaz e Dinheirinho",
       "tag": "topaz",
       "expectedPath": "Rogue",
@@ -327,6 +373,8 @@
     },
     "1201": {
       "id": "1201",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","heavySpConsumer":true},
       "expectedName": "Qingque",
       "tag": "qingque",
       "expectedPath": "Mage",
@@ -340,6 +388,8 @@
     },
     "1202": {
       "id": "1202",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Tingyun",
       "tag": "tingyun",
       "expectedPath": "Shaman",
@@ -354,6 +404,8 @@
     },
     "1203": {
       "id": "1203",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","fieldTicksOnOwnTurn":true,"deploysZoneOrField":true,"providesMainHeal":true},
       "expectedName": "Luocha",
       "tag": "luocha",
       "expectedPath": "Priest",
@@ -367,6 +419,8 @@
     },
     "1204": {
       "id": "1204",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","summonKind":"action_bar_summon"},
       "expectedName": "Jing Yuan",
       "tag": "jingyuan",
       "expectedPath": "Mage",
@@ -381,6 +435,8 @@
     },
     "1205": {
       "id": "1205",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","primaryScaling":"hp","selfHpDrain":true,"wantsHpLoss":true,"wantsToBeHit":true},
       "expectedName": "Blade",
       "tag": "blade",
       "expectedPath": "Warrior",
@@ -395,6 +451,8 @@
     },
     "1206": {
       "id": "1206",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Sushang",
       "tag": "sushang",
       "expectedPath": "Rogue",
@@ -408,6 +466,8 @@
     },
     "1207": {
       "id": "1207",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Yukong",
       "tag": "yukong",
       "expectedPath": "Shaman",
@@ -422,6 +482,8 @@
     },
     "1208": {
       "id": "1208",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"hp","buffsHp":true,"buffsCrit":true,"providesSecondaryHeal":true,"reducesDamageTaken":true},
       "expectedName": "Fu Xuan",
       "tag": "fuxuan",
       "expectedPath": "Knight",
@@ -436,6 +498,8 @@
     },
     "1209": {
       "id": "1209",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Yanqing",
       "tag": "yanqing",
       "expectedPath": "Rogue",
@@ -449,6 +513,8 @@
     },
     "1210": {
       "id": "1210",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Guinaifen",
       "tag": "guinaifen",
       "expectedPath": "Warlock",
@@ -462,6 +528,8 @@
     },
     "1211": {
       "id": "1211",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Bailu",
       "tag": "bailu",
       "expectedPath": "Priest",
@@ -475,6 +543,8 @@
     },
     "1212": {
       "id": "1212",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Jingliu",
       "tag": "jingliu",
       "expectedPath": "Warrior",
@@ -488,6 +558,8 @@
     },
     "1213": {
       "id": "1213",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","heavySpConsumer":true},
       "expectedName": "Dan Heng - Embebidor Lunae",
       "tag": "danhengil",
       "expectedPath": "Warrior",
@@ -502,6 +574,8 @@
     },
     "1214": {
       "id": "1214",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Xueyi",
       "tag": "xueyi",
       "expectedPath": "Warrior",
@@ -515,6 +589,8 @@
     },
     "1215": {
       "id": "1215",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Hanya",
       "tag": "hanya",
       "expectedPath": "Shaman",
@@ -529,6 +605,8 @@
     },
     "1217": {
       "id": "1217",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"hp","grantsAllyEnergy":true,"providesMainHeal":true,"buffsAtk":true,"scalesWithAllyMaxEnergy":true},
       "expectedName": "Huohuo",
       "tag": "huohuo",
       "expectedPath": "Priest",
@@ -543,6 +621,8 @@
     },
     "1218": {
       "id": "1218",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"ehr","frequentDebuffer":true,"dotApplier":true,"deploysZoneOrField":true},
       "expectedName": "Jiaoqiu",
       "tag": "jiaoqiu",
       "expectedPath": "Warlock",
@@ -557,6 +637,8 @@
     },
     "1220": {
       "id": "1220",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"zero_counter"},
       "expectedName": "Feixiao",
       "tag": "feixiao",
       "expectedPath": "Rogue",
@@ -571,6 +653,8 @@
     },
     "1221": {
       "id": "1221",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","wantsToBeHit":true,"counterAttack":true},
       "expectedName": "Yunli",
       "tag": "yunli",
       "expectedPath": "Warrior",
@@ -584,6 +668,8 @@
     },
     "1222": {
       "id": "1222",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Lingsha",
       "tag": "lingsha",
       "expectedPath": "Priest",
@@ -598,6 +684,8 @@
     },
     "1223": {
       "id": "1223",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Moze",
       "tag": "moze",
       "expectedPath": "Rogue",
@@ -611,6 +699,8 @@
     },
     "1224": {
       "id": "1224",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "7 de Março",
       "tag": "mar7th2",
       "expectedPath": "Rogue",
@@ -625,6 +715,8 @@
     },
     "1225": {
       "id": "1225",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"break","enablesSuperBreak":true,"frequentDebuffer":true},
       "expectedName": "Fugue",
       "tag": "fugue",
       "expectedPath": "Warlock",
@@ -639,6 +731,8 @@
     },
     "1301": {
       "id": "1301",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Gallagher",
       "tag": "gallagher",
       "expectedPath": "Priest",
@@ -653,6 +747,8 @@
     },
     "1302": {
       "id": "1302",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Argenti",
       "tag": "argenti",
       "expectedPath": "Mage",
@@ -666,6 +762,8 @@
     },
     "1303": {
       "id": "1303",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"break","teamSpdAura":true,"delaysOrFreezesEnemy":true,"deploysZoneOrField":true},
       "expectedName": "Ruan Mei",
       "tag": "ruanmei",
       "expectedPath": "Shaman",
@@ -679,6 +777,8 @@
     },
     "1304": {
       "id": "1304",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","providesShield":true},
       "expectedName": "Aventurine",
       "tag": "aventurine",
       "expectedPath": "Knight",
@@ -692,6 +792,8 @@
     },
     "1305": {
       "id": "1305",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Dr. Ratio",
       "tag": "drratio",
       "expectedPath": "Rogue",
@@ -705,6 +807,8 @@
     },
     "1306": {
       "id": "1306",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"spGenerator":true,"buffsCrit":true,"buffsAtk":true},
       "expectedName": "Sparkle",
       "tag": "sparkle",
       "expectedPath": "Shaman",
@@ -719,6 +823,8 @@
     },
     "1307": {
       "id": "1307",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"ehr","dotApplier":true,"frequentDebuffer":true},
       "expectedName": "Cisne Negro",
       "tag": "blackswan",
       "expectedPath": "Warlock",
@@ -733,6 +839,8 @@
     },
     "1308": {
       "id": "1308",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"zero_counter","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"atk","pathRequirement":"Warlock"},
       "expectedName": "Acheron",
       "tag": "acheron",
       "expectedPath": "Warlock",
@@ -748,6 +856,8 @@
     },
     "1309": {
       "id": "1309",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"atk","teamActionAdvance":true,"buffsAtk":true,"buffsCrit":true},
       "expectedName": "Robin",
       "tag": "robin",
       "expectedPath": "Shaman",
@@ -761,6 +871,8 @@
     },
     "1310": {
       "id": "1310",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"break","selfHpDrain":true,"breakAttack":true,"enablesSuperBreak":true},
       "expectedName": "Vaga-lume",
       "tag": "sam",
       "expectedPath": "Warrior",
@@ -775,6 +887,8 @@
     },
     "1312": {
       "id": "1312",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Misha",
       "tag": "misha",
       "expectedPath": "Warrior",
@@ -788,6 +902,8 @@
     },
     "1313": {
       "id": "1313",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"atk","actionAdvance100":true,"grantsAllyEnergy":true,"buffsSummon":true,"buffsCrit":true,"scalesWithAllyMaxEnergy":true},
       "expectedName": "Sunday",
       "tag": "sunday",
       "expectedPath": "Shaman",
@@ -802,6 +918,8 @@
     },
     "1314": {
       "id": "1314",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Jade",
       "tag": "jade",
       "expectedPath": "Mage",
@@ -815,6 +933,8 @@
     },
     "1315": {
       "id": "1315",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Boothill",
       "tag": "boothill",
       "expectedPath": "Rogue",
@@ -829,6 +949,8 @@
     },
     "1317": {
       "id": "1317",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Rappa",
       "tag": "rappa",
       "expectedPath": "Mage",
@@ -843,6 +965,8 @@
     },
     "1321": {
       "id": "1321",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"break","enablesSuperBreak":true,"followUp":true,"deploysZoneOrField":true},
       "expectedName": "A Dália",
       "tag": "dahlia",
       "expectedPath": "Warlock",
@@ -857,6 +981,8 @@
     },
     "1401": {
       "id": "1401",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"atk","pathRequirement":"Mage","heavySpConsumer":true,"buffsCrit":true},
       "expectedName": "A Herta",
       "tag": "theherta",
       "expectedPath": "Mage",
@@ -870,6 +996,8 @@
     },
     "1402": {
       "id": "1402",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"memosprite","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"atk"},
       "expectedName": "Aglaea",
       "tag": "aglaea",
       "expectedPath": "Memory",
@@ -885,6 +1013,8 @@
     },
     "1403": {
       "id": "1403",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"hp","followUp":true,"deploysZoneOrField":true},
       "expectedName": "Tribbie",
       "tag": "tribbie",
       "expectedPath": "Shaman",
@@ -900,6 +1030,8 @@
     },
     "1404": {
       "id": "1404",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"hp","selfHpDrain":true,"wantsHpLoss":true,"wantsToBeHit":true,"prefersSlowBuild":true,"extraTurn":true,"providesShield":false},
       "expectedName": "Mydei",
       "tag": "mydei",
       "expectedPath": "Warrior",
@@ -915,6 +1047,8 @@
     },
     "1405": {
       "id": "1405",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"atk","frequentDebuffer":true},
       "expectedName": "Anaxa",
       "tag": "anaxa",
       "expectedPath": "Mage",
@@ -929,6 +1063,8 @@
     },
     "1406": {
       "id": "1406",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"atk","frequentDebuffer":true,"followUp":true},
       "expectedName": "Cipher",
       "tag": "cipher",
       "expectedPath": "Warlock",
@@ -944,6 +1080,8 @@
     },
     "1407": {
       "id": "1407",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"zero_counter","summonKind":"memosprite","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"hp","teamHpDrain":true,"wantsHpLoss":true,"convertsHealToCharge":true,"exclusiveTerritory":true},
       "expectedName": "Castorice",
       "tag": "castorice",
       "expectedPath": "Memory",
@@ -960,6 +1098,8 @@
     },
     "1408": {
       "id": "1408",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"zero_counter","summonKind":"none","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"atk","exclusiveTerritory":true,"extraTurn":true,"counterAttack":true},
       "expectedName": "Phainon",
       "tag": "phainon",
       "expectedPath": "Warrior",
@@ -975,6 +1115,8 @@
     },
     "1409": {
       "id": "1409",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"memosprite","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"hp","providesMainHeal":true,"buffsHp":true},
       "expectedName": "Hyacine",
       "tag": "hyacine",
       "expectedPath": "Memory",
@@ -990,6 +1132,8 @@
     },
     "1410": {
       "id": "1410",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"atk","frequentDebuffer":true,"dotApplier":true,"deploysZoneOrField":true},
       "expectedName": "Hysilens",
       "tag": "hysilens",
       "expectedPath": "Warlock",
@@ -1005,6 +1149,8 @@
     },
     "1412": {
       "id": "1412",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"atk","buffsAtk":true,"buffsCrit":true},
       "expectedName": "Cerydra",
       "tag": "cerydra",
       "expectedPath": "Shaman",
@@ -1019,6 +1165,8 @@
     },
     "1413": {
       "id": "1413",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"memosprite","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"hp","buffsCrit":true,"selfHpDrain":true},
       "expectedName": "Noite Eterna",
       "tag": "evernight",
       "expectedPath": "Memory",
@@ -1033,6 +1181,8 @@
     },
     "1414": {
       "id": "1414",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"action_bar_summon","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"atk","providesShield":true,"grantsSummonToAlly":true,"buffsAtk":true,"followUp":true},
       "expectedName": "Dan Heng - Permansor Terrae",
       "tag": "danhengpt",
       "expectedPath": "Knight",
@@ -1048,6 +1198,8 @@
     },
     "1415": {
       "id": "1415",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"zero_counter","summonKind":"memosprite","actionProfile":"contract","chrysosHeir":true,"primaryScaling":"hp","buffsCrit":true},
       "expectedName": "Cyrene",
       "tag": "cyrene",
       "expectedPath": "Memory",
@@ -1064,6 +1216,8 @@
     },
     "1501": {
       "id": "1501",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Sparxie",
       "tag": "Sparxie",
       "expectedPath": "Elation",
@@ -1077,6 +1231,8 @@
     },
     "1502": {
       "id": "1502",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Yao Guang",
       "tag": "yaoguang",
       "expectedPath": "Elation",
@@ -1091,6 +1247,8 @@
     },
     "1503": {
       "id": "1503",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Pearl",
       "tag": "pearl",
       "expectedPath": "Elation",
@@ -1105,6 +1263,8 @@
     },
     "1504": {
       "id": "1504",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Ashveil",
       "tag": "ashveil",
       "expectedPath": "Rogue",
@@ -1118,6 +1278,8 @@
     },
     "1505": {
       "id": "1505",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Evanescia",
       "tag": "evanescia",
       "expectedPath": "Elation",
@@ -1132,6 +1294,8 @@
     },
     "1506": {
       "id": "1506",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Loba Prateada Nv. 999",
       "tag": "silverwolflv999",
       "expectedPath": "Elation",
@@ -1146,6 +1310,8 @@
     },
     "1507": {
       "id": "1507",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"none","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"hp","followUp":true,"deploysZoneOrField":true,"selfHpDrain":true},
       "expectedName": "Mortenax Blade",
       "tag": "mortenaxblade",
       "expectedPath": "Warlock",
@@ -1159,6 +1325,8 @@
     },
     "1508": {
       "id": "1508",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Rin Tohsaka",
       "tag": "tohsakarin",
       "expectedPath": "Mage",
@@ -1173,6 +1341,8 @@
     },
     "1509": {
       "id": "1509",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Gilgamesh",
       "tag": "gilgamesh",
       "expectedPath": "Warrior",
@@ -1188,6 +1358,8 @@
     },
     "1510": {
       "id": "1510",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"atk","exclusiveTerritory":true},
       "expectedName": "Himeko - Nova",
       "tag": "himekonova",
       "expectedPath": "Mage",
@@ -1201,6 +1373,8 @@
     },
     "1511": {
       "id": "1511",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"zero_counter"},
       "expectedName": "Aeon ★ Aha",
       "tag": "nihilux",
       "expectedPath": "Elation",
@@ -1216,6 +1390,8 @@
     },
     "1512": {
       "id": "1512",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"memosprite","actionProfile":"contract","chrysosHeir":false,"primaryScaling":"hp","buffsAtk":true,"buffsCrit":true,"hasConditionalBranch":true,"deploysZoneOrField":true,"grantsAllyEnergy":true,"scalesWithAllyMaxEnergy":true,"actionAdvance100":true},
       "expectedName": "Robin - Summeretto",
       "tag": "robinsummeretto",
       "expectedPath": "Memory",
@@ -1235,6 +1411,8 @@
     },
     "1513": {
       "id": "1513",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "Aventurine - Veraneio",
       "tag": "aventurinewaveflair",
       "expectedPath": "Elation",
@@ -1249,6 +1427,8 @@
     },
     "8002": {
       "id": "8002",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "{NICKNAME}",
       "tag": "playergirl",
       "expectedPath": "Warrior",
@@ -1262,6 +1442,8 @@
     },
     "8004": {
       "id": "8004",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "{NICKNAME}",
       "tag": "playergirl2",
       "expectedPath": "Knight",
@@ -1276,6 +1458,8 @@
     },
     "8006": {
       "id": "8006",
+      "auditStatus": "catalog_only",
+      "mechanics": {"energyModel":"standard","enablesSuperBreak":true},
       "expectedName": "{NICKNAME}",
       "tag": "playergirl3",
       "expectedPath": "Shaman",
@@ -1290,6 +1474,8 @@
     },
     "8008": {
       "id": "8008",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"energyModel":"standard","summonKind":"memosprite","actionProfile":"contract","chrysosHeir":true,"scalesWithAllyMaxEnergy":true,"actionAdvance100":true,"buffsCrit":true},
       "expectedName": "{NICKNAME}",
       "tag": "playergirl4",
       "expectedPath": "Memory",
@@ -1305,6 +1491,8 @@
     },
     "8010": {
       "id": "8010",
+      "auditStatus": "catalog_only",
+      "mechanics": {},
       "expectedName": "{NICKNAME}",
       "tag": "playergirl5",
       "expectedPath": "Elation",

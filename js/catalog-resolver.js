@@ -1,8 +1,9 @@
-import { resolveKit, checkRankLinks } from './kit-resolver.js?v=31';
+import { validateMechanics } from './mechanics-schema.js?v=32';
+import { resolveKit, checkRankLinks } from './kit-resolver.js?v=32';
 export { resolveKit };
-import { CONTRACT, loadLocalJson, RELEASE, REVISION } from './data-loader.js?v=31';
-import { ENGINE, EQUIPMENT, COUNTERS, NOVAFLARE, SIGNATURES, EX_MATERIAL, BINDINGS } from './engine-contract.js?v=31';
-import { cleanGameMarkup, withoutPlaceholders } from './text-format.js?v=31';
+import { CONTRACT, loadLocalJson, RELEASE, REVISION } from './data-loader.js?v=32';
+import { ENGINE, EQUIPMENT, COUNTERS, NOVAFLARE, SIGNATURES, EX_MATERIAL, BINDINGS } from './engine-contract.js?v=32';
+import { cleanGameMarkup, withoutPlaceholders } from './text-format.js?v=32';
 
 export const TABLES = [
   'characters', 'character_promotions', 'character_skills', 'character_skill_trees', 'character_ranks',
@@ -140,6 +141,9 @@ export function verifyEngineIntegrity(catalog) {
     check(entries.length === count, 'Inventário de regras divergente: ' + key);
     for (const [id,rule] of entries) {
       identity(id,rule,map,key);
+      try { validateMechanics(rule); } catch(err) { check(false,err.message); }
+      if (key==='characters' && rule.mechanics?.energyModel)
+        check(rule.mechanics.energyModel===(COUNTERS.has(id)?'zero_counter':'standard'),'Modelo de Energia '+id);
       if (key === 'characters') {
         check(Boolean(rule.hasZeroMaxEnergy) === COUNTERS.has(id), 'Energia ' + id);
         check(rule.exMaterial === EX_MATERIAL[id], 'EX ' + id);

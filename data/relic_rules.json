@@ -1,9 +1,11 @@
 {
   "version": "4.0.0",
-  "release": 31,
+  "release": 32,
   "sets": {
     "328": {
       "id": "328",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"hasConditionalBranch":true,"buffsDamage":true},
       "expectedName": "Instituto de Ciências da Vida Cósmica",
       "expectedSlotType": "planar",
       "mechanic": "cosmos",
@@ -21,6 +23,8 @@
     },
     "311": {
       "id": "311",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"hasConditionalBranch":true,"buffsAtk":true,"buffsDamage":true},
       "expectedName": "Linha de Frente: Firmamento de Glamoth",
       "expectedSlotType": "planar",
       "mechanic": "glamoth",
@@ -39,6 +43,8 @@
     },
     "119": {
       "id": "119",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"breakAttack":true},
       "expectedName": "Cavalaria de Ferro Contra a Praga",
       "expectedSlotType": "cavern",
       "mechanic": "cavalry",
@@ -56,6 +62,8 @@
     },
     "114": {
       "id": "114",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"teamSpdAura":true,"selfSpeed":true},
       "expectedName": "Mensageira Atravessando o Hackerspace",
       "expectedSlotType": "cavern",
       "mechanic": "messenger",
@@ -67,6 +75,8 @@
     },
     "118": {
       "id": "118",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"breakAttack":true},
       "expectedName": "Relojoeiro, Mestre de Maquinações de Sonhos",
       "expectedSlotType": "cavern",
       "mechanic": "watchmaker",
@@ -78,6 +88,8 @@
     },
     "121": {
       "id": "121",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true},
       "expectedName": "O Ordálio Revivido de Sacerdos",
       "expectedSlotType": "cavern",
       "mechanic": "sacerdos",
@@ -88,6 +100,8 @@
     },
     "122": {
       "id": "122",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsDamage":true},
       "expectedName": "Uma Erudita Perdida na Erudição",
       "expectedSlotType": "cavern",
       "mechanic": "scholar",
@@ -98,6 +112,8 @@
     },
     "123": {
       "id": "123",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"selfSpeed":true},
       "expectedName": "Herói da Melodia Triunfante",
       "expectedSlotType": "cavern",
       "mechanic": "hero",
@@ -108,6 +124,8 @@
     },
     "124": {
       "id": "124",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"prefersSlowBuild":true,"buffsCrit":true},
       "expectedName": "Poetisa do Colapso Enlutada",
       "expectedSlotType": "cavern",
       "mechanic": "poet",
@@ -118,6 +136,8 @@
     },
     "125": {
       "id": "125",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true},
       "expectedName": "Deusa Guerreira do Sol e do Trovão",
       "expectedSlotType": "cavern",
       "mechanic": "goddess",
@@ -129,6 +149,8 @@
     },
     "127": {
       "id": "127",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true,"buffsHp":true,"buffsDamage":true},
       "expectedName": "Portador da Reconstrução do Mundo",
       "expectedSlotType": "cavern",
       "mechanic": "world",
@@ -139,6 +161,8 @@
     },
     "128": {
       "id": "128",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true},
       "expectedName": "Ermitão Envolto em Si Mesmo",
       "expectedSlotType": "cavern",
       "mechanic": "hermit",
@@ -149,6 +173,8 @@
     },
     "302": {
       "id": "302",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsAtk":true},
       "expectedName": "Frota dos Eternos",
       "expectedSlotType": "planar",
       "mechanic": "fleet",
@@ -159,6 +185,8 @@
     },
     "306": {
       "id": "306",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true,"buffsDamage":true},
       "expectedName": "Salsotto Inerte",
       "expectedSlotType": "planar",
       "mechanic": "salsotto",
@@ -169,6 +197,8 @@
     },
     "309": {
       "id": "309",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true,"buffsDamage":true},
       "expectedName": "Arena Rutilante",
       "expectedSlotType": "planar",
       "mechanic": "arena",
@@ -179,6 +209,8 @@
     },
     "310": {
       "id": "310",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true},
       "expectedName": "Quilha Quebrada",
       "expectedSlotType": "planar",
       "mechanic": "keel",
@@ -189,6 +221,8 @@
     },
     "317": {
       "id": "317",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsAtk":true},
       "expectedName": "Lushaka, os Mares Submersos",
       "expectedSlotType": "planar",
       "mechanic": "lushaka",
@@ -199,6 +233,8 @@
     },
     "319": {
       "id": "319",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsHp":true,"buffsCrit":true},
       "expectedName": "Domínio Sereno da Coleção de Ossos",
       "expectedSlotType": "planar",
       "mechanic": "bones",
@@ -209,6 +245,8 @@
     },
     "320": {
       "id": "320",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"selfSpeed":true,"buffsDamage":true},
       "expectedName": "Árvore Gigante da Reflexão Arrebatadora",
       "expectedSlotType": "planar",
       "mechanic": "tree",
@@ -219,6 +257,8 @@
     },
     "323": {
       "id": "323",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"teamSpdAura":true,"buffsCrit":true},
       "expectedName": "Amphoreus, a Terra Eterna",
       "expectedSlotType": "planar",
       "mechanic": "amphoreus",

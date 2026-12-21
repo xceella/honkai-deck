@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { resolveKit } from '../js/catalog-resolver.js';
-import { NOVAFLARE, ODE } from '../js/engine-contract.js?v=31';
+import { NOVAFLARE, ODE } from '../js/engine-contract.js?v=32';
 import { lineups, expected, team, slot } from './lineups.mjs';
 import { createHash } from 'node:crypto';
 import { semanticTests } from './semantic-tests.mjs';
-import { ACTIONS } from '../js/action-contract.js?v=31';
+import { ACTIONS } from '../js/action-contract.js?v=32';
 
 // Matriz de aceite revisada, independente dos limites de despacho em produção.
 const EXPECTED_E = {

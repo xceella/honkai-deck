@@ -1,5 +1,5 @@
-import { ID } from './engine-contract.js?v=31';
-import { note } from './coverage.js?v=31';
+import { ID } from './engine-contract.js?v=32';
+import { note } from './coverage.js?v=32';
 
 // Ações de dano da variante auditada. Ações de suporte não são golpes.
 // Os tipos gerais de Quebra continuam sujeitos ao bloqueio de Tenacidade.

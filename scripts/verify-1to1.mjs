@@ -1,19 +1,22 @@
+import { HEADING } from './missing-data.mjs';
+import { level0Tests } from './level0-tests.mjs';
 import { treeTests } from './goldens.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolveCatalog, readCatalog, assertIntegrity, TABLES, LOCAL } from '../js/catalog-resolver.js';
-import { ENGINE, ID, EX_MATERIAL, COUNTERS, NOVAFLARE } from '../js/engine-contract.js?v=31';
+import { ENGINE, ID, EX_MATERIAL, COUNTERS, NOVAFLARE } from '../js/engine-contract.js?v=32';
 import { evaluateTeam, createDefaultTeam, buildFlags } from '../js/planner-engine.js';
 import { classifyDescription, formatParameterizedDesc, highlightGameText } from '../js/text-format.js';
-import { REVISION, RELEASE } from '../js/data-loader.js?v=31';
+import { REVISION, RELEASE } from '../js/data-loader.js?v=32';
 import { regressions } from './regressions.mjs';
 
 import { verifyTexts, upstream, unique, artifacts, project, assertProjection } from './build-catalog.mjs';
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const read = path => readFile(path,'utf8');
+assert((await read('AGENTS.md')).includes(HEADING),'Regra de relatório ausente');
 
 assert.throws(()=>unique('{"a":{"b":1,"\\u0062":2}}','negativo'),/duplicada/);
 
@@ -31,6 +34,11 @@ console.log('OK chaves únicas: '+files.length+' JSONs locais e manifest.webmani
 const raw=await upstream();
 const local=Object.fromEntries(await Promise.all(LOCAL.map(async k=>[k,unique(await read('data/'+k+'.json'),k)])));
 const expected = await artifacts(raw);
+// Reproduzir uma perda do upstream que não altera a assinatura PT das descrições.
+const lostIcon=structuredClone(raw);
+lostIcon.character_skill_trees['1404103'].icon='';
+await assert.rejects(artifacts(lostIcon),/Lacuna ou classificação sem revisão/);
+console.log('OK build rejeitou ícone vazio não registrado em 1404103');
 const projection = project(raw);
 const actual = await read('data/catalog.json');
 assertProjection(actual,projection);
@@ -108,6 +116,7 @@ function verifyDispatch(source) {
     assert(Object.hasOwn(ID,name),'Referência órfã ID.'+name);
 }
 verifyDispatch(await read('js/planner-engine.js'));
+verifyDispatch(await read('js/synergy-rules.js'));
 const effects=await read('js/character-effects.js');
 for (const [,key] of effects.matchAll(/\bID\.(\w+)/g)) assert(Object.hasOwn(ID,key),'Titular órfão '+key);
 for (const [,kind,id] of effects.matchAll(/\b(skill|trace)\((\d+)\)/g)) {
@@ -250,4 +259,5 @@ assert.deepEqual([...incomplete].sort(),['1140710','1140711']);
 console.log('OK A09 • fonte incompleta em 1140710 e 1140711, coluna 5 ausente • negativos de markup e placeholder');
 console.log('OK index, '+fragments+' fragmentos, '+outputs+' saídas formatadas, 0 vazamentos, precache v'+RELEASE);
 await regressions(catalog);
+await level0Tests(catalog);
 console.log('PASS verify-1to1');

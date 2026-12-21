@@ -1,11 +1,12 @@
-import { EX_REVIEW } from '../js/ex-review.js?v=31';
+import { inventory, verifyInventory } from './missing-data.mjs';
+import { EX_REVIEW } from '../js/ex-review.js?v=32';
 import assert from 'node:assert/strict';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { TABLES, LOCAL, resolveCatalog } from '../js/catalog-resolver.js';
-import { REVISION, RELEASE, CONTRACT } from '../js/data-loader.js?v=31';
+import { REVISION, RELEASE, CONTRACT } from '../js/data-loader.js?v=32';
 
 const read = name => readFile(name,'utf8');
 const hash = body => createHash('sha256').update(body).digest('hex');
@@ -79,8 +80,10 @@ export function project(raw) {
     character_promotions:promote(raw.character_promotions,['hp','atk','def','spd']),
     character_skills:map(raw.character_skills,({id,name,type,type_text,desc,params,icon})=>
       ({id,name,type,type_text,desc,params,rows:params.length,icon})),
-    character_skill_trees:map(raw.character_skill_trees,({id,max_level,level_up_skills,params})=>
-      ({id,max_level,level_up_skills,...(params[0]?.length?{params:[params[0]]}:{})})),
+    character_skill_trees:map(raw.character_skill_trees,({id,max_level,level_up_skills,params,name,desc,anchor,icon,levels})=>
+      ({id,max_level,level_up_skills,...(params[0]?.length?{params:[params[0]]}:{}),
+        ...(desc ? {name,desc,anchor,icon} : {}),
+        ...(levels[0].properties.length ? {properties:levels[0].properties} : {})})),
     character_ranks:map(raw.character_ranks,({id,rank,name,desc,level_up_skills,icon})=>({id,rank,name,desc,level_up_skills,icon})),
     light_cones:raw.light_cones,
     light_cone_promotions:promote(raw.light_cone_promotions,['hp','atk','def']),
@@ -120,12 +123,18 @@ export async function artifacts(raw) {
   files['data/catalog.json'] = hash(contents);
   const manifest = {appName:'Honkai Deck',catalogVersion:'4.7.0',source:'Mar-7th/StarRailRes',
     language:'pt',revision:REVISION,contract:CONTRACT,release:RELEASE,files};
-  resolveCatalog(projection.tables,{...local,manifest});
+  const catalog=resolveCatalog(projection.tables,{...local,manifest});
+  const report=inventory(catalog,raw);
+  verifyInventory(report,lock);
+  // Uma linha por grupo de IDs, sem repetir a indentação de cada tag.
+  const missing=JSON.stringify(report,null,2).replace(/\[\n(?: +"[^"\n]*",?\n)+ +\]/g,
+    group=>JSON.stringify(JSON.parse(group)))+'\n';
+  files['data/missing-report.json']=hash(missing);
   const manifestText = JSON.stringify(manifest,null,2)+'\n';
   const sw = (await read('sw.js')).replace(/^const MANIFEST_HASH = '[^']*';/m,
     "const MANIFEST_HASH = '"+hash(manifestText)+"';");
   assert(sw.includes(hash(manifestText)));
-  return {'data/catalog.json':contents,'data/manifest.json':manifestText,'sw.js':sw};
+  return {'data/catalog.json':contents,'data/missing-report.json':missing,'data/manifest.json':manifestText,'sw.js':sw};
 }
 
 if (resolve(process.argv[1])===fileURLToPath(import.meta.url)) {

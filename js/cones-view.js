@@ -1,6 +1,6 @@
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=31';
-import { loadCatalog } from './catalog-resolver.js?v=31';
-import { escapeHtml, formatParameterizedDesc } from './text-format.js?v=31';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=32';
+import { loadCatalog } from './catalog-resolver.js?v=32';
+import { escapeHtml, formatParameterizedDesc } from './text-format.js?v=32';
 
 const PAGE_SIZE = 36;
 

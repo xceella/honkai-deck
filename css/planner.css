@@ -666,10 +666,27 @@
   line-height: 1.46;
 }
 
-/* Sinergias Especiais */
+/* Avisos de composição, independentes do bloqueio de cálculo. */
+.p-notices {
+  --syn-color: var(--text-secondary);
+  margin-block: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.p-notices[data-notice-group="conflict"] {
+  --syn-color: color-mix(in srgb, #f59e0b 60%, var(--text-primary));
+}
+.p-notices summary {
+  cursor: pointer;
+  color: var(--syn-color);
+  font-size: .88rem;
+  padding-block: 10px;
+}
+.p-notices summary:focus-visible { outline: 2px solid currentColor; }
+
 .synergy-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 12px;
 }
 

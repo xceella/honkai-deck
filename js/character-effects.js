@@ -1,6 +1,6 @@
-import { ID, EX_MATERIAL, ODE } from './engine-contract.js?v=31';
-import { EX_REVIEW } from './ex-review.js?v=31';
-import { note, sourceOf } from './coverage.js?v=31';
+import { ID, EX_MATERIAL, ODE } from './engine-contract.js?v=32';
+import { EX_REVIEW } from './ex-review.js?v=32';
+import { note, sourceOf } from './coverage.js?v=32';
 
 // Limite auditado para o índice de uma ação. Eventos de rotação ficam discriminados.
 export const RANGE = {

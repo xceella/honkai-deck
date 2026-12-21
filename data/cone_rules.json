@@ -1,9 +1,11 @@
 {
   "version": "4.0.0",
-  "release": 31,
+  "release": 32,
   "cones": {
     "21015": {
       "id": "21015",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"frequentDebuffer":true},
       "expectedName": "A Determinação Brilha Como Gotas de Suor",
       "expectedPath": "Warlock",
       "expectedSkill": "Olhe Para Trás",
@@ -15,6 +17,8 @@
     },
     "21023": {
       "id": "21023",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"providesSecondaryHeal":true,"reducesDamageTaken":true},
       "expectedName": "Somos Fogo Vivo",
       "expectedPath": "Knight",
       "expectedSkill": "Olhos Lacrimejantes",
@@ -25,6 +29,8 @@
     },
     "21032": {
       "id": "21032",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"hasConditionalBranch":true,"buffsAtk":true,"buffsCrit":true},
       "expectedName": "Esculpindo a Lua, Tecendo as Nuvens",
       "expectedPath": "Shaman",
       "expectedSkill": "Segredo",
@@ -36,6 +42,8 @@
     },
     "23011": {
       "id": "23011",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsHp":true,"buffsDamage":true,"wantsHpLoss":true},
       "expectedName": "Ela Já Fechou Seus Olhos",
       "expectedPath": "Knight",
       "expectedSkill": "Visioscape",
@@ -46,6 +54,8 @@
     },
     "23017": {
       "id": "23017",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"providesSecondaryHeal":true,"buffsAtk":true},
       "expectedName": "Noite Aterrorizante",
       "expectedPath": "Priest",
       "expectedSkill": "Respirações Profundas",
@@ -56,6 +66,8 @@
     },
     "23019": {
       "id": "23019",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"grantsAllyEnergy":true,"spGenerator":true,"buffsDamage":true},
       "expectedName": "Meu Passado no Espelho",
       "expectedPath": "Shaman",
       "expectedSkill": "A Fragrância de Ameixa em Meus Ossos",
@@ -67,6 +79,8 @@
     },
     "23021": {
       "id": "23021",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true},
       "expectedName": "Fuga Terrena",
       "expectedPath": "Shaman",
       "expectedSkill": "Caprichosidade",
@@ -77,6 +91,8 @@
     },
     "23024": {
       "id": "23024",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true,"frequentDebuffer":true},
       "expectedName": "Ao Longo da Margem Transitória",
       "expectedPath": "Warlock",
       "expectedSkill": "Navegante",
@@ -87,6 +103,8 @@
     },
     "23026": {
       "id": "23026",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"hasConditionalBranch":true,"buffsAtk":true,"buffsDamage":true},
       "expectedName": "Luzes Noturnas",
       "expectedPath": "Shaman",
       "expectedSkill": "Pacificar",
@@ -97,6 +115,8 @@
     },
     "23029": {
       "id": "23029",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsEffectHitRate":true,"frequentDebuffer":true},
       "expectedName": "Aquelas Incontáveis Primaveras",
       "expectedPath": "Warlock",
       "expectedSkill": "Assuntos Mundanos Não Deixam Marcas",
@@ -108,6 +128,8 @@
     },
     "23034": {
       "id": "23034",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"spGenerator":true,"buffsDamage":true},
       "expectedName": "Uma Ascensão Aterrada",
       "expectedPath": "Shaman",
       "expectedSkill": "Partindo Outra Vez",
@@ -118,6 +140,8 @@
     },
     "23036": {
       "id": "23036",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"selfSpeed":true},
       "expectedName": "Tempo Tecido em Ouro",
       "expectedPath": "Memory",
       "expectedSkill": "Estabelecimento",
@@ -128,6 +152,8 @@
     },
     "23037": {
       "id": "23037",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true,"buffsDamage":true},
       "expectedName": "Ao Véu Inalcançável",
       "expectedPath": "Mage",
       "expectedSkill": "Jogo Mental",
@@ -138,6 +164,8 @@
     },
     "23038": {
       "id": "23038",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true},
       "expectedName": "Se o Tempo Fosse Uma Flor",
       "expectedPath": "Shaman",
       "expectedSkill": "Aspiração",
@@ -148,6 +176,8 @@
     },
     "23039": {
       "id": "23039",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsHp":true,"selfHpDrain":true,"hasConditionalBranch":true},
       "expectedName": "Chamas de Sangue, Incendeiem o Meu Caminho",
       "expectedPath": "Warrior",
       "expectedSkill": "Vista",
@@ -158,6 +188,8 @@
     },
     "23040": {
       "id": "23040",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsHp":true,"wantsHpLoss":true},
       "expectedName": "O Adeus Mais Belo",
       "expectedPath": "Memory",
       "expectedSkill": "Gravar",
@@ -168,6 +200,8 @@
     },
     "23041": {
       "id": "23041",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"hasConditionalBranch":true},
       "expectedName": "A Vida Forjada em Chamas",
       "expectedPath": "Mage",
       "expectedSkill": "Fundir",
@@ -179,6 +213,8 @@
     },
     "23042": {
       "id": "23042",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"selfSpeed":true,"teamHpDrain":true},
       "expectedName": "Que o Arco-Íris Permaneça no Céu",
       "expectedPath": "Memory",
       "expectedSkill": "Tolerância",
@@ -190,6 +226,8 @@
     },
     "23043": {
       "id": "23043",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"selfSpeed":true,"frequentDebuffer":true},
       "expectedName": "Mentiras Dançando ao Vento",
       "expectedPath": "Warlock",
       "expectedSkill": "Enganação",
@@ -201,6 +239,8 @@
     },
     "23044": {
       "id": "23044",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"selfSpeed":true},
       "expectedName": "Assim Arde a Alvorada",
       "expectedPath": "Warrior",
       "expectedSkill": "Espoliação",
@@ -211,6 +251,8 @@
     },
     "23048": {
       "id": "23048",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsAtk":true,"spGenerator":true},
       "expectedName": "Era Gravada pelo Sangue Dourado",
       "expectedPath": "Shaman",
       "expectedSkill": "Conquistar",
@@ -221,6 +263,8 @@
     },
     "23049": {
       "id": "23049",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsHp":true},
       "expectedName": "Ao Brilho Estelar da Noite Eterna",
       "expectedPath": "Memory",
       "expectedSkill": "Sem Sono",
@@ -232,6 +276,8 @@
     },
     "23050": {
       "id": "23050",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"breakAttack":true,"spGenerator":true},
       "expectedName": "Nunca Esqueça Sua Chama",
       "expectedPath": "Warlock",
       "expectedSkill": "Imolação",
@@ -243,6 +289,8 @@
     },
     "23051": {
       "id": "23051",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"providesSecondaryHeal":true,"buffsSummon":true,"buffsAtk":true,"buffsDamage":true},
       "expectedName": "Ainda que o Caminho Seja Longo",
       "expectedPath": "Knight",
       "expectedSkill": "Nova Escama",
@@ -253,6 +301,8 @@
     },
     "23052": {
       "id": "23052",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsCrit":true,"hasConditionalBranch":true,"selfSpeed":true},
       "expectedName": "Instante de Eterno Amor",
       "expectedPath": "Memory",
       "expectedSkill": "Uma Promessa",
@@ -263,6 +313,8 @@
     },
     "23059": {
       "id": "23059",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsHp":true},
       "expectedName": "Reforjado nas Chamas do Inferno",
       "expectedPath": "Warlock",
       "expectedSkill": "Têmpera",
@@ -274,6 +326,8 @@
     },
     "23060": {
       "id": "23060",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"buffsDamage":true},
       "expectedName": "Quando uma Estrela Ilumina o Céu Noturno",
       "expectedPath": "Mage",
       "expectedSkill": "Primeiro Desejo",
@@ -284,6 +338,8 @@
     },
     "23063": {
       "id": "23063",
+      "auditStatus": "phase3_partial",
+      "mechanics": {"teamSpdAura":true,"spGenerator":true,"buffsHp":true},
       "expectedName": "Levanta e Canta",
       "expectedPath": "Memory",
       "expectedSkill": "Improvisação",

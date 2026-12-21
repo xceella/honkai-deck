@@ -1,16 +1,17 @@
-import { ATTACKS } from './equipment.js?v=31';
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=31';
-import { loadCatalog } from './catalog-resolver.js?v=31';
-import { ID, EX_MATERIAL } from './engine-contract.js?v=31';
-import { LABELS } from './coverage.js?v=31';
-import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=31';
+import { GROUPS } from './synergy-rules.js?v=32';
+import { ATTACKS } from './equipment.js?v=32';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=32';
+import { loadCatalog } from './catalog-resolver.js?v=32';
+import { ID, EX_MATERIAL } from './engine-contract.js?v=32';
+import { LABELS } from './coverage.js?v=32';
+import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=32';
 import {
   createDefaultTeam,
   createEmptySlot,
   createMydeiRealTeam,
   evaluateTeam,
   getSetBonusSummary
-} from './planner-engine.js?v=31';
+} from './planner-engine.js?v=32';
 
 const ELEMENT_CLASS_MAP = {
   Physical: 'hsr-fisico-destaque',
@@ -1102,22 +1103,21 @@ export function createPlannerController({
       `);
     }
 
-    if (evalResult.synergies.length) {
+    for(const [level,label] of Object.entries(GROUPS)) {
+      const items=evalResult.synergies.filter(item=>item.level===level);
+      if(!items.length) continue;
+      const opened=interactionsEl.querySelector('[data-notice-group="'+level+'"]')?.open ?? (level==='conflict');
       blocks.push(`
-        <div class="synergy-grid">
-          ${evalResult.synergies
-            .map(
-              (syn) => `
-                <div class="synergy-card glass-panel" style="--syn-color: ${escapeHtml(syn.color)};">
-                  <span class="tag-group" style="--grp-color: ${escapeHtml(syn.color)};">${escapeHtml(syn.badge)}</span>
-                  <h4>${escapeHtml(syn.title)}</h4>
-                  <p>${highlightGameText(syn.text)}</p>
-                </div>
-              `
-            )
-            .join('')}
-        </div>
-      `);
+        <details class="p-notices" data-notice-group="${level}" ${opened?'open':''}>
+          <summary>${escapeHtml(label)} · ${items.length}</summary>
+          <div class="synergy-grid">
+            ${items.map(item=>`
+              <article class="synergy-card glass-panel" data-notice="${escapeHtml(item.code)}">
+                <h4>${escapeHtml(item.title)}</h4>
+                <p>${escapeHtml(item.text)}</p>
+              </article>`).join('')}
+          </div>
+        </details>`);
     }
 
     if (!blocks.length) {

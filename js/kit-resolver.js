@@ -1,4 +1,4 @@
-import { NOVAFLARE } from './engine-contract.js?v=31';
+import { NOVAFLARE } from './engine-contract.js?v=32';
 
 // Listas revisadas por espaço de nomes. Os ranks novos não constam em char.ranks.
 const enhanced = {

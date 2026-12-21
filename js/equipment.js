@@ -1,5 +1,5 @@
-import { ID } from './engine-contract.js?v=31';
-import { note, sourceOf } from './coverage.js?v=31';
+import { ID } from './engine-contract.js?v=32';
+import { note, sourceOf } from './coverage.js?v=32';
 
 export const ATTACKS = {
   general:'Geral',basic:'Básico',skill:'Perícia',ult:'Suprema',

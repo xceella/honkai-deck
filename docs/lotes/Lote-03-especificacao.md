@@ -22,7 +22,7 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
 | Personagem | URLs conferidas | Principais validações mecânicas |
 |---|---|---|
 | **[1008] Arlan** | `https://www.prydwen.gg/star-rail/characters/arlan` | Perícia **não gasta SP** (consome `15% PV máx`, mínimo `1 PV`); Talento escala linearmente (`(1 - hpRatio) × 72%` ou `79,2%`); **depende de Escudos** para sobreviver em PV baixo (não é conflito como Blade/Mydei/Castorice!). |
-| **[1504] Ashveil** | `https://www.prydwen.gg/star-rail/characters/ashveil` · `https://mobalytics.gg/honkai-star-rail/characters/ashveil-build-guide` · `https://www.hoyolab.com/article/44343577` | Perícia em alvo que já é *Isca* devolve `+1 SP` (**SP-neutro**); *Isca* conta como penalidade e reduz DEF de todos os inimigos em `40%/44%`; os `8` de Energia do Talento são **fixos** (não escalam com Taxa de Regeneração de Energia); *Primeira Presa* dá `+40% Dano CRIT` à equipe (incluindo Ashveil) + `+80%` extra em Ataques Extras (`+120%` total para FUA); *Membro Fantasma* é pessoal e exclusivo de Ataque Extra (`+80%` + `10%` por *Gula* atual, teto `+200%` E0–E1 / `+260%` E2+); E6 reduz `20%` RES e acumula até `30×4% = +120%` Dano pessoal por *Gula* cumulativa ganha. |
+| **[1504] Ashveil** | `https://www.prydwen.gg/star-rail/characters/ashveil` · `https://mobalytics.gg/honkai-star-rail/characters/ashveil-build-guide` · `https://www.hoyolab.com/article/44343577` | Perícia em alvo que já é *Isca* devolve `+1 SP` (**SP-neutro**) e soma `+100%/+110% ATQ`; *Isca* conta como penalidade e reduz DEF de todos os inimigos em `40%/44%`; os `8` de Energia do Talento são **fixos** (não escalam com Taxa de Regeneração de Energia); *Primeira Presa* dá `+40% Dano CRIT` à equipe (incluindo Ashveil) + `+80%` extra em Ataques Extras (`+120%` total para FUA); *Membro Fantasma* é pessoal e exclusivo de Ataque Extra (`+80%` + `10%` por *Gula* atual, teto `+200%` E0–E1 / `+260%` E2+); E6 reduz `20%` RES e acumula até `30×4% = +120%` Dano pessoal por *Gula* cumulativa ganha. |
 | **[1009] Asta** | `https://www.prydwen.gg/star-rail/characters/asta` | Suprema entrega `+50/+52,8 VEL` para toda a equipe; *Astrometria* até `5` Cargas (`+70%/+77% ATQ` para equipe); *Acender* dá `+18% Dano de Fogo` à equipe; *Faíscas* aplica **Queimadura** no Básico (`80%` chance-base → `dotApplier: true`). |
 | **[1304] Aventurine** | `https://www.prydwen.gg/star-rail/characters/aventurine` | Muito SP-positivo (`spGenerator: true`); Escudo acumulável até `200%`; *Perturbação* na Suprema (`+15%/+16,2% Dano CRIT` recebido em 1 alvo); *Alavancamento* `+2%` Chance de CRIT por `100 DEF` acima de `1600` (teto `+48%` em `4000 DEF`, lê DEF em combate antes de conversões cruzadas); E1 `+20% Dano CRIT` em aliados com Escudo; E2 `-12% RES` no Básico; E4 `+40% DEF` (aplicado antes do golpe) + `+3` golpes (`7 → 10`); E6 `+50%` por **outro aliado** (*teammate*) com Escudo (máx. `3` = `+150%`). |
 | **[1513] Aventurine - Veraneio** (`Aventurine • Waveflair`) | `https://www.prydwen.gg/star-rail/characters/aventurine-waveflair` · `https://www.icy-veins.com/honkai-star-rail/aventurine-waveflair-profile` · `https://www.gacha.gg/honkai-star-rail/characters/aventurine-waveflair` | **SP-negativo** (`heavySpConsumer: true`); zero Escudo/Cura (isolar totalmente de `1304`!); *Vasculhe os Sonhos Dourados* dá `+48%` pessoal + `+48%` equipe (`+96%` total — o limite de "6 vezes" é do ganho de `+2 Fervor`, NÃO acumula `48% × 6`); *Desfrute as Marés Furiosas* tem ramo multi-Euforia (`+20%` Euforia equipe / `+80%` extra pessoal) vs. solo-Euforia (Perícia da Euforia recebe `countsAsFollowUp: true`); `151329` mantém **AMBOS** os ramos ativos quando `Aeon ★ Aha` é o único aliado da Euforia (+ `15%/25% VEL` equipe); E1 `+24% PEN de RES` é **pessoal**; E4 `18% Ignorar DEF` é **para todos os aliados**; E6 `+25% Galhofa` (`1,25×` final) é pessoal. |
@@ -75,7 +75,7 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
   - **E3 (`100803`):** Perícia Nv. 12 (`264% ATQ`) e Básico Nv. 7 (`110% ATQ`).
   - **E4 (`100804`):** auto-ressurreição única (`25% PV`) nos 2 primeiros turnos (`dynamic`).
   - **E5 (`100805`):** Suprema Nv. 12 (`345,6%` principal / `172,8%` adjacente) e Talento Nv. 12 (teto `79,2%`).
-  - **E6 (`100806`):** quando `hpPercent <= 50%`, **`+20% Bônus de Dano` exclusivo da ação `ultimate`** (delta `0` em `basic`/`skill`!) e eleva o multiplicador de **alvos adjacentes** para igualar o alvo principal (`160% → 320%` Nv. 10 / `172,8% → 345,6%` Nv. 12 — entra SOMENTE em `action_estimate` com escopo `adjacent`/`aoe`, nunca vaza para `normalized_100`).
+  - **E6 (`100806`):** quando `hpPercent <= 50%`, **`+20% Bônus de Dano` exclusivo da ação `ultimate`** (delta `0` em `basic`/`skill`!) e eleva o multiplicador de **alvos adjacentes** para igualar o alvo principal (**`172,8% → 345,6%`** no Nv. 12 garantido pelo E5 — entra SOMENTE em `action_estimate` com escopo `adjacent`/`aoe`, nunca vaza para `normalized_100`).
 - **`js/synergy-rules.js`:**
   - `synergy`: **Exceção positiva Escudo × Arlan** — quando Arlan é Carry e há aliado com `providesShield: true` (ex.: Aventurine `1304`, Gepard, 7 de Março Preservação), destacar que Escudo é o sustento ideal para manter Arlan vivo em PV baixo!
   - `conflict` / alerta específico: quando Arlan é Carry e há aliado com `providesMainHeal: true`, alertar que **cura excessiva reduz o Bônus de Dano de *Dor e Raiva* e desativa E1/E6 acima de 50% PV**.
@@ -117,7 +117,10 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
     - Rastro *Membro Fantasma* (`1504102`, **EXCLUSIVO da ação `followUp`**): **`+80% Bônus de Dano` + `10% × gluttonyCurrent`** (acúmulos **possuídos no momento**, que oscilam quando a Suprema consome de 4 em 4; teto `12` em `E0–E1` = `+200%`; teto `18` em **`E2+`** = `+260%`; manter cenário explícito para `gluttonyCurrent`). **Nunca** vaza para `basic`, `skill` ou `ultimate`!
     - **E4 (`150404`):** **`+40% ATQ`** pessoal por 3 rodadas ao usar Suprema.
     - **E6 (`150406`):** **`+4% × gluttonyGained`** (total **cumulativo ganho na batalha**, não cai ao consumir *Gula*; teto `30` = **`+120% Bônus de Dano` pessoal em todas as ações**; manter controle explícito para `gluttonyGained`).
-    - **E3 (`150403`) / E5 (`150405`):** Suprema Nv. 12 (`440%` + bloco de 4 *Gula* do FUA aprimorado em `220%`), Básico Nv. 7 (`110%`), Perícia Nv. 12 (`-44% DEF`, `220%/110%`), Talento Nv. 12 (`220%` no FUA base). Os multiplicadores compostos de *Banquete* (`400%/440%` + blocos de `200%/220%`) ficam isolados em `action_estimate`, nunca em `normalized_100`.
+    - **E3 (`150403`) / E5 (`150405`) e `action_estimate`:**
+      - Perícia (`skill` em `action_estimate`): `200%` (`220%` em E5+) base + parcela condicional de `+100%` (`+110%` em E5+) se o alvo já for *Isca* (total `300%` / `330%`), isolada de `normalized_100`.
+      - Suprema (`ultimate` em `action_estimate`): `400%` (`440%` em E3+) + blocos de 4 *Gula* do Ataque Extra aprimorado (`200%` / `220%` em E3+), isolados de `normalized_100`.
+      - Básico Nv. 7 (`110%` em E3+); Talento Nv. 12 (`220%` no FUA base em E5+).
     - E2 restaura `35%` da *Gula* consumida no Ataque Extra aprimorado → `dynamic`.
 - **`js/synergy-rules.js`:**
   - `synergy`: destaca parcerias com times de alta frequência e Ataque Extra (**Mortenax Blade `1507`**, **Feixiao `1220`**, **Aventurine `1304`**, **Aventurine - Veraneio `1513`** no ramo solo-Euforia/Aha) e com **Acheron (`1308`)** (*Isca* e aura de DEF).
@@ -154,10 +157,10 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
   - *Bênção Astral* (`100903`): **`+50` (`E0–E4`, Nv. 10) / `+52,8` (`E5–E6`, Nv. 12) VEL** em combate para todos os aliados.
   - *Acender* (`1009102`): **`+18% Dano de Fogo`** para todos os aliados — aplicar **SOMENTE se o Carry/ação for do elemento Fogo** (delta `0` para outros elementos!).
   - *Constelação* (`1009103`): `+6% DEF` pessoal por Carga (até `+30%`).
-  - E1 (`+1` acerto na Perícia — `action_estimate` em 1 alvo / `dynamic` em múltiplos), E2 (Cargas não caem na próxima rodada após Suprema — `dynamic`), E3 (Perícia/Talento Nv. 12 → `+77% ATQ`), E4 (`+15% Taxa de Regeneração de Energia` com `>= 2` Cargas — `dynamic`), E5 (Suprema Nv. 12 → `+52,8 VEL`, Básico Nv. 7), E6 (perda de Cargas reduzida de `-3` para `-2`/turno — `dynamic`).
+  - E1 (`+1` acerto na Perícia — `action_estimate` em 1 alvo: `250%` E0 → `300%` E1–E2 → `330%` E3+; `dynamic` em múltiplos alvos), E2 (Cargas não caem na próxima rodada após Suprema — `dynamic`), E3 (Perícia/Talento Nv. 12 → `+77% ATQ`), E4 (`+15% Taxa de Regeneração de Energia` com `>= 2` Cargas — `dynamic`), E5 (Suprema Nv. 12 → `+52,8 VEL`, Básico Nv. 7), E6 (perda de Cargas reduzida de `-3` para `-2`/turno — `dynamic`).
 - **`js/synergy-rules.js`:**
   - `synergy`: destaca aliados de **Fogo** (`+18% Dano de Fogo` de *Acender* e mais Cargas via Fraqueza de Fogo) e equipes de **Dano Contínuo** (`dotApplier: true` + `ATQ%` + `VEL`).
-  - `conflict` / alerta: se algum aliado usar `prefersSlowBuild: true` ou set `124` (Poetisa), alertar que `+50/+52,8 VEL` em combate altera drasticamente a VEL em luta (embora não quebre o gatilho pré-combate da Poetisa).
+  - `conflict` / alerta: **ATQ × PV** (automático via `buffsAtk: true` contra escaladores de PV); se algum aliado usar `prefersSlowBuild: true` ou set `124` (Poetisa), alertar que `+50/+52,8 VEL` em combate altera drasticamente a VEL em luta (embora não quebre o gatilho pré-combate da Poetisa).
   - `dynamic`: manutenção de Cargas (melhora em E2/E4/E6 e contra inimigos com Fraqueza a Fogo), Queimadura no Básico (`80%` chance-base), e os 4 ricochetes aleatórios da Perícia (`+1` em E1) fora do índice estático.
 
 ---
@@ -192,13 +195,13 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
   - **E1 (`130401`):** **`+20% Dano CRIT`** para todos os aliados com *Aposta Fortificada* (incluindo o próprio Aventurine) + Escudo na Suprema (`dynamic`).
   - **E2 (`130402`):** **`-12% Redução de RES a Todos os Tipos`** no alvo atingido pelo Básico (3 rodadas).
   - **E3 (`130403`):** Suprema Nv. 12 (`291,6% DEF`, *Perturbação* **`+16,2%`**) e Básico Nv. 7 (`110% DEF`).
-  - **E4 (`130404`):** **`+40% DEF`** pessoal por 2 rodadas (aplicado antes do Ataque Extra) + **`+3` golpes** no Ataque Extra do Talento (`7 → 10` golpes aleatórios: em `action_estimate` **alvo único**, total `175%/192,5%` → **`250%/275% DEF`**; em múltiplos alvos, os golpes são ricochete aleatório e ficam em `dynamic`).
+  - **E4 (`130404`):** **`+40% DEF`** pessoal por 2 rodadas (aplicado antes do Ataque Extra) + **`+3` golpes** no Ataque Extra do Talento (`7 → 10` golpes aleatórios: em `action_estimate` **alvo único**, progressão exata é **`175%` DEF** em E0–E3 [`7×25%`] → **`250%` DEF** em E4 [`10×25%`] → **`275%` DEF** em E5–E6 [`10×27,5%`]; em múltiplos alvos, os golpes são ricochete aleatório e ficam em `dynamic`).
   - **E5 (`130405`):** Perícia Nv. 12 (`25,6% DEF + 356`) e Talento Nv. 12 (`27,5% DEF`/golpe, `55%` RES a Efeito).
   - **E6 (`130406`):** **`+50% Bônus de Dano` pessoal por cada outro aliado (*teammate*, excluindo o próprio Aventurine) com Escudo**, até o teto de **`+150%`** (`0%` em solo, `+50%` com 1, `+100%` com 2, `+150%` com 3 — Memoespíritos com Escudo também podem contar até o teto de `150%`).
 - **`js/synergy-rules.js`:**
   - `conflict`: **Escudo × Perda de PV** (Mydei, Castorice, Blade, Mortenax Blade — **não** dispara conflito com Arlan `1008`!).
   - `synergy`: **Aventurine × Arlan (`1008`)** (sustentação ideal em PV baixo!) e **Aventurine × Ataques Extras** (*Bingo!* gera até 3 *Aposta Cega*/turno com aliados `followUp: true`).
-  - `dynamic`: `+50%/55%` RES a Efeito com Escudo (ajuda a cumprir `30%` de *Quilha Quebrada* `310`); imunidade a Controle (recarga 2 turnos); Escudo acumulável até `200%`; em E2+ (ou com cone `23023`) ganha aplicação de penalidade útil para Acheron; muito SP-positivo.
+  - `dynamic`: Técnica *O Vermelho ou o Preto* (`130407`: `+24% / +36% / +60% DEF` probabilístico por 3 rodadas para todos os aliados, fora do índice estático); `+50%/55%` RES a Efeito com Escudo (ajuda a cumprir `30%` de *Quilha Quebrada* `310`); imunidade a Controle (recarga 2 turnos); Escudo acumulável até `200%`; em E2+ (ou com cone `23023`) ganha aplicação de penalidade útil para Acheron; muito SP-positivo.
 
 ---
 
@@ -209,7 +212,7 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
 - **Isolamento obrigatório:** separar completamente de `[1304]` Aventurine (Preservação · Imaginário). Zero Escudo/Cura!
 - **Filtragem do scanner (`Mapa-de-ocorrencias.json`):**
   - **Descartados (falsos positivos):** `providesShield: false`, `providesMainHeal: false`, `deploysZoneOrField: false`, `pathRequirement: false` (funciona em mono-Euforia, solo-Euforia e dupla com Aeon ★ Aha!), `buffsAtk: false`, `buffsDamage: false`.
-  - **Confirmados:** `primaryScaling: "elation"`, `elation: true`, `heavySpConsumer: true` (SP-negativo — quer usar Perícia todo turno), `buffsCrit: true` (`+48% Dano CRIT` equipe + `+48%` pessoal), `selfSpeed: true` (`+30%/33,6% VEL` na Suprema), `teamSpdAura: true` (condicional a `151329` com `Aeon ★ Aha` único aliado da Euforia + Ascensão), `followUp: true` (condicional: `151320`/`151321` recebem `countsAsFollowUp: true` quando solo-Euforia ou dupla com `Aeon ★ Aha` via `151329`), `hasConditionalBranch: true`.
+  - **Confirmados:** `primaryScaling: "elation"`, `elation: true`, `heavySpConsumer: true` (SP-negativo — quer usar Perícia todo turno), `buffsCrit: true` (`+48% Dano CRIT` equipe + `+48%` pessoal), `selfSpeed: true` (`+30%/33,6% VEL` na Suprema), `teamSpdAura: true` (condicional a `151329` com `Aeon ★ Aha` único aliado da Euforia + Ascensão — **com gate explícito em `synergy-rules.js`**), `followUp: true` (condicional: `151320`/`151321` recebem `countsAsFollowUp: true` quando solo-Euforia ou dupla com `Aeon ★ Aha` via `151329`), `hasConditionalBranch: true`.
 
 ### Classificação completa das 45 tags (`1513`)
 
@@ -220,7 +223,7 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
 | **3. Sobrevivência** | `selfHpDrain: false`, `teamHpDrain: false`, `wantsHpLoss: false`, `convertsHealToCharge: false`, `providesShield: false`, `providesMainHeal: false`, `providesSecondaryHeal: false`, `reducesDamageTaken: false` |
 | **4. Escala e Ramos** | `primaryScaling: "elation"`, `buffsAtk: false`, `buffsHp: false`, `buffsCrit: true` *(+48% Dano CRIT equipe + +48% pessoal = +96%)*, `buffsDamage: false`, `buffsEffectHitRate: false`, `hasConditionalBranch: true` |
 | **5. Ações e Gatilhos** | `actionProfile` = Básico, Perícia, Suprema, Perícia da Euforia (`151320`), Perícia da Euforia Aprimorada (`151321`) — com `countsAsFollowUp: true` em `151320`/`151321` quando solo-Euforia ou dupla `Aeon ★ Aha` (`151329`), `followUp: true` *(condicional via `countsAsFollowUp`)*, `counterAttack: false`, `elation: true`, `breakAttack: false` |
-| **6. Ritmo, VEL e Aggro** | `actionAdvance100: false`, `teamActionAdvance: false`, `extraTurn: false`, `teamSpdAura: true` *(condicional a `151329` com solo `Aeon ★ Aha`)*, `selfSpeed: true`, `prefersSlowBuild: false`, `wantsToBeHit: false`, `delaysOrFreezesEnemy: false` |
+| **6. Ritmo, VEL e Aggro** | `actionAdvance100: false`, `teamActionAdvance: false`, `extraTurn: false`, `teamSpdAura: true` *(condicional a `151329` com solo `Aeon ★ Aha`, travado por gate em `synergy-rules.js`)*, `selfSpeed: true`, `prefersSlowBuild: false`, `wantsToBeHit: false`, `delaysOrFreezesEnemy: false` |
 | **7. Território / Campo** | `exclusiveTerritory: false`, `deploysZoneOrField: false`, `fieldTicksOnOwnTurn: false` |
 | **8. Composição e SP** | `pathRequirement: false`, `chrysosHeir: false`, `frequentDebuffer: false`, `heavySpConsumer: true`, `spGenerator: false`, `enablesSuperBreak: false`, `dotApplier: false`, `dotDetonator: false` |
 
@@ -241,9 +244,10 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
     - **E6 (`151306`):** **`+25% Galhofa` (`1,25×` final)** no próprio Dano de Euforia + todas as Perícias da Euforia após 2 usos viram `151321` sem gastar Fervor fora do Instante Aha (`dynamic`).
 - **`js/synergy-rules.js`:**
   - `synergy`: detecta e explica automaticamente os **3 modos de equipe**:
-    1. *Multi-Euforia* (`>= 2` aliados da Euforia, ou `1` aliado da Euforia que não seja Aha) → `+20%` Euforia equipe / `+100%` pessoal (`countsAsFollowUp: false`);
+    1. *Multi-Euforia* (`>= 2` aliados da Euforia além dele, ou `1` aliado da Euforia que não seja Aha) → `+20%` Euforia equipe / `+100%` pessoal (`countsAsFollowUp: false`);
     2. *Solo-Euforia (Ataque Extra)* → `151320`/`151321` ganham `countsAsFollowUp: true` (destaca parceria com **Ashveil `1504`**, **Aventurine `1304`**, **Robin `1309`**);
     3. *Dupla com Aeon ★ Aha (`151329`)* → **AMBOS ativos** (`+20%` Euforia equipe / `+100%` pessoal **+** `countsAsFollowUp: true` **+** **`+15%/+25% VEL`** de equipe em `Aha E0–E1 / E2+`).
+  - **Gate de `teamSpdAura` (anti-falso positivo):** o alerta de `teamSpdAura` contra aliados `prefersSlowBuild: true` só dispara quando `151329` estiver realmente ativo (dupla exclusiva com `Aeon ★ Aha`); sem `Aeon ★ Aha` (ou com 3+ Euforia), `1513` **não** gera alerta de aura de VEL de equipe.
   - `conflict`: **Gargalo de SP** sem `spGenerator: true` (SP-negativo — quer usar Perícia todo turno); alerta de **`Bônus de Dano%`** não afetar a parcela de Dano de Euforia.
   - `dynamic`: checagem de **140 / 340 VEL em combate** (*Aliado no Paraíso Perfeito*), Fervor (`30` base / `50` em E2), *Mandou Bem* (+1 turno de duração), E1 (`10/20/30`) e E6 (sem consumo de Fervor fora do Instante Aha após 2 usos).
 
@@ -256,10 +260,10 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
    - `1304` (`providesShield: true`, `primaryScaling: "def"`) e `1513` (`providesShield: false`, `primaryScaling: "elation"`, `elation: true`) completamente isolados.
 2. **`[1008]` Arlan:**
    - `followUp` bloqueado; Talento escala com `(1 - hpRatio) × 72%` / `79,2%`: **`0%`** em `100% PV`, **`36% / 39,6%`** em `50% PV`, **`71,28% / 78,408%`** em `1% PV` (e teto `72% / 79,2%` apenas em `1 PV` / `hpRatio → 0`).
-   - E1 (`+10%`) aplica-se **somente** em `skill` (`<= 50% PV`); E6 (`+20%`) aplica-se **somente** em `ultimate` (`<= 50% PV`) e iguala multiplicador adjacente ao principal em `action_estimate` (nunca vaza para `normalized_100`).
+   - E1 (`+10%`) aplica-se **somente** em `skill` (`<= 50% PV`); E6 (`+20%`) aplica-se **somente** em `ultimate` (`<= 50% PV`) e eleva multiplicador adjacente para `345,6%` em `action_estimate` (nunca vaza para `normalized_100`).
    - **`1008` + `1304` Aventurine NÃO dispara conflito de Escudo × PV** (dispara `synergy` positiva!); `1008` + aliado `providesMainHeal: true` dispara alerta de cura excessiva.
 3. **`[1504]` Ashveil:**
-   - Perícia (`-40%/-44% DEF` em E0/E5) e *Primeira Presa* (`+40%` Dano CRIT geral + `+80%` adicional **SOMENTE** em `followUp`, delta `0` do `+80%` em `basic`/`skill`/`ultimate`).
+   - Perícia (`-40%/-44% DEF` em E0/E5; `action_estimate` `200%/220%` base vs. `300%/330%` em alvo já *Isca*) e *Primeira Presa* (`+40%` Dano CRIT geral + `+80%` adicional **SOMENTE** em `followUp`, delta `0` do `+80%` em `basic`/`skill`/`ultimate`).
    - *Membro Fantasma* (`+80% + 10% × gluttonyCurrent`, teto `+200%` E0–E1 / `+260%` E2+) aplica-se **somente** em `followUp`.
    - E1 (`+24%` Vuln; sobe para `+36%` — não `+60%` — em `<= 50% PV`), E4 (`+40% ATQ` pessoal), E6 (`-20% RES` equipe + `+4% × gluttonyGained` até `+120%` Dano pessoal em todas as ações) geram deltas reais.
 4. **`[1009]` Asta:**
@@ -269,13 +273,14 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
    - `dotApplier: true` confirmado; `prefersSlowBuild` no time gera alerta de `+50/+52,8 VEL`.
 5. **`[1304]` Aventurine:**
    - `skill` bloqueado como ação de dano; *Alavancamento* trava em `+48%` Chance de CRIT (`>= 4000 DEF`) e considera E4 `+40% DEF` quando abaixo de `4000 DEF`.
-   - *Perturbação* (`+15%` E0–E2 / `+16,2%` E3+ Dano CRIT), E1 (`+20% Dano CRIT`), E2 (`-12% RES`), E4 (`+40% DEF` + `7 → 10` golpes em `action_estimate` 1-alvo = `250%/275% DEF`).
+   - *Perturbação* (`+15%` E0–E2 / `+16,2%` E3+ Dano CRIT), E1 (`+20% Dano CRIT`), E2 (`-12% RES`), E4 (`+40% DEF` + `action_estimate` 1-alvo: `175%` E0–E3 → `250%` E4 → `275%` E5–E6).
    - E6 (`130406`) entrega **`0%` em solo**, `+50%` com 1 aliado escudado, `+100%` com 2 e **`+150%`** com 3 outros aliados escudados.
    - `1304` + `1404` Mydei dispara `conflict` de Escudo × Perda de PV; `1304` + `1008` Arlan **não** dispara conflito.
 6. **`[1513]` Aventurine - Veraneio:**
    - *Vasculhe os Sonhos Dourados* entrega exatamente **`+48%` Dano CRIT** à equipe (`+96%` pessoal, nunca `6 × 48%`); **E4 `18% Ignorar DEF`** aplica na equipe; **E1 `+24% PEN de RES`** e **E6 `+25% Galhofa`** são **pessoais** (delta `0` nos aliados!).
-   - `151320`/`151321` ganham `countsAsFollowUp: true` quando solo-Euforia **OU** dupla com `1511` (`Aeon ★ Aha` + `151329`), e ficam `countsAsFollowUp: false` quando há outro aliado da Euforia não-Aha.
+   - `151320`/`151321` ganham `countsAsFollowUp: true` quando solo-Euforia **OU** dupla com `1511` (`Aeon ★ Aha` + `151329`), e ficam `countsAsFollowUp: false` quando há outro aliado da Euforia não-Aha (ou 3+ Euforia).
    - Na dupla `1513` + `1511` (`Aeon ★ Aha` com Ascensão), **AMBOS** os ramos ficam ativos (`+20%` Euforia equipe / `+100%` pessoal **+** `countsAsFollowUp: true` **+** `+15% VEL` em `Aha E0–E1` / `+25% VEL` em `Aha E2+`).
+   - Gate de `teamSpdAura`: `1513` + `prefersSlowBuild` **NÃO** dispara alerta de VEL de equipe sem `Aeon ★ Aha` (dispara somente quando `151329` está ativo).
    - Dano pessoal bloqueado como `partial` (`elation_formula_pending`); sem `spGenerator: true`, dispara `conflict` de gargalo de SP.
 7. **Suite integral:** `node scripts/build-catalog.mjs --check`, `node scripts/verify-1to1.mjs` e `node scripts/level0-tests.mjs` verdes, preservando os 12 goldens.
 
@@ -292,8 +297,8 @@ REGRAS OBRIGATÓRIAS:
 3. Preencher 100% das 45 tags (zero `unreviewed`) nos 5 personagens: promover `1008`, `1504`, `1009` e `1304` para `audited_full_e0_e6`; para `1513`, auditar tags + buffs de equipe E0–E6 e manter dano pessoal em `partial` (`elation_formula_pending`, fail-closed).
 4. Atenção redobrada às regras revisadas:
    - Arlan (`1008`): `wantsHpLoss: false` com `selfHpDrain: true` (Escudo = sinergia positiva, Cura principal = alerta); Talento `(1 - hpRatio) × 72%/79,2%`.
-   - Aventurine (`1304`): E6 conta apenas outros aliados (*teammates*) escudados (`0%/50%/100%/150%`); E4 `+40% DEF` entra antes de *Alavancamento* e os `10` golpes só somam `250%/275%` em `action_estimate` 1-alvo.
-   - Aventurine - Veraneio (`1513`): na dupla com `Aeon ★ Aha` (`151329`), AMBOS os ramos de `1513102` ficam ativos (`+20%/+80%` Euforia + `countsAsFollowUp: true` em `151320`/`151321` + `+15%/+25% VEL` equipe); em `1513103`, o limite "6 vezes" é apenas do `+2 Fervor` (nunca `6 × 48%` Dano CRIT).
+   - Aventurine (`1304`): E6 conta apenas outros aliados (*teammates*) escudados (`0%/50%/100%/150%`); E4 `+40% DEF` entra antes de *Alavancamento* e `action_estimate` 1-alvo progride `175%` (E0–E3) → `250%` (E4) → `275%` (E5–E6).
+   - Aventurine - Veraneio (`1513`): na dupla exclusiva com `Aeon ★ Aha` (`151329`), AMBOS os ramos de `1513102` ficam ativos (`+20%/+80%` Euforia + `countsAsFollowUp: true` em `151320`/`151321` + `+15%/+25% VEL` equipe); em `1513103`, o limite "6 vezes" é apenas do `+2 Fervor` (nunca `6 × 48%` Dano CRIT); travar alerta `teamSpdAura` em `synergy-rules.js` para só disparar com `151329` ativo.
 5. Preservar os 12 cenários golden e todas as travas anteriores; não expandir cones/relíquias/outros personagens fora do Lote 03.
 6. Adicionar `scripts/lote03-tests.mjs` integrado ao `scripts/verify-1to1.mjs`, regenerar catálogo/manifesto/PWA e provar saída verde de `build-catalog.mjs --check`, `verify-1to1.mjs` e `level0-tests.mjs`.
 7. Abrir o relatório final com `0. DADOS FALTANTES PARA CONFERÊNCIA DO USUÁRIO`.

@@ -2,7 +2,7 @@
 
 Este documento centraliza tudo o que já foi auditado no projeto **honkai-deck** até o **Nível 0 (`eae0445`)** e acompanha o progresso definitivo do pente-fino em **19 lotes de 5 personagens (A–Z)**, além das etapas posteriores de Cones de Luz e Relíquias/Ornamentos.
 
-> **AVISO DE REVISÃO OBRIGATÓRIA (HANDOFF):** Os Lotes 01, 02 e 03 nesta branch contêm desvios de padronização, erros cometidos durante a auditoria e pontos não validados contra o código-fonte real da branch `feat/level0-tags-synergy-foundation`. Consulte a **Seção 6 (Registro de Erros, Desvios Abertos e Checklist de Revisão Independente)** antes de aproveitar qualquer especificação ou seguir para o Lote 04.
+> **AVISO DE REVISÃO OBRIGATÓRIA (HANDOFF):** Os Lotes 01, 02 e 03 nesta branch contêm desvios de padronização, erros cometidos durante a auditoria e pontos não validados contra o código-fonte real da branch `feat/level0-tags-synergy-foundation`. Consulte a **Seção 6 (Registro de Erros, Desvios Abertos, Consulta Externa e Checklist de Revisão Independente)** antes de aproveitar qualquer especificação ou seguir para o Lote 04. **O revisor está explicitamente autorizado e instruído a consultar links e fontes externas (Seção 6.4)** sempre que houver dados faltantes ou ambiguidades de tradução/mecânica nos lotes.
 
 Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo. Toda nova lacuna encontrada nos lotes será registrada aqui no topo.
 
@@ -83,7 +83,7 @@ Os itens abaixo já possuem regras funcionando na Bancada (passaram nas Fases 1�
 # 3. Método Permanente dos Lotes (Dicionário Mestre e Fontes)
 
 - **Fonte primária de números e textos:** `Lote-XX.md` gerado localmente por `scripts/export-batch.mjs` a partir de `data/catalog.json` (`StarRailRes` `03907e7`).
-- **Referência externa obrigatória ao vivo:** **Prydwen** (com apoio pontual de KeqingMains HSR, Game8, `DimbreathBot/TurnBasedGameData` e Project Yatta).
+- **Referência externa obrigatória ao vivo:** **Prydwen** (com apoio pontual de KeqingMains HSR, Game8, `DimbreathBot/TurnBasedGameData`, Project Yatta e Honkai: Star Rail Wiki — ver regras detalhadas na **Seção 6.4**).
 - **8 Eixos (45 tags em `js/mechanics-schema.js`):**
   1. Recurso e Energia (`energyModel`, `grantsAllyEnergy`, `scalesWithAllyMaxEnergy`)
   2. Invocações e Memoespíritos (`summonKind`, `grantsSummonToAlly`, `buffsSummon`)
@@ -137,9 +137,9 @@ Legenda de estado atual no motor: **P** = `phase3_partial` · **C** = `catalog_o
 
 ---
 
-# 6. Registro de Erros, Desvios Abertos e Checklist de Revisão Independente (Handoff Gemini → GPT/Codex)
+# 6. Registro de Erros, Desvios Abertos, Consulta Externa e Checklist de Revisão Independente (Handoff Gemini → GPT/Codex)
 
-Esta seção documenta explicitamente as falhas cometidas pelo auditor anterior (Gemini) durante a redação dos Lotes 01–03, para que o próximo revisor (GPT/Codex) consiga auditar e corrigir tudo sem herdar erros silenciosos.
+Esta seção documenta explicitamente as falhas cometidas pelo auditor anterior (Gemini) durante a redação dos Lotes 01–03 e as regras de verificação externa, para que o próximo revisor (GPT/Codex) consiga auditar e corrigir tudo sem herdar erros silenciosos.
 
 ### 6.1. Desvios ainda ABERTOS (não corrigidos nos arquivos de especificação)
 
@@ -178,4 +178,17 @@ O Lote 03 precisou de **duas revisões adicionais** após ser salvo inicialmente
 
 - **Mudança de critério no meio do processo:** semântica de `buffs*` e exigência de gates condicionais foram alteradas entre os Lotes 01, 02 e 03 sem congelamento prévio de um contrato escrito.
 - **Commit antes de conferência completa:** as especificações foram gravadas antes de checar texto bruto palavra por palavra (ex.: `"também"` vs. `"em vez disso"`, `"outro aliado"` vs. `"todos os aliados"`), aritmética de casos de borda e progressão real E0→E6.
-- **Validação desconectada do código:** ausência de leitura direta dos arquivos de schema/regras da branch de código durante a redação das especificações.
+- **Validação desconectada do código e verificação externa incompleta:** ausência de leitura direta dos arquivos de schema/regras da branch de código e falhas na conferência cruzada do texto EN/externo para tirar dúvidas de ambiguidades antes de fechar o documento.
+
+### 6.4. Autorização e Regra de Consulta Externa (Informações Faltantes e Ambiguidades)
+
+O revisor **PODE E DEVE consultar links e fontes externas ao vivo** sempre que o `Lote-XX.md` ou o catálogo `StarRailRes` PT-BR apresentar lacunas, omissões ou traduções ambíguas — nunca tentar adivinhar comportamento mecânico apenas lendo o PT-BR.
+
+- **Quando pesquisar fora (obrigatório):**
+  1. **Dados faltantes no export:** custos implícitos de SP (ex.: `0 SP` do Arlan, `2 SP` do Archer), regras de Energia fixa vs. escalável com Taxa de Regeneração de Energia, parâmetros `#n` ausentes/quebrados (ex.: Castorice `#5 = 25%`), habilidades sem `desc` ou multi-linha sem nó em `level_up_skills` (como habilidades `*29` da Euforia), Eidolons EX e passivas globais.
+  2. **Ambiguidades de tradução PT-BR e escopo mecânico:** conferir o texto EN original e o comportamento real em combate para distinguir *"aliado"* vs. *"outro aliado (teammate)"* (ex.: Aventurine E6), efeitos cumulativos (*"também entrará em vigor"*) vs. excludentes, escopo de limites de ativação (ex.: *"até 6 vezes"* em `1513103`), buffs pessoais vs. buffs de equipe, ordem de aplicação de buffs antes de conversões e flags de tipo de dano (`countsAsFollowUp`, `countsAsUltimate`, `countsAsBasic`).
+- **Fontes externas indicadas:** **Prydwen** (`prydwen.gg/star-rail/characters/...`), **Honkai: Star Rail Wiki** (Fandom / HoYoWiki, especialmente para texto EN literal e notas de mecânica), **KeqingMains HSR**, **Project Yatta**, **Hakush.in** / **`DimbreathBot/TurnBasedGameData`**, **Game8** e guias atualizados (Mobalytics, Icy Veins, HoYoLAB).
+- **Regra de rastreabilidade e política fail-closed:**
+  - Manter o texto bruto e os atributos-base do `StarRailRes` (`03907e7`) intactos no catálogo;
+  - Registrar na **Seção 0 (`DADOS FALTANTES PARA CONFERÊNCIA DO USUÁRIO`)** do lote e deste índice toda informação suprida ou esclarecida via fonte externa, citando a fonte/URL consultada;
+  - Se mesmo após consulta externa não houver confirmação segura de uma fórmula ou valor (ex.: fórmula de `Dano de Euforia`), manter o item em **`partial` (fail-closed)** sem presumir números.

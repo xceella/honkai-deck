@@ -1,12 +1,13 @@
-import { inventory, verifyInventory } from './missing-data.mjs';
-import { EX_REVIEW } from '../js/ex-review.js?v=32';
+import { verifyFindings } from './section-zero.mjs';
+import { inventory, verifyInventory, digest } from './missing-data.mjs';
+import { EX_REVIEW } from '../js/ex-review.js?v=33';
 import assert from 'node:assert/strict';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { TABLES, LOCAL, resolveCatalog } from '../js/catalog-resolver.js';
-import { REVISION, RELEASE, CONTRACT } from '../js/data-loader.js?v=32';
+import { REVISION, RELEASE, CONTRACT } from '../js/data-loader.js?v=33';
 
 const read = name => readFile(name,'utf8');
 const hash = body => createHash('sha256').update(body).digest('hex');
@@ -126,6 +127,10 @@ export async function artifacts(raw) {
   const catalog=resolveCatalog(projection.tables,{...local,manifest});
   const report=inventory(catalog,raw);
   verifyInventory(report,lock);
+  verifyFindings(report);
+  const reviewed=Object.entries(catalog.rules).map(([kind,rows])=>[kind,
+    Object.entries(rows).map(([id,r])=>[id,r.auditStatus,r.mechanics])]);
+  assert.equal(digest(reviewed),lock.mechanics,'Classificação alterada sem revisão dos valores');
   // Uma linha por grupo de IDs, sem repetir a indentação de cada tag.
   const missing=JSON.stringify(report,null,2).replace(/\[\n(?: +"[^"\n]*",?\n)+ +\]/g,
     group=>JSON.stringify(JSON.parse(group)))+'\n';

@@ -1,3 +1,4 @@
+import { resolveRankText } from '../js/kit-resolver.js';
 import { HEADING } from './missing-data.mjs';
 import { level0Tests } from './level0-tests.mjs';
 import { treeTests } from './goldens.mjs';
@@ -6,10 +7,10 @@ import { execFileSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolveCatalog, readCatalog, assertIntegrity, TABLES, LOCAL } from '../js/catalog-resolver.js';
-import { ENGINE, ID, EX_MATERIAL, COUNTERS, NOVAFLARE } from '../js/engine-contract.js?v=32';
+import { ENGINE, ID, EX_MATERIAL, COUNTERS, NOVAFLARE } from '../js/engine-contract.js?v=33';
 import { evaluateTeam, createDefaultTeam, buildFlags } from '../js/planner-engine.js';
 import { classifyDescription, formatParameterizedDesc, highlightGameText } from '../js/text-format.js';
-import { REVISION, RELEASE } from '../js/data-loader.js?v=32';
+import { REVISION, RELEASE } from '../js/data-loader.js?v=33';
 import { regressions } from './regressions.mjs';
 
 import { verifyTexts, upstream, unique, artifacts, project, assertProjection } from './build-catalog.mjs';
@@ -180,7 +181,7 @@ function html(text,label,formatted=false) {
     });
   assert(!stack.length,label+' tag aberta '+stack);
   assert(!/<\/?[a-z]/i.test(body),label+' marcação incompleta');
-  if(formatted) assert(!/\\n|#\d+|&lt;\/?(?:unbreak|color)|\{(?:NICKNAME|[MF]#)/i.test(body),label+' markup residual');
+  if(formatted) assert(!/\\n|#\d+|#\{|&lt;\/?(?:unbreak|color)|\{(?:NICKNAME|[MF]#)/i.test(body),label+' markup residual');
 }
 assert.throws(()=>html('<div><b>teste</div>','negativo'));
 html(await read('index.html'),'index.html');
@@ -252,7 +253,8 @@ for (const table of ['character_skills','character_skill_trees','light_cone_rank
 }
 for (const key of ['characters','character_ranks','light_cones','relic_sets','relics','paths','elements']) {
   for (const item of Object.values(raw[key])) {
-    for(const text of [item.name,...[item.desc].flat()].filter(Boolean)) checkOutput(highlightGameText(text,item.id),item.id);
+    const desc=key==='character_ranks'?resolveRankText(item,projection.tables.character_skills):item.desc;
+    for(const text of [item.name,...[desc].flat()].filter(Boolean)) checkOutput(highlightGameText(text,item.id),item.id);
   }
 }
 assert.deepEqual([...incomplete].sort(),['1140710','1140711']);

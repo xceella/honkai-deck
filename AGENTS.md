@@ -1,3 +1,5 @@
 # Relatórios de entrega
 
 Todo relatório final deste projeto deve abrir com **0. DADOS FALTANTES PARA CONFERÊNCIA DO USUÁRIO**. Use o inventário versionado em `data/missing-report.json`. Identifique lacunas da fonte, exceções editoriais e pendências de classificação separadamente. Indique o que pode ser conferido com capturas do jogo. Se não houver lacunas, registre isso explicitamente.
+
+O assistente responsável pela revisão confere pessoalmente a Seção 0 antes de cada lote. Reabra os links, compare os dados PT e EN com a revisão fixada, consulte fontes externas para omissões e registre URL, data, ID, campo, variante, evidência e decisão em `docs/lotes/SECAO-0-VERIFICACAO.md`. Não transfira essa pesquisa ao usuário. Um link que apenas carrega ou repete um resumo não confirma a mecânica. Não use `in_game_verified` sem evidência direta do cliente. Preserve a fonte bruta e mantenha divergências em `partial`. Execute a verificação complementar para EX e habilidades ocultas e a suíte de regressão. Atualize assinaturas somente depois da revisão independente.

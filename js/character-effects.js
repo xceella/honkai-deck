@@ -1,6 +1,6 @@
-import { ID, EX_MATERIAL, ODE } from './engine-contract.js?v=32';
-import { EX_REVIEW } from './ex-review.js?v=32';
-import { note, sourceOf } from './coverage.js?v=32';
+import { ID, EX_MATERIAL, ODE } from './engine-contract.js?v=33';
+import { EX_REVIEW } from './ex-review.js?v=33';
+import { note, sourceOf } from './coverage.js?v=33';
 
 // Limite auditado para o índice de uma ação. Eventos de rotação ficam discriminados.
 export const RANGE = {
@@ -348,6 +348,7 @@ export function applyCharacters(active, slots, carry, enemy, odes, {addSoloBuff,
         if(count('Mage')===1) own('critDmg',pct(trace(1405102)[0]),'Uma Erudição');
         else team('dmgBonus',pct(trace(1405102)[1]),'Múltiplas Erudições');
         own('defIgnore',q.weaknesses*pct(trace(1405103)[0]),'Fraquezas no alvo');
+        if(q.weaknesses>=skill(140504)[2]) own('dmgBonus',pct(skill(140504)[0]),'Revelação da Essência');
         if(a==='skill') hit(s,s,'dmgBonus',q.foes*pct(skill(140502)[2]),'Inimigos em campo');
         break;
       case ID.cipher:

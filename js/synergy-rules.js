@@ -1,5 +1,5 @@
-import { mechanicsOf } from './mechanics-schema.js?v=32';
-import { ID } from './engine-contract.js?v=32';
+import { mechanicsOf } from './mechanics-schema.js?v=33';
+import { ID } from './engine-contract.js?v=33';
 
 export const GROUPS = {
   synergy:'Sinergia ativa ou inativa',
@@ -21,6 +21,8 @@ export function synergyRules(slots,carry) {
   });
   const actors=slots.map(s=>{
     const {tags,actions}=mechanicsOf(s.rule,s.actions);
+    if(s.char.id===ID.mar7th2 && s.slot.eidolon<2) tags.followUp=false;
+    if(s.char.id===ID.mar7th && s.slot.eidolon<6) tags.providesSecondaryHeal=false;
     const gear=s.equipment.filter(g=>g.ready && !g.staticOnly && g.config.state!=='off')
       .map(g=>({...g,tags:mechanicsOf(g.rule).tags}));
     return {...s,tags,actions:s.actions??actions,gear};
@@ -33,7 +35,12 @@ export function synergyRules(slots,carry) {
   const lossTargets=withTag('wantsHpLoss');
 
   for(const s of actors) {
-    const {tags,char,slot:q}=s;
+    const {char,slot:q}=s;
+    const tags={...s.tags};
+    // Uma capacidade não determina o alvo nem a disponibilidade nesta ficha.
+    if([ID.mar7th2,ID.theherta,ID.aglaea].includes(char.id)) tags.actionAdvance100=false;
+    if(char.id===ID.theherta && q.eidolon<4) tags.teamSpdAura=false;
+    const fireOnly=char.id===ID.dahlia;
     const single=lead && lead!==s ? lead : null;
     const title=name(s);
     const dynamic=(code,text,target=null)=>emit('dynamic',code,char,target,title,text);
@@ -79,19 +86,22 @@ export function synergyRules(slots,carry) {
     if(tags.grantsAllyEnergy===true) {
       const isSingle=char.id===ID.sunday;
       const targeted=char.id===ID.robinsummeretto;
-      const targets=isSingle?[single].filter(Boolean):actors.filter(t=>t!==s);
+      const targets=isSingle?[single].filter(Boolean):actors.filter(t=>t!==s && (!fireOnly || t.char.element==='Fire'));
       for(const t of targets) if(zero.includes(t))
         conflict('zero_energy',t,targeted?'Se for alvo da Suprema de Robin, a Energia recuperada não abastece o contador.':'Usa contador de Energia Zero. A regeneração de Energia não abastece esse recurso.');
-      if(targets.some(t=>t.tags.energyModel==='standard')) dynamic('energy','Recupera Energia e pode antecipar a próxima Suprema.',isSingle?single:null);
+      if(targets.some(t=>t.tags.energyModel==='standard')) dynamic('energy',fireOnly?'Recuperação condicional se o aliado de Fogo implantar Fraqueza ao atacar.':'Recupera Energia e pode antecipar a próxima Suprema.',isSingle?single:null);
     }
     if(tags.actionAdvance100===true && single) {
       const targeted=char.id===ID.robinsummeretto;
       dynamic('advance','Pode avançar a ação de '+(targeted?'um aliado designado':name(single))+' em 100%.',targeted?null:single);
     }
+    if(char.id===ID.mar7th && tags.providesSecondaryHeal===true) dynamic('march_heal','E6 pode curar um aliado protegido pelo Escudo da Perícia no início do turno dele.');
+    if(char.id===ID.mar7th2 && tags.followUp===true) dynamic('march_follow','E2 habilita Ataque Extra condicionado ao ataque do Mestre.');
     if(tags.teamActionAdvance===true) dynamic('advance_team','O avanço da equipe altera a ordem de ações.');
     if(tags.extraTurn===true) dynamic('turn','Turnos extras dependem da sequência de ações.');
     if(tags.spGenerator===true && s.kit.variant!=='legacy') dynamic('sp','Pode repor Pontos de Perícia durante a rotação.');
-    if(tags.teamSpdAura===true) dynamic('speed','A VEL da equipe já entra na ficha. O número de ações por ciclo pode mudar.');
+    if(tags.teamSpdAura===true) dynamic('speed',char.id===ID.theherta?
+      'E4 aumenta a VEL apenas da Erudição.':'A VEL da equipe já entra na ficha. O número de ações por ciclo pode mudar.');
 
     for(const t of actors) if(t!==s && t.tags.primaryScaling==='hp' &&
         t.statSources.atk.some(x=>x.ownerName==='['+char.id+'] '+title))
@@ -101,7 +111,7 @@ export function synergyRules(slots,carry) {
         emit('conflict','slow_timing',source,t,source.name+' × '+name(t),
           'Confira a ordem de ações da build lenta. Avanço e VEL em combate não mudam o limiar pré-batalha da Poetisa.');
     };
-    if(tags.teamSpdAura===true || tags.teamActionAdvance===true) tempo(char,actors.filter(t=>t!==s));
+    if(tags.teamSpdAura===true || tags.teamActionAdvance===true) tempo(char,actors.filter(t=>t!==s && (char.id!==ID.theherta || t.char.path==='Mage')));
     else if(tags.actionAdvance100===true && single && char.id!==ID.robinsummeretto) tempo(char,[single]);
     for(const g of s.gear) {
       if(g.tags.providesSecondaryHeal===true) {

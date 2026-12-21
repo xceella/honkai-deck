@@ -1,12 +1,14 @@
 # 0. DADOS FALTANTES PARA CONFERÊNCIA DO USUÁRIO
 
+> **Saneamento v33 · 21/12/2026** — A [conferência da Seção 0](SECAO-0-VERIFICACAO.md) prevalece sobre hipóteses anteriores. Cabe ao revisor conferir as fontes. As especificações dos três lotes continuam em revisão e não autorizam promoção automática.
+
 Auditoria profunda do **Lote 01** (`1001`, `1224`, `1321`, `1401`, `1308`) com base no arquivo local `Lote-01.md` (`Mar-7th/StarRailRes` PT @ `03907e798b46f9eb109a1f882055cdf49ce3d374`) e tira-teima mecânico no **Prydwen**.
 
 Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
 
 | Personagem / Item | Origem | Lacuna registrada | Situação e encaminhamento |
 |---|---|---|---|
-| **[1308] Acheron** | `items.json` (`131308`), `character_ranks.json` | Material EX sem `desc` e sem tabela numérica EX na revisão pinada | Mecânica completa (*A Glance Through Rime to Bone*) confirmada no Prydwen e validada 1:1 contra o vetor `3 · 1 · 1 · 0,8` (`TurnBasedGameData@2528556`). Mantém `sourceType: "external_summary"` em `js/ex-review.js` até eventual envio de print in-game PT-BR (`in_game_verified`). |
+| **[1308] Acheron** | `items.json` (`131308`), `character_ranks.json` | Material EX sem `desc` e sem tabela numérica EX na revisão pinada | Mecânica completa (*A Glance Through Rime to Bone*) confirmada no Prydwen e validada 1:1 contra o vetor `3 · 1 · 1 · 0,8` (`TurnBasedGameData@2528556`). Mantém `sourceType: "external_summary"` em `js/ex-review.js` com texto PT extraído e conferido, sem promover para captura do cliente (`in_game_verified`). |
 | **[1001] 7 de Março (Preservação)** | `signature_cones.json` | `semVínculoDeAssinatura` | Esperado (4★ sem cone 5★ exclusivo). Nenhuma lacuna de texto, nome ou parâmetro `#n`. |
 | **[1224] 7 de Março (Caça)** | `signature_cones.json` | `semVínculoDeAssinatura` | Esperado (4★ sem cone 5★ exclusivo). Nenhuma lacuna de texto, nome ou parâmetro `#n`. |
 | **[1321] A Dália** e **[1401] A Herta** | `StarRailRes` `03907e7` | Nenhuma lacuna de texto, nome ou parâmetro `#n` | 100% completos na fonte pinada. |
@@ -18,9 +20,9 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
 # 1. Escopo, Base e Regras de Execução (Antigravity / Codex)
 
 - **Repositório:** `xceella/honkai-deck`
-- **Branch base obrigatória:** `feat/level0-tags-synergy-foundation` (`eae044550c4df46d4739e98c34c7ff025606357b`). Criar nova branch `feat/lote-01-characters` a partir dela.
+- **Branch base após aprovação do saneamento:** `fix/saneamento-auditoria-secao-zero`. Criar nova branch `feat/lote-01-characters` a partir dela.
 - **Proteções:** NÃO alterar `main` (`dbbb211`), NÃO sobrescrever branches anteriores, NÃO abrir PR e NÃO fazer merge.
-- **Meta de cobertura:** promover os 5 personagens do Lote 01 (`1001`, `1224`, `1321`, `1401`, `1308`) para `auditStatus: "audited_full_e0_e6"`, preenchendo **100% das 45 tags** dos 8 eixos (zero `unreviewed` nos 5 IDs), atualizando `js/action-contract.js`, `js/character-effects.js`, `js/coverage.js`, `js/synergy-rules.js`, `js/ex-review.js`, `data/character_rules.json`, `data/missing-report.json`, manifesto/PWA (`v33`) e suíte de testes.
+- **Meta de cobertura:** promover os 5 personagens do Lote 01 (`1001`, `1224`, `1321`, `1401`, `1308`) para `auditStatus: "audited_full_e0_e6"`, preenchendo **100% das 45 tags** dos 8 eixos (zero `unreviewed` nos 5 IDs), atualizando `js/action-contract.js`, `js/character-effects.js`, `js/coverage.js`, `js/synergy-rules.js`, `js/ex-review.js`, `data/character_rules.json`, `data/missing-report.json`, manifesto/PWA (`v34`) e suíte de testes.
 - **Compatibilidade obrigatória:** preservar os **12 cenários golden** e todas as regressões da Fase 3.1 e Nível 0 (incluindo os 4 goldens da Acheron E0/E2 com e sem EX).
 - **Schema:** respeitar rigorosamente os tipos de domínio já definidos em `js/mechanics-schema.js` (especialmente o formato de `actionProfile` e `pathRequirement`).
 
@@ -170,7 +172,7 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
 | **1. Recurso e Energia** | `energyModel: "standard"`, `grantsAllyEnergy: false`, `scalesWithAllyMaxEnergy: false` |
 | **2. Invocações** | `summonKind: "none"`, `grantsSummonToAlly: false`, `buffsSummon: false` |
 | **3. Sobrevivência** | `selfHpDrain: false`, `teamHpDrain: false`, `wantsHpLoss: false`, `convertsHealToCharge: false`, `providesShield: false`, `providesMainHeal: false`, `providesSecondaryHeal: false`, `reducesDamageTaken: false` |
-| **4. Escala e Ramos** | `primaryScaling: "atk"`, `buffsAtk: true` *(+80%/88% ATQ pessoal na Suprema)*, `buffsHp: false`, `buffsCrit: true` *(+80% Dano CRIT para toda a equipe com >= 2 Erudição)*, `buffsDamage: true` *(+50% Dano de Gelo pessoal com 42 Interpretações na Perícia Aprimorada)*, `buffsEffectHitRate: false`, `hasConditionalBranch: true` *(requisito >= 2 Erudição + variação por número de inimigos no E6)* |
+| **4. Escala e Ramos** | `primaryScaling: "atk"`, `buffsAtk: false` *(+80%/88% ATQ pessoal na Suprema)*, `buffsHp: false`, `buffsCrit: true` *(+80% Dano CRIT para toda a equipe com >= 2 Erudição)*, `buffsDamage: false` *(+50% Dano de Gelo pessoal com 42 Interpretações na Perícia Aprimorada)*, `buffsEffectHitRate: false`, `hasConditionalBranch: true` *(requisito >= 2 Erudição + variação por número de inimigos no E6)* |
 | **5. Ações e Gatilhos** | `actionProfile` = Básico, Perícia, Perícia Aprimorada, Suprema (`basic`, `skill`, `enhancedSkill`, `ultimate`; sem Ataque Extra), `followUp: false`, `counterAttack: false`, `elation: false`, `breakAttack: false` |
 | **6. Ritmo, VEL e Aggro** | `actionAdvance100: true` *(próprio 100% na Suprema + 35% no E2)*, `teamActionAdvance: false`, `extraTurn: false`, `teamSpdAura: true` *(condicional a E4+ e restrito a aliados da Erudição)*, `selfSpeed: true` *(via E4 +12% VEL)*, `prefersSlowBuild: false`, `wantsToBeHit: false`, `delaysOrFreezesEnemy: false` |
 | **7. Território / Campo** | `exclusiveTerritory: false`, `deploysZoneOrField: false`, `fieldTicksOnOwnTurn: false` |
@@ -277,24 +279,26 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
    - E5 sobe Redução de RES do Talento de `20%` para `22%` apenas na `ultimate` (não vaza para `exProc`, `basic` ou `skill`).
    - E6 adiciona `+20% PEN de RES` em `ultimate`, `exProc`, `basic` e `skill`, e faz `basic`/`skill` herdarem E4 `+8%` Vuln e bônus de Dano de Suprema (sem herdar `-22%` RES do Talento).
    - Sem aliado `frequentDebuffer`, `synergy-rules.js` emite alerta educativo de geração lenta de Sonho Retalhado.
-7. **Suite integral:** `node scripts/build-catalog.mjs --check`, `node scripts/verify-1to1.mjs`, `node scripts/level0-tests.mjs` e ensaio Edge `v32 → v33` verdes.
+7. **Suite integral:** `node scripts/build-catalog.mjs --check`, `node scripts/verify-1to1.mjs`, `node scripts/level0-tests.mjs` e ensaio Edge `v33 → v34` verdes.
 
 ---
 
 # 4. Prompt Pronto para Executar no Antigravity (ou Codex)
 
 ```text
-TAREFA: Implementar integralmente o LOTE 01 (personagens [1001] 7 de Março Preservação, [1224] 7 de Março Caça, [1321] A Dália, [1401] A Herta e [1308] Acheron + EX) no repositório `xceella/honkai-deck`, seguindo 100% da especificação em `docs/lotes/Lote-01-especificacao.md` (branch `docs/auditoria-lotes`).
+TAREFA: Implementar integralmente o LOTE 01 (personagens [1001] 7 de Março Preservação, [1224] 7 de Março Caça, [1321] A Dália, [1401] A Herta e [1308] Acheron + EX) no repositório `xceella/honkai-deck`, seguindo 100% da especificação em `docs/lotes/Lote-01-especificacao.md` (branch `fix/saneamento-auditoria-secao-zero`).
+
+Antes de implementar, o assistente confere a Seção 0 em docs/lotes/SECAO-0-VERIFICACAO.md e reabre as fontes. Aplicar as correções desta revisão. Divergências sem prova permanecem parciais, mesmo se uma meta abaixo pedir promoção integral.
 
 REGRAS OBRIGATÓRIAS:
-1. Base: partir de `feat/level0-tags-synergy-foundation` (`eae044550c4df46d4739e98c34c7ff025606357b`) e criar a branch `feat/lote-01-characters`. NÃO alterar `main`, NÃO abrir PR e NÃO fazer merge.
-2. Escopo estrito: promover SOMENTE os 5 personagens (`1001`, `1224`, `1321`, `1401`, `1308`) para `auditStatus: "audited_full_e0_e6"`, com todas as 45 tags preenchidas (zero `unreviewed` nos 5 IDs), atualizando `data/character_rules.json`, `js/action-contract.js`, `js/character-effects.js`, `js/coverage.js`, `js/synergy-rules.js`, `js/ex-review.js`, `data/missing-report.json`, manifesto/PWA (`v33`) e testes (`scripts/lote01-tests.mjs` integrado ao `scripts/verify-1to1.mjs`).
+1. Base: partir da revisão aprovada de `fix/saneamento-auditoria-secao-zero` e criar a branch `feat/lote-01-characters`. NÃO alterar `main`, NÃO abrir PR e NÃO fazer merge.
+2. Escopo estrito: promover SOMENTE os 5 personagens (`1001`, `1224`, `1321`, `1401`, `1308`) para `auditStatus: "audited_full_e0_e6"`, com todas as 45 tags preenchidas (zero `unreviewed` nos 5 IDs), atualizando `data/character_rules.json`, `js/action-contract.js`, `js/character-effects.js`, `js/coverage.js`, `js/synergy-rules.js`, `js/ex-review.js`, `data/missing-report.json`, manifesto/PWA (`v34`) e testes (`scripts/lote01-tests.mjs` integrado ao `scripts/verify-1to1.mjs`).
 3. Não alterar nenhum dos 12 cenários golden existentes nem expandir cones/relíquias/outros personagens fora do Lote 01.
 4. Respeitar os domínios exatos de `js/mechanics-schema.js`, a separação `normalized_100` vs `action_estimate` (A03) e a fotografia congelada `preConv`.
 5. Rodar e provar saída verde de:
    - `node scripts/build-catalog.mjs --check`
    - `node scripts/verify-1to1.mjs`
    - `node scripts/level0-tests.mjs`
-   - ensaio local no Microsoft Edge (`v32 → v33`) e GitHub Actions verde na branch `feat/lote-01-characters`.
+   - ensaio local no Microsoft Edge (`v33 → v34`) e GitHub Actions verde na branch `feat/lote-01-characters`.
 6. Abrir o relatório final com a Seção `0. DADOS FALTANTES PARA CONFERÊNCIA DO USUÁRIO` conforme `AGENTS.md`.
 ```

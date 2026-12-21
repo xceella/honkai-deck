@@ -1,5 +1,7 @@
 # 0. DADOS FALTANTES PARA CONFERÊNCIA DO USUÁRIO
 
+> **Saneamento v33 · 21/12/2026** — A [conferência da Seção 0](SECAO-0-VERIFICACAO.md) prevalece sobre hipóteses anteriores. Cabe ao revisor conferir as fontes. As especificações dos três lotes continuam em revisão e não autorizam promoção automática.
+
 Auditoria profunda do **Lote 02** (`1511`, `1402`, `1405`, `1015`, `1302`) com base no arquivo local `Lote-02.md` (`Mar-7th/StarRailRes` PT @ `03907e798b46f9eb109a1f882055cdf49ce3d374`) e conferência externa ao vivo no **Prydwen**.
 
 Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo.
@@ -292,11 +294,13 @@ Todas as 5 fichas abaixo foram consultadas ao vivo antes da redação desta espe
 # 5. Prompt Pronto para Executar no Antigravity (ou Codex)
 
 ```text
-TAREFA: Implementar integralmente o LOTE 02 (personagens [1511] Aeon ★ Aha, [1402] Aglaea, [1405] Anaxa, [1015] Archer e [1302] Argenti) no repositório `xceella/honkai-deck`, seguindo 100% da especificação em `docs/lotes/Lote-02-especificacao.md` (branch `docs/auditoria-lotes`).
+TAREFA: Implementar integralmente o LOTE 02 (personagens [1511] Aeon ★ Aha, [1402] Aglaea, [1405] Anaxa, [1015] Archer e [1302] Argenti) no repositório `xceella/honkai-deck`, seguindo 100% da especificação em `docs/lotes/Lote-02-especificacao.md` (branch `fix/saneamento-auditoria-secao-zero`).
+
+Antes de implementar, o assistente confere a Seção 0 em docs/lotes/SECAO-0-VERIFICACAO.md e reabre as fontes. Aplicar as correções desta revisão. Divergências sem prova permanecem parciais, mesmo se uma meta abaixo pedir promoção integral.
 
 REGRAS OBRIGATÓRIAS:
 1. Base: partir da branch de trabalho mais recente dos lotes (após Lote 01) e criar `feat/lote-02-characters`. NÃO alterar `main`, NÃO abrir PR e NÃO fazer merge.
-2. Atualizar `js/mechanics-schema.js` para aceitar `"elation"` em `primaryScaling`, e resolver o marcador `#{series_ref_skill_desc:UIText_SeriesSkillDescFormat,151129,2}` em `151102` sem vazamento de markup.
+2. Preservar `"elation"` já aceito em `primaryScaling` e testar a resolução já implementada para o marcador `#{series_ref_skill_desc:UIText_SeriesSkillDescFormat,151129,2}` em `151102` sem vazamento de markup.
 3. Preencher 100% das 45 tags (zero `unreviewed`) nos 5 personagens: promover `1402`, `1405`, `1015` e `1302` para `audited_full_e0_e6`; para `1511` Aeon ★ Aha, auditar tags + suporte E0–E6 e manter dano pessoal como Carry em `partial` (`elation_formula_pending`, fail-closed) sem aplicar Bônus de Dano% em Dano de Euforia.
 4. Preservar os 12 cenários golden e todas as travas da Fase 3.1, Nível 0 e Lote 01; não expandir cones/relíquias/outros personagens fora do Lote 02.
 5. Adicionar `scripts/lote02-tests.mjs` integrado ao `scripts/verify-1to1.mjs`, regenerar catálogo/manifesto/PWA e provar saída verde de `build-catalog.mjs --check`, `verify-1to1.mjs` e `level0-tests.mjs`.

@@ -1,6 +1,6 @@
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=32';
-import { loadCatalog } from './catalog-resolver.js?v=32';
-import { escapeHtml, highlightGameText } from './text-format.js?v=32';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=33';
+import { loadCatalog } from './catalog-resolver.js?v=33';
+import { escapeHtml, highlightGameText } from './text-format.js?v=33';
 
 
 function normalizeText(str = '') {

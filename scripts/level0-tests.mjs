@@ -1,3 +1,7 @@
+import { readFile } from 'node:fs/promises';
+import { findings, verifyFindings } from './section-zero.mjs';
+import { resolveKit, resolveRankText } from '../js/kit-resolver.js';
+import { EXPECTED_E } from './goldens.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -53,7 +57,13 @@ export async function level0Tests(catalog) {
   assert.equal(result.sources.ranks,624);
   assert.deepEqual(new Set(result.matches.map(m=>m.tag)),new Set(TAGS));
   for(const m of result.matches) assert(m.axis && m.characters+m.cones+m.sets>0,m.label);
-  for(const [kind,partial,remaining] of [['characters',33,61],['cones',28,144],['sets',20,44]]) {
+  const approved=new Set(); // Incluir apenas após aceite individual E0–E6 e revisão de tags.
+  for(const id of Object.keys(catalog.rules.characters)) {
+    const status=approved.has(id)?'audited_full_e0_e6':id in EXPECTED_E?'phase3_partial':'catalog_only';
+    if(approved.has(id)) assert.equal(EXPECTED_E[id],6);
+    assert.equal(result.entities['characters:'+id].auditStatus,status,id);
+  }
+  for(const [kind,partial,remaining] of [['cones',28,144],['sets',20,44]]) {
     const rows=Object.entries(result.entities).filter(([k])=>k.startsWith(kind+':')).map(([,v])=>v);
     assert.equal(rows.filter(r=>r.auditStatus==='phase3_partial').length,partial);
     assert.equal(rows.filter(r=>r.auditStatus==='catalog_only').length,remaining);
@@ -71,7 +81,7 @@ export async function level0Tests(catalog) {
   assert.equal(new Set(index.flat()).size,94);
   const list=cli('export-batch','--list');
   assert.equal(list.trim().split('\n').length,19);
-  assert.equal(list.match(/phase3_partial/g).length,33);
+  assert.equal((list.match(/phase3_partial/g)??[]).length,Object.keys(EXPECTED_E).length-approved.size);
   const first=cli('export-batch','--batch','1');
   assert(first.startsWith('# '+HEADING));
   assert.match(first,/131308/);
@@ -80,7 +90,7 @@ export async function level0Tests(catalog) {
   for(const ids of index) {
     const out=markdown(catalog,report,ids,'QA');
     assert.equal(out.split('#### Rastros principais').length-1,out.split('### Kit ').length-1);
-    assert.doesNotMatch(out,/<(?:color|unbreak)|#\d+\[|undefined|NaN/);
+    assert.doesNotMatch(out,/<(?:color|unbreak)|#\{|#\d+\[|undefined|NaN/);
     assert.equal(out.match(/#### Rastros principais/g).length,out.match(/- E6 \[/g).length);
     for(const id of ids) assert(out.includes('['+id+']'));
   }
@@ -93,6 +103,69 @@ export async function level0Tests(catalog) {
     assert.equal(item?.level,level,code+' • '+JSON.stringify(r.synergies));
     return item;
   };
+  {
+    const total=verifyFindings(report);
+    assert.throws(()=>verifyFindings(report,findings.slice(1)));
+    assert.throws(()=>verifyFindings(report,[...findings,findings[0]]));
+    const readDoc=name=>readFile(new URL('../docs/lotes/'+name+'.md',import.meta.url),'utf8');
+    const panel=await readDoc('INDICE-AUDITORIA-LOTES');
+    const groups=panel.split('\n').filter(l=>/^\| \*\*\d\d\*\* \|/.test(l));
+    assert.deepEqual(groups.map((l,i)=>{
+      assert.equal(+l.slice(4,6),i+1);
+      return [...l.split('|')[2].matchAll(/\[(\d{4})\]/g)].map(m=>m[1]);
+    }),index,'IDs ou ordem divergentes no índice de lotes');
+    const zero=await readDoc('SECAO-0-VERIFICACAO');
+    for(const entry of findings) for(const id of entry.ids) assert(zero.includes(id),id);
+    for(const n of ['01','02','03']) {
+      const doc=await readDoc('Lote-'+n+'-especificacao');
+      assert(doc.startsWith('# '+HEADING) && doc.includes('SECAO-0-VERIFICACAO.md'));
+      if(n==='01') {
+        const values=catalog.raw.character_skills['140103'].params;
+        const label='+'+values[9][3]*100+'%/'+values[11][3]*100+'% ATQ pessoal na Suprema';
+        const row=doc.split('\n').find(l=>l.includes(label));
+        assert(row && row.includes('buffsAtk: false') && row.includes('buffsDamage: false') && row.includes('buffsCrit: true'));
+      }
+    }
+    const raw=catalog.raw, rank=raw.character_ranks['151102'];
+    const e2=resolveKit(catalog,'1511',2).ranks[1].desc;
+    assert.match(e2,/10%[\s\S]+20%[\s\S]+60%/);
+    assert(rank.desc.includes('#{'));
+    assert.throws(()=>resolveRankText({...rank,desc:rank.desc.replace(',2}',',1}')},raw.character_skills));
+    assert.throws(()=>resolveRankText(rank,{}));
+    for(const mechanics of [{},Object.fromEntries(TAGS.map(k=>[k,false]))])
+      assert.throws(()=>validateMechanics({...sample,mechanics,auditStatus:'audited_full_e0_e6'}));
+    const ach=slot('1308',{attackType:'ult'});
+    for(const enemy of [{res:'abc'},{res:Infinity},{level:-100},{level:0},{broken:'false'}]) {
+      const x=evaluateTeam({catalog,team:{...team(ach),enemy}});
+      assert(x.blocked && x.state==='invalid' && x.comparisonKey===null);
+    }
+    for(const atk of [-2000,0,1e308]) assert.equal(run({...ach,stats:{atk}},'1106').state,'invalid');
+    const ex=run({...ach,exProc:true,exEidolon:true},'1106');
+    assert(!ex.blocked && ex.carry.soloLayers.effectiveIndex===null);
+    for(const [weaknesses,foes,bonus,index] of [[4,1,0,2417],[5,1,30,3094],[5,2,30,3506],[7,5,30,4982]]) {
+      const c=run(slot('1405',{attackType:'skill',weaknesses,foes})).carry;
+      assert.equal(c.combat.dmgBonus,bonus);
+      assert.equal(c.attack.dmgBonus,foes*20);
+      assert.equal(c.layers.effectiveIndex,index);
+    }
+    assert.equal(run(slot('1405',{foes:0})).state,'invalid');
+    assert(!find(run('1404','1401'),'speed'));
+    for(const [id,patch,code,threshold] of [
+      ['1401',{teamSpdAura:true},'speed',4],['1001',{providesSecondaryHeal:true},'march_heal',6],
+      ['1224',{followUp:true},'march_follow',2],['1321',{grantsAllyEnergy:true},'zero_energy',7],
+      ...['1401','1224','1402'].map(id=>[id,{actionAdvance100:true},'advance',7])
+    ]) {
+      const r=catalog.rules.characters[id], saved=r.mechanics;
+      try {
+        r.mechanics={...saved,...patch};
+        for(let eidolon=0;eidolon<=6;eidolon++) {
+          const x=run(ach,slot(id,{eidolon}));
+          assert.equal(x.synergies.some(m=>m.code===code && m.sourceId===id),eidolon>=threshold,id+' E'+eidolon+' '+code);
+        }
+      } finally { r.mechanics=saved; }
+    }
+    console.log('OK Seção 0 •',total,'pares campo/ID, 19 lotes, E2, EX, Anaxa, perfis, entradas e condições');
+  }
   const sunday=slot('1313',{eidolon:1});
   const bond=run('1404','1414',sunday);
   assert(!bond.blocked);

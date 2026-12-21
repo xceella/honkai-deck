@@ -5,6 +5,7 @@ import { EX_MATERIAL } from '../js/engine-contract.js';
 import { EX_REVIEW, exOrigin } from '../js/ex-review.js';
 import { cleanGameMarkup, formatParameterizedDesc } from '../js/text-format.js';
 import { mechanicsOf } from '../js/mechanics-schema.js';
+import { findings } from './section-zero.mjs';
 import { HEADING, variants } from './missing-data.mjs';
 import { localCatalog, readJSON, scan } from './scan-mechanics.mjs';
 
@@ -34,6 +35,10 @@ function missingFor(report,record,appendix) {
       if(found.length) notes.push('- '+group+' • '+key+' • '+found.join(', '));
     }
   }
+  for(const row of findings) {
+    const ids=row.ids.filter(id=>relevant.has(id));
+    if(ids.length) notes.push('- ['+row.field+' • '+ids.join(', ')+']('+row.url+') — '+row.result);
+  }
   for(const [item,rule] of [[id,record.rule],[cone?.id,record.coneRule]]) {
     if(!item) continue;
     const pending=mechanicsOf(rule).unreviewed;
@@ -53,7 +58,7 @@ export function markdown(catalog,report,ids,title) {
       cone:catalog.conesMap.get(coneId),coneRule:catalog.rules.cones[coneId]};
   });
   const appendix=[];
-  const output=['# '+HEADING,'','Um traço no texto marca parâmetro ausente. As listas estruturais identificam os nós de vínculo ou propriedade.',''];
+  const output=['# '+HEADING,'','O revisor confere os links e documenta divergências. Uma extração PT não substitui uma captura do cliente.','','Um traço no texto marca parâmetro ausente. As listas estruturais identificam os nós de vínculo ou propriedade.',''];
   for(const record of records) output.push('## ['+record.id+'] '+record.char.displayName,'',...missingFor(report,record,appendix),'');
   output.push('# '+title,'','StarRailRes PT • '+report.revision+' • v'+catalog.manifest.release,'');
   const {entities}=scan(catalog);

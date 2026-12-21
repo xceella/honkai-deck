@@ -44,6 +44,8 @@ export function detectFields(t,gaps,structural) {
 export function inventory(catalog,raw) {
   const t=catalog.raw, gaps={}, structural={}, local={}, pendingTags={};
   detectFields(t,gaps,structural);
+  for(const r of Object.values(raw.character_ranks)) if(r.desc?.includes('#{'))
+    add(gaps,'character_ranks.referênciaExterna',r.id);
   for(const [id,node] of Object.entries(raw.character_skill_trees)) {
     const projected=t.character_skill_trees[id];
     const main=/^Point0[678]$/.test(node.anchor);
@@ -72,7 +74,7 @@ export function inventory(catalog,raw) {
   }
   for(const [id,material] of Object.entries(EX_MATERIAL)) {
     if(!t.items[material]) add(gaps,'items.materialEX',material);
-    if(!Object.values(t.character_ranks).some(r=>r.is_ex && r.avatar_id===id)) add(gaps,'character_ranks.semTabelaEX',id);
+    if(!Object.values(raw.character_ranks).some(r=>r.is_ex && r.avatar_id===id)) add(gaps,'character_ranks.semTabelaEX',id);
     const review=EX_REVIEW.effects[id];
     exOrigin(review);
     if(review.sourceType!=='in_game_verified' || empty(review.text)) add(local,'EX.semTranscriçãoDoJogo',id);

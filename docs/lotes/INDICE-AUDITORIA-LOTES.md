@@ -1,6 +1,8 @@
 # 0. DADOS FALTANTES PARA CONFERÊNCIA DO USUÁRIO
 
-Este documento centraliza tudo o que já foi auditado no projeto **honkai-deck** até o **Nível 0 (`eae0445`)** e acompanha o progresso definitivo do pente-fino em **19 lotes de 5 personagens (A–Z)**, além das etapas posteriores de Cones de Luz e Relíquias/Ornamentos.
+> **Saneamento v33 · 21/12/2026** — A [conferência da Seção 0](SECAO-0-VERIFICACAO.md) prevalece sobre hipóteses anteriores. Cabe ao revisor conferir as fontes. As especificações dos três lotes continuam em revisão e não autorizam promoção automática.
+
+Este documento centraliza tudo o que já foi auditado no projeto **honkai-deck** até o **Nível 0 (`eae0445`)** e acompanha o progresso definitivo do pente-fino em **19 lotes, 18 de 5 e o último de 4 personagens (A–Z)**, além das etapas posteriores de Cones de Luz e Relíquias/Ornamentos.
 
 > **AVISO DE REVISÃO OBRIGATÓRIA (HANDOFF):** Os Lotes 01, 02 e 03 nesta branch contêm desvios de padronização, erros cometidos durante a auditoria e pontos não validados contra o código-fonte real da branch `feat/level0-tags-synergy-foundation`. Consulte a **Seção 6 (Registro de Erros, Desvios Abertos, Consulta Externa e Checklist de Revisão Independente)** antes de aproveitar qualquer especificação ou seguir para o Lote 04. **O revisor está explicitamente autorizado e instruído a consultar links e fontes externas (Seção 6.4)** sempre que houver dados faltantes ou ambiguidades de tradução/mecânica nos lotes.
 
@@ -10,14 +12,14 @@ Nenhuma lacuna abaixo recebeu valor presumido para liberar cálculo. Toda nova l
 |---|---|---|---|
 | `items.json` e `character_ranks.json` | Materiais EX `131204`, `131213`, `131308` sem `desc` e sem tabela numérica EX | Vetores confirmados em `TurnBasedGameData@2528556` e textos mecânicos conferidos via Prydwen/Game8 (ver seção 0.1). Seguem como `external_summary` até eventual conferência in-game PT-BR (`in_game_verified`). | Lotes 1 (`1308` — revisar), 6 (`1213`) e 11 (`1204`) |
 | `character_ranks.json` (`151102`) e `character_skills.json` (`151129`) | **Aeon ★ Aha:** `151129` sem nó em `level_up_skills` (2 linhas) + vazamento de template `#{series_ref_skill_desc:UIText_SeriesSkillDescFormat,151129,2}` no E2 + Passiva Global (Prydwen) ausente no export + fórmula de `Dano de Euforia` pendente no motor | Resolvido via Prydwen: Linha 1 = E0–E1 (`+12% CRIT`, `30% Ignorar DEF`) e Linha 2 = E2+ (`+20% CRIT`, `60% Ignorar DEF`). `Elation DMG` não usa `DMG Boost`; dano pessoal mantido `partial` (*fail-closed*) até fórmula de Euforia. | Lote 2 (`1511` — revisar) |
-| `character_skills.json` (`101502`) | **Archer:** texto PT-BR de *Caladbolg II* não informa custo de **2 SP por uso** | Confirmado ao vivo no Prydwen (`2 SP/Perícia`); registrado no motor de SP e avisos sem alterar texto oficial. | Lote 2 (`1015` — revisar) |
-| `character_skills.json` (`100802`) | **Arlan:** texto PT-BR de *Quebra-Grilhões* não explicita custo de **0 SP por uso** | Confirmado via Prydwen (`0 SP/Perícia`); registrado no motor de SP e avisos sem alterar texto oficial. | Lote 3 (`1008` — revisar) |
+| `character_skills.json` (`101502`) | **Archer:** texto PT-BR de *Caladbolg II* não informa custo de **2 SP por uso** | Confirmado ao vivo no Prydwen (`2 SP/Perícia`); requisito para o futuro motor de SP e avisos sem alterar texto oficial. | Lote 2 (`1015` — revisar) |
+| `character_skills.json` (`100802`) | **Arlan:** texto PT-BR de *Quebra-Grilhões* não explicita custo de **0 SP por uso** | Confirmado via Prydwen (`0 SP/Perícia`); requisito para o futuro motor de SP e avisos sem alterar texto oficial. | Lote 3 (`1008` — revisar) |
 | `character_skills.json` (`151329`, `151321`) | **Aventurine - Veraneio:** `151329` sem nó em `level_up_skills` (2 linhas) + erro de espaçamento `de21%`/`de22,05%`/`de23,1%` em `151321` + fórmula de `Dano de Euforia` pendente | Resolvido e revisado: Linha 1 = Ascensão Nv. 1 (`Aha E0–E1`, `+15% VEL`), Linha 2 = Ascensão Nv. 2 (`Aha E2+`, `+25% VEL`), mantendo **ambos** os ramos de `1513102` ativos com `Aeon ★ Aha` sendo único aliado da Euforia. Dano pessoal mantido `partial` (*fail-closed*). | Lote 3 (`1513` — revisar) |
 | `characters.json` (`1504`) | **Ashveil:** leve divergência de base Nv. 80 entre `StarRailRes` (`853,776/776,16/388,08`) e card do Prydwen (`852/771/382`) | Mantido `StarRailRes` `03907e7` como fonte oficial 1:1 para os atributos-base do app. | Lote 3 (`1504` — revisar) |
 | `character_skills.json` (`1140710`, `1140711`) | Sopro de Chama Negra da Castorice pede `#5[i]%` com apenas 1 coluna na linha | Limiar confirmado via Prydwen/Game8: **25% dos PV máximos do Dragão** (reduz PV a 1 e dispara *Asas que Varrem as Ruínas*). | Lote 4 (`1407`) |
 | `characters.json` (`1407`) | `max_sp` nulo na Castorice | Tratado estruturalmente como `energyModel: "zero_counter"` (Energia 0). | Lote 4 (`1407`) |
-| `character_skills.json` | 7 habilidades sem `desc` (`131714`–`131717` também sem `name`; `150110`, `150709`, `150909`) | Conferir nos respectivos lotes (as 4 da Rappa são sub-habilidades internas). | Lotes 9 (`1509`), 13 (`1507`), 15 (`1317`) e 17 (`1501`) |
-| `character_skill_trees.json` | 11 habilidades multi-linha sem nó direto em `level_up_skills` (`150110`, `150129`, `150229`, `150329`, `150529`, `150629`, `150909`, `151129`, `151329`, `800929`, `801029`) | `151129` (Lote 2) e `151329` (Lote 3) resolvidos como Ascensão da Euforia Nv. 1 (`Aha E0–E1`) vs Nv. 2 (`Aha E2+`); demais `*29` seguem o mesmo padrão e serão conferidas em cada lote. | Lotes 2–3 (revisar), 6, 7, 9, 12, 14, 17 e 19 |
+| `character_skills.json` | 7 habilidades sem `desc` (`131714`–`131717` também sem `name`; `150110`, `150709`, `150909`) | As sete têm `HideInUI=true` em todos os 95 níveis consultados. Não duplicar ações. | Lotes 9 (`1509`), 13 (`1507`), 15 (`1317`) e 17 (`1501`) |
+| `character_skill_trees.json` | 11 habilidades multi-linha sem nó direto em `level_up_skills` (`150110`, `150129`, `150229`, `150329`, `150529`, `150629`, `150909`, `151129`, `151329`, `800929`, `801029`) | `151129` (Lote 2) e `151329` (Lote 3) resolvidos como Ascensão da Euforia Nv. 1 (`Aha E0–E1`) vs Nv. 2 (`Aha E2+`); para os demais IDs, ver a tabela por linha na Seção 0. Não inferir o nível por sufixo. | Lotes 2–3 (revisar), 6, 7, 9, 12, 14, 17 e 19 |
 | `signature_cones.json` | 28 personagens sem vínculo local de assinatura (4★ e 5 caminhos da Desbravadora) | Esperado (sem cone 5★ exclusivo); nenhum vínculo inferido. | — |
 
 ### 0.1. Conferência consolidada dos 3 Eidolons EX e Castorice (Prydwen / Game8 + `TurnBasedGameData@2528556`)
@@ -26,8 +28,8 @@ Os Eidolons EX são **habilidades/bônus extras e independentes de E0–E6** (`e
 
 | Titular | Nome EX (EN) | Vetor (`TurnBasedGameData@2528556`) | Resumo mecânico conferido | Observação de auditoria |
 |---|---|---|---|---|
-| **[1308] Acheron** (`131308`) | *A Glance Through Rime to Bone* | `3 · 1 · 1 · 0,8` | Quando aliado ataca inimigo com Nó Rubro, Acheron lança Ataque Extra (1× por turno da Acheron): 300% ATQ em área + 6 acertos aleatórios de 80% ATQ, +1 Sonho Cortado e +1 Nó Rubro no alvo com mais acúmulos. Conta como Dano de Suprema e ativa *O Abismo*. | Coberto em `action_estimate` (`300% ATQ` + *O Abismo*, excluindo 6 ricochetes), exigindo aliado. Incluído no **Lote 01** (pendente de revisão independente). |
-| **[1213] Dan Heng • Embebidor Lunae** (`131213`) | *Moonset Stills the Deep* | `5 · 5 · 1 · 2,4 · 1 · 3` | Aumenta o teto de Escama Sacrossanta em +1. A cada 5 Pontos de Perícia consumidos por aliados, lança Ataque Extra que aumenta seu Dano em +240% por 3 turnos, causa 500% ATQ Imaginário em área (conta como Dano de Ataque Básico) e ganha +1 Escama Sacrossanta. | **Correção registrada:** trata-se de 1 golpe em área de `500% ATQ` contando como Ataque Básico (corrigindo o resumo anterior de "6 golpes adicionais"). Aplicar no **Lote 6**. |
+| **[1308] Acheron** (`131308`) | *A Glance Through Rime to Bone* | `3 · 1 · 1 · 0,8` | Quando aliado ataca inimigo com Nó Rubro, Acheron lança Ataque Extra (1× por turno da Acheron): 300% ATQ em área + 6 acertos aleatórios de 80% ATQ, +1 Sonho Retalhado e +1 Nó Rubro no alvo com mais acúmulos. Conta como Dano de Suprema e ativa *O Abismo*. | Coberto em `action_estimate` (`300% ATQ` + *O Abismo*, excluindo 6 ricochetes), exigindo aliado. Incluído no **Lote 01** (pendente de revisão independente). |
+| **[1213] Dan Heng • Embebidor Lunae** (`131213`) | *Moonset Stills the Deep* | `5 · 5 · 1 · 2,4 · 1 · 3` | Aumenta o teto de Squama Sacrosancta em +1. A cada 5 Pontos de Perícia consumidos por aliados, lança Ataque Extra que aumenta seu Dano em +240% por 3 turnos, causa 500% ATQ Imaginário em área (conta como Dano de Ataque Básico) e ganha +1 Squama Sacrosancta. | Um Ataque Extra de **6 acertos**, total de **500% do ATQ por alvo**. Conferido em TextMapPT e Prydwen para o Lote 06. |
 | **[1204] Jing Yuan** (`131204`) | *One Quiet Cup of Thunder* | `1 · 2,4 · 6 · 12 · 4 · 20` | Teto de acertos do Senhor dos Raios +20; ao atingir o teto, age imediatamente. No início do combate e após cada 1 ação do Senhor dos Raios, aprimora-o concedendo +240% de Dano a Jing Yuan e +6/+12 acertos extras em Perícia/Suprema por 4 turnos. | Janela de `+240%` Dano entra no cenário explícito; ação imediata e acertos extras ficam em `dynamic`. Fechamento final no **Lote 11**. |
 | **[1407] Castorice** (`1140710`, `1140711`) | *Sopro de Chama Negra* | Coluna `#5` = `25%` | Quando os PV atuais do Dragão estão em `<= 25%` dos PV máximos, ativar o Sopro reduz os PV dele a 1 e dispara o efeito do Talento *Asas que Varrem as Ruínas*. | Registra limiar de `25%` sem inventar coluna no JSON oficial. Fechamento final no **Lote 4**. |
 
@@ -37,7 +39,7 @@ Os Eidolons EX são **habilidades/bônus extras e independentes de E0–E6** (`e
 
 - **Repositório:** `xceella/honkai-deck`
 - **Fonte canônica pinada:** `Mar-7th/StarRailRes` (`index_new/pt/`) no commit `03907e798b46f9eb109a1f882055cdf49ce3d374`
-- **Catálogo auditado em identidade 1:1:** 94 personagens selecionáveis (99 na fonte), 172 Cones de Luz, 64 conjuntos de Relíquias/Ornamentos, 66 pares de cones assinatura (0 divergências de Caminho), 10 variantes Novaflare + 60 ranks fortalecidos, 3 materiais EX, 1.982 ícones verificados e 0 vazamentos de markup em 13.360 textos.
+- **Catálogo auditado em identidade 1:1:** 94 personagens selecionáveis (99 na fonte), 172 Cones de Luz, 64 conjuntos de Relíquias/Ornamentos, 66 pares de cones assinatura (0 divergências de Caminho), 10 variantes Novaflare + 60 ranks fortalecidos, 3 materiais EX, 1.982 ícones verificados e o teste v32 não detectava a referência de 151102, corrigida na v33.
 
 | Etapa | Branch | SHA | PWA | O que foi auditado e validado no CI |
 |---|---|---|---|---|
@@ -47,7 +49,7 @@ Os Eidolons EX são **habilidades/bônus extras e independentes de E0–E6** (`e
 | Fase 3 | `feat/phase3-kits-and-trees` | `d2a1e67` | v30 | `kit-resolver.js` compartilhado Elenco ↔ Bancada (763 resoluções E0–E6), 10 Novaflare + 60 ranks fortalecidos, 33 personagens, conjuntos `119`/`311`/`328` (total 20), `review-lock.json`, 12 golden tests e 120 permutações `preConv`. |
 | Fase 3.1 | `feat/phase3.1-semantic-integrity` | `aa4d64e` | v31 | Fechamento de `A01`–`A09` + gatilho EX Acheron: `action-contract.js`, Castorice 2 parcelas (`19.987 → 21.664`), separação `normalized_100` vs `action_estimate`, consistência de estados de Robin Summeretto, bloqueio de duplicatas/5º slot, `vs. solo` justo (`0%`), unicidade `level_up_skills` (2.400 níveis independentes), desacoplamento de `RANGE` e classificação `A09`. |
 | Nível 0 | `feat/level0-tags-synergy-foundation` | `eae0445` | v32 | `mechanics-schema.js` (45 tags em 8 eixos), `synergy-rules.js` (3 grupos na Bancada: `synergy`, `dynamic`, `conflict`), `scan-mechanics.mjs`, `export-batch.mjs` (19 lotes), `missing-report.json` e `check-ex-source.mjs`. |
-| Documentação de lotes | `docs/auditoria-lotes` | atual | — | Branch dedicada para salvar este índice e as especificações `docs/lotes/Lote-XX-especificacao.md`. |
+| Documentação de lotes | `docs/auditoria-lotes` | `23987f7` | — | Branch dedicada para salvar este índice e as especificações `docs/lotes/Lote-XX-especificacao.md`. |
 
 ---
 
@@ -94,7 +96,7 @@ Os itens abaixo já possuem regras funcionando na Bancada (passaram nas Fases 1�
   7. Território, Zona e Campo (`exclusiveTerritory`, `deploysZoneOrField`, `fieldTicksOnOwnTurn`)
   8. Composição e Pontos de Perícia (`pathRequirement`, `chrysosHeir`, `frequentDebuffer`, `heavySpConsumer`, `spGenerator`, `enablesSuperBreak`, `dotApplier`, `dotDetonator`)
 - **3 Níveis de Aviso na Bancada (`js/synergy-rules.js`):** `synergy` (por que ativou/não ativou), `dynamic` (dinâmicas fora do índice estático) e `conflict` (antissinergias como Escudo × Perda de PV, Energia × Energia Zero, Território exclusivo, ATQ × PV, VEL × Poetisa/build lenta e gargalo de SP).
-- **Entrega de cada lote:** especificação salva em `docs/lotes/Lote-XX-especificacao.md` nesta branch (`docs/auditoria-lotes`) para execução local no Antigravity/Codex e validação obrigatória com `node scripts/build-catalog.mjs --check`, `node scripts/verify-1to1.mjs` e `node scripts/level0-tests.mjs`.
+- **Entrega de cada lote:** especificação salva em `docs/lotes/Lote-XX-especificacao.md` na branch de revisão aprovada para execução local no Antigravity/Codex e validação obrigatória com `node scripts/build-catalog.mjs --check`, `node scripts/verify-1to1.mjs` e `node scripts/level0-tests.mjs`.
 
 ---
 
@@ -106,12 +108,12 @@ Legenda de estado atual no motor: **P** = `phase3_partial` · **C** = `catalog_o
 
 | Lote | Personagens (5 por lote; Lote 19 com 4) | Itens especiais / pendências | Status da Auditoria | Especificação |
 |---:|---|---|---|---|
-| **01** | `[1001]` 7 de Março C · `[1224]` 7 de Março C · `[1321]` A Dália **P** · `[1401]` A Herta **P** · `[1308]` Acheron **P** | EX da Acheron (`131308`) · **Desvio aberto em `1401` + 3 gates ausentes (Seção 6.1)** | ⚠️ Com desvio aberto — requer revisão | [`Lote-01-especificacao.md`](Lote-01-especificacao.md) |
+| **01** | `[1001]` 7 de Março C · `[1224]` 7 de Março C · `[1321]` A Dália **P** · `[1401]` A Herta **P** · `[1308]` Acheron **P** | EX da Acheron (`131308`) · Tags pessoais corrigidas e condições em teste (Seção 6.1) | ⚠️ Revisão de implementação pendente | [`Lote-01-especificacao.md`](Lote-01-especificacao.md) |
 | **02** | `[1511]` Aeon ★ Aha C · `[1402]` Aglaea **P** · `[1405]` Anaxa **P** · `[1015]` Archer C · `[1302]` Argenti C | `151129`/E2 markup · `Elation DMG` fail-closed · Archer `2 SP` · **Sem 2ª revisão independente** | ⚠️ Requer revisão independente | [`Lote-02-especificacao.md`](Lote-02-especificacao.md) |
 | **03** | `[1008]` Arlan C · `[1504]` Ashveil C · `[1009]` Asta C · `[1304]` Aventurine C · `[1513]` Aventurine - Veraneio C | `151329` mantém ambos ramos · Arlan `0 SP`/Escudo positivo · E6 `1304` *teammates* · **Revisado 2× após erros (Seção 6.2)** | ⚠️ Revisado após erros — validar | [`Lote-03-especificacao.md`](Lote-03-especificacao.md) |
 | **04** | `[1211]` Bailu C · `[1205]` Blade C · `[1315]` Boothill C · `[1101]` Bronya **P** · `[1407]` Castorice **P** | Novaflare (`1205`) · Castorice `#5` (`25%`) e `max_sp` nulo | ⏳ Pendente | `Lote-04-especificacao.md` |
 | **05** | `[1412]` Cerydra **P** · `[1406]` Cipher **P** · `[1307]` Cisne Negro **P** · `[1107]` Clara C · `[1415]` Cyrene **P** | Novaflare (`1307`) · Odes/Energia 0 (`1415`) | ⏳ Pendente | `Lote-05-especificacao.md` |
-| **06** | `[1002]` Dan Heng C · `[1213]` Dan Heng - Embebidor Lunae C · `[1414]` Dan Heng - Permansor Terrae **P** · `[8002]` Desbravadora (Destruição) C · `[8010]` Desbravadora (Euforia) C | EX Dan Heng IL (`131213`, correção 500% área) · `801029` sem nó | ⏳ Pendente | `Lote-06-especificacao.md` |
+| **06** | `[1002]` Dan Heng C · `[1213]` Dan Heng - Embebidor Lunae C · `[1414]` Dan Heng - Permansor Terrae **P** · `[8002]` Desbravadora (Destruição) C · `[8010]` Desbravadora (Euforia) C | EX Dan Heng IL (`131213`, 6 acertos, total de 500% por alvo) · `801029` sem nó | ⏳ Pendente | `Lote-06-especificacao.md` |
 | **07** | `[8006]` Desbravadora (Harmonia) C · `[8004]` Desbravadora (Preservação) C · `[8008]` Desbravadora (Recordação) **P** · `[1305]` Dr. Ratio C · `[1505]` Evanescia C | `150529` sem nó · Mem compartilhada (`8008`) | ⏳ Pendente | `Lote-07-especificacao.md` |
 | **08** | `[1220]` Feixiao C · `[1208]` Fu Xuan **P** · `[1225]` Fugue **P** · `[1301]` Gallagher C · `[1104]` Gepard C | Energia 0 (`1220`) · Escudo (`1104`) | ⏳ Pendente | `Lote-08-especificacao.md` |
 | **09** | `[1509]` Gilgamesh C · `[1210]` Guinaifen C · `[1215]` Hanya C · `[1013]` Herta C · `[1003]` Himeko C | `150909` sem desc e sem nó | ⏳ Pendente | `Lote-09-especificacao.md` |
@@ -141,27 +143,12 @@ Legenda de estado atual no motor: **P** = `phase3_partial` · **C** = `catalog_o
 
 Esta seção documenta explicitamente as falhas cometidas pelo auditor anterior (Gemini) durante a redação dos Lotes 01–03 e as regras de verificação externa, para que o próximo revisor (GPT/Codex) consiga auditar e corrigir tudo sem herdar erros silenciosos.
 
-### 6.1. Desvios ainda ABERTOS (não corrigidos nos arquivos de especificação)
+### 6.1. Situação após a conferência v33
 
-1. **`docs/lotes/Lote-01-especificacao.md` — Semântica incoerente em `[1401]` A Herta:**
-   - O arquivo ainda marca `buffsAtk: true` *(+80%/88% ATQ pessoal na Suprema)* e `buffsDamage: true` *(+50% Dano de Gelo pessoal na Perícia Aprimorada)*.
-   - Em todos os outros 14 personagens (Lotes 01–03), `buffsAtk`, `buffsHp`, `buffsCrit`, `buffsDamage` e `buffsEffectHitRate` foram usados exclusivamente para **buffs que afetam aliados/equipe**.
-   - **Impacto:** `buffsAtk: true` em `[1401]` pode disparar falso alerta de conflito **ATQ × PV** no `synergy-rules.js`.
-   - **Ação para o revisor:** alterar para `buffsAtk: false` e `buffsDamage: false` (mantendo `buffsCrit: true` pelos `+80% Dano CRIT` de equipe), após confirmar a convenção definitiva em `js/mechanics-schema.js`.
-
-2. **`docs/lotes/Lote-01-especificacao.md` — 3 gates condicionais faltando em `synergy-rules.js`:**
-   - `[1401]` A Herta (`teamSpdAura: true`): falta gate explícito `eidolon >= 4` + restrição a aliados da Erudição para não disparar falso alerta de VEL em E0–E3.
-   - `[1224]` 7 de Março (Caça) (`followUp: true`): travado em `action-contract.js`, mas falta gate `eidolon >= 2` em `synergy-rules.js` para não ativar sinergias de Ataque Extra em E0–E1.
-   - `[1001]` 7 de Março (Preservação) (`providesSecondaryHeal: true`): falta gate `eidolon >= 6` em `synergy-rules.js` para não sinalizar cura secundária em E0–E5.
-
-3. **Código-fonte real da branch `feat/level0-tags-synergy-foundation` NÃO lido na íntegra durante a redação dos Lotes 01–03:**
-   - Durante a auditoria via GitHub MCP, as consultas a `js/mechanics-schema.js`, `js/action-contract.js` e `js/synergy-rules.js` retornaram apenas metadados/SHA sem o corpo do código.
-   - **Impacto:** os valores de enum propostos nas especificações (como `primaryScaling: "elation"`, formato exato de `actionProfile`, `pathRequirement`, `countsAsFollowUp`, `auditStatus` e nomes de regras em `synergy-rules.js`) **não foram verificados diretamente contra os contratos de código atuais**.
-   - **Ação para o revisor:** abrir e conferir os 3 arquivos reais na branch `feat/level0-tags-synergy-foundation` antes de aceitar qualquer tag ou contrato dos Lotes 01–03.
-
-4. **`docs/lotes/Lote-02-especificacao.md` sem segunda passada independente:**
-   - O Lote 02 (`1511` Aeon ★ Aha, `1402` Aglaea, `1405` Anaxa, `1015` Archer, `1302` Argenti) foi salvo em passada única e não passou pelo mesmo pente-fino posterior aplicado ao Lote 03.
-   - **Ação para o revisor:** conferir integralmente contra `Lote-02.md` (especialmente gates condicionais de Eidolons/composição, `151129`, custos de SP e escopo `normalized_100` vs. `action_estimate`).
+- Os bônus pessoais de A Herta não marcam `buffsAtk` nem `buffsDamage` para aliados. A condição de Dano CRIT de equipe permanece.
+- O teste simula a ativação de tags futuras para conferir VEL da Erudição a partir do E4, Ataque Extra da Caça no E2 e cura da Preservação no E6. Isso ainda não implementa as ações dos lotes.
+- Os contratos reais foram lidos. A escala `elation` já existe. As fórmulas e flags propostas continuam sujeitas a testes independentes. O E6 de Aventurine e o limite do rastro de Veraneio estão reabertos.
+- As notas abaixo descrevem o histórico de revisão. A Seção 0 atual determina as pendências.
 
 ### 6.2. Histórico de erros cometidos no Lote 03 (corrigidos até o commit `65eb6b4`, mas exigem validação independente)
 
@@ -169,8 +156,8 @@ O Lote 03 precisou de **duas revisões adicionais** após ser salvo inicialmente
 
 | Personagem | Erros cometidos nas versões anteriores (`8d0c149` / `2c522ac`) | Estado atual em `65eb6b4` (para validar) |
 |---|---|---|
-| **`[1513]` Aventurine - Veraneio** | (1) Interpretou `151329` como excludente ao ramo multi-Euforia de `1513102`, ignorando `"também entrará em vigor"`. (2) Não colocou trava contra interpretar `"até 6 vezes"` em `1513103` como `6 × 48%` Dano CRIT. (3) Criou ação `followUp` separada em vez de flag. (4) Deixou `teamSpdAura: true` sem gate em `synergy-rules.js`. | Ambos os ramos de `1513102` mantidos ativos na dupla com `Aeon ★ Aha`; trava fixa `+48%` equipe / `+96%` pessoal em `1513103`; flag `countsAsFollowUp: true` em `151320`/`151321`; gate de `teamSpdAura` condicionado a `151329` ativo. |
-| **`[1304]` Aventurine** | (1) Deixou E6 (`130406`) ambíguo quanto a contar a si mesmo. (2) Excluiu erroneamente E4 `+40% DEF` da leitura de *Alavancamento*. (3) Listou multiplicador impossível `192,5%` (`7 × 27,5%` — Talento Nv. 12 só existe no E5, quando E4 já elevou para 10 golpes). (4) Omitiu Técnica `130407` em `dynamic`. | E6 travado em **outros aliados** (*teammates*, `0/50/100/150%`); E4 entra antes de *Alavancamento*; progressão 1-alvo corrigida para `175%` (E0–E3) → `250%` (E4) → `275%` (E5–E6); Técnica `130407` listada em `dynamic`. |
+| **`[1513]` Aventurine - Veraneio** | (1) Interpretou `151329` como excludente ao ramo multi-Euforia de `1513102`, ignorando `"também entrará em vigor"`. (2) Não colocou trava contra interpretar `"até 6 vezes"` em `1513103` como `6 × 48%` Dano CRIT. (3) Criou ação `followUp` separada em vez de flag. (4) Deixou `teamSpdAura: true` sem gate em `synergy-rules.js`. | Ambos os ramos de `1513102` mantidos ativos na dupla com `Aeon ★ Aha`; bônus de equipe de `1513103` depende de ativação, com escopo do limite em aberto; flag `countsAsFollowUp: true` em `151320`/`151321`; gate de `teamSpdAura` condicionado a `151329` ativo. |
+| **`[1304]` Aventurine** | (1) Deixou E6 (`130406`) ambíguo quanto a contar a si mesmo. (2) Excluiu erroneamente E4 `+40% DEF` da leitura de *Alavancamento*. (3) Listou multiplicador impossível `192,5%` (`7 × 27,5%` — Talento Nv. 12 só existe no E5, quando E4 já elevou para 10 golpes). (4) Omitiu Técnica `130407` em `dynamic`. | E6 reaberto por divergência de alvo; E4 entra antes de *Alavancamento*; progressão 1-alvo corrigida para `175%` (E0–E3) → `250%` (E4) → `275%` (E5–E6); Técnica `130407` listada em `dynamic`. |
 | **`[1008]` Arlan** | (1) Erro aritmético ao testar `1% PV` como `72% / 79,2%` em vez de `71,28% / 78,408%`. (2) Omitiu na Seção 0 que o texto PT-BR não explicita custo `0 SP`. (3) Omitiu rastros `1008102` e `1008103` em `dynamic`. (4) Citou Nv. 10 (`160% → 320%`) no E6, ignorando que E6 já inclui E5 (Nv. 12). | Fórmula/testes corrigidos (`71,28% / 78,408%` em `1% PV`); `0 SP` registrado na Seção 0; rastros adicionados em `dynamic`; E6 fixado em `172,8% → 345,6%`. |
 | **`[1504]` Ashveil** | (1) Não distinguiu claramente *Gula* atual (`1504102`, decai na Suprema) vs. *Gula* cumulativa (`150406`, permanente). (2) Não isolou a parcela condicional `+100%/+110%` da Perícia em alvo já *Isca* para `action_estimate`. | Variáveis `gluttonyCurrent` e `gluttonyGained` separadas; parcela condicional da Perícia isolada em `action_estimate` (`200%/220%` base vs. `300%/330%` em alvo já *Isca*). |
 

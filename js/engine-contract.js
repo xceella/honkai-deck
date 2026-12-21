@@ -1,5 +1,6 @@
 // Identidades revisadas do despacho interno. Nunca inferir pelo nome traduzido.
 export const ENGINE = {
+  mar7th: {"id":"1001","expectedName":"7 de Março","tag":"mar7th","expectedPath":"Knight","expectedElement":"Ice","variant":"standard"},
   kafka: {"id":"1005","expectedName":"Kafka","tag":"kafka","expectedPath":"Warlock","expectedElement":"Thunder","variant":"novaflare"},
   silverwolf: {"id":"1006","expectedName":"Loba Prateada","tag":"silverwolf","expectedPath":"Warlock","expectedElement":"Quantum","variant":"novaflare"},
   saber: {"id":"1014","expectedName":"Saber","tag":"saber","expectedPath":"Warrior","expectedElement":"Wind","variant":"standard"},
@@ -13,6 +14,7 @@ export const ENGINE = {
   jiaoqiu: {"id":"1218","expectedName":"Jiaoqiu","tag":"jiaoqiu","expectedPath":"Warlock","expectedElement":"Fire","variant":"standard"},
   scholar: {"id":"122","expectedName":"Uma Erudita Perdida na Erudição","expectedSlotType":"cavern"},
   feixiao: {"id":"1220","expectedName":"Feixiao","tag":"feixiao","expectedPath":"Rogue","expectedElement":"Wind","variant":"standard"},
+  mar7th2: {"id":"1224","expectedName":"7 de Março","tag":"mar7th2","expectedPath":"Rogue","expectedElement":"Imaginary","variant":"standard"},
   fugue: {"id":"1225","expectedName":"Fugue","tag":"fugue","expectedPath":"Warlock","expectedElement":"Fire","variant":"standard"},
   poet: {"id":"124","expectedName":"Poetisa do Colapso Enlutada","expectedSlotType":"cavern"},
   goddess: {"id":"125","expectedName":"Deusa Guerreira do Sol e do Trovão","expectedSlotType":"cavern"},

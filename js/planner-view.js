@@ -1,17 +1,17 @@
-import { GROUPS } from './synergy-rules.js?v=32';
-import { ATTACKS } from './equipment.js?v=32';
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=32';
-import { loadCatalog } from './catalog-resolver.js?v=32';
-import { ID, EX_MATERIAL } from './engine-contract.js?v=32';
-import { LABELS } from './coverage.js?v=32';
-import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=32';
+import { GROUPS } from './synergy-rules.js?v=33';
+import { ATTACKS } from './equipment.js?v=33';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=33';
+import { loadCatalog } from './catalog-resolver.js?v=33';
+import { ID, EX_MATERIAL } from './engine-contract.js?v=33';
+import { LABELS } from './coverage.js?v=33';
+import { cleanGameMarkup, escapeHtml, highlightGameText } from './text-format.js?v=33';
 import {
   createDefaultTeam,
   createEmptySlot,
   createMydeiRealTeam,
   evaluateTeam,
   getSetBonusSummary
-} from './planner-engine.js?v=32';
+} from './planner-engine.js?v=33';
 
 const ELEMENT_CLASS_MAP = {
   Physical: 'hsr-fisico-destaque',
@@ -1191,7 +1191,7 @@ export function createPlannerController({
             <div class="index-badge" data-metric="${c.metric.kind}">
               <span>${c.metric.kind==='normalized_100'?c.metric.label:'Estimativa de golpe'}</span>
               <strong class="hsr-numero ${elCls}">${fmtNum(L.effectiveIndex)}</strong>
-              <small>${teamGainPct>0?'+':''}${teamGainPct.toFixed(0)}% vs. solo</small>
+              <small>${soloL.effectiveIndex==null?'Sem referência solo':(teamGainPct>0?'+':'')+teamGainPct.toFixed(0)+'% vs. solo'}</small>
             </div>
           </div>
 

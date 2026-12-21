@@ -1,7 +1,7 @@
 // O gerador fixa o hash do manifesto. Cada instalação usa um cache por conteúdo.
-const RELEASE = 32;
+const RELEASE = 33;
 const REVISION = '03907e798b46f9eb109a1f882055cdf49ce3d374';
-const MANIFEST_HASH = '08666b60e371c4edbf8f3a345a33fe9d5e13d7795da2de6709fa679b88fcc98e';
+const MANIFEST_HASH = 'd795f3149f798bcb9591b77298da234192f4f332664c587d0e91dc6d661c6faf';
 const CACHE_NAME = 'honkai-deck-v'+RELEASE+'-'+MANIFEST_HASH;
 const assetURL = file => './'+file+(/^(js|css|data)\//.test(file)?'?v='+RELEASE:'');
 

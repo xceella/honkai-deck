@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { resolveKit } from '../js/catalog-resolver.js';
-import { NOVAFLARE, ODE } from '../js/engine-contract.js?v=32';
+import { NOVAFLARE, ODE } from '../js/engine-contract.js?v=33';
 import { lineups, expected, team, slot } from './lineups.mjs';
 import { createHash } from 'node:crypto';
 import { semanticTests } from './semantic-tests.mjs';
-import { ACTIONS } from '../js/action-contract.js?v=32';
+import { ACTIONS } from '../js/action-contract.js?v=33';
 
 // Matriz de aceite revisada, independente dos limites de despacho em produção.
-const EXPECTED_E = {
+export const EXPECTED_E = {
   1404:6,8008:6,1306:6,1303:6,
   1415:5,1403:5,1313:5,
   1408:3,1407:3,1409:3,1412:3,1309:3,1101:3,1308:3,1507:3,
@@ -299,7 +299,7 @@ export function goldens(catalog) {
   close(support('1303',5).combat.dmgBonus-support('1303',4).combat.dmgBonus,3.2);
   close(own('1507',3,{attackType:'follow'}).combat.vuln,54);
   assert.deepEqual(Object.keys(ACTIONS).sort(),Object.keys(EXPECTED_E).sort());
-  assert.equal(Object.keys(EXPECTED_E).length,33);
+  const count=Object.keys(EXPECTED_E).length;
   console.log('OK A08 • incrementos e coeficientes individuais em E1–E6');
   let ranks=0;
   for(const [id,max] of Object.entries(EXPECTED_E)) for(let e=0;e<=6;e++) {
@@ -307,12 +307,12 @@ export function goldens(catalog) {
     assert.equal(x.state,e<=max?'covered':'partial',id+' E'+e);
     if(e<=max) ranks++;
   }
-  assert.equal(ranks,96);
+  assert.equal(ranks,Object.values(EXPECTED_E).reduce((sum,max)=>sum+max+1,0));
   const other=Object.keys(catalog.rules.characters).filter(id=>!(id in EXPECTED_E));
-  assert.equal(other.length,61);
-  for(const id of other) assert.equal(first(slot(id)).state,'partial',id);
-  console.log('OK 61 personagens fora do lote em Parcial • kits legados sem fallback');
-  console.log('OK 33 personagens •',ranks,'faixas individuais em E0–E6 • 231 verificações de cobertura');
+  assert.equal(other.length+count,94);
+  for(const id of other) for(let eidolon=0;eidolon<=6;eidolon++) assert.equal(first(slot(id,{eidolon})).state,'partial',id+' E'+eidolon);
+  console.log('OK',other.length,'personagens fora do lote em Parcial • kits legados sem fallback');
+  console.log('OK',count,'personagens •',ranks,'faixas individuais em E0–E6 •',7*(count+other.length),'verificações de cobertura');
   for(const [speed,dmg] of [[134.99,0],[135,12],[159.99,12],[160,18]]) {
     close(first(slot('1507',{field:false,planarId:'311',stats:{spd:speed,elemDmg:0}})).combat.dmgBonus,dmg);
   }

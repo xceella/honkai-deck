@@ -1,4 +1,4 @@
-// Teste local opcional. Requer Edge, playwright-core e a base da Fase 3.1 no Git.
+// Teste local opcional. Requer Edge, playwright-core e a base v32 no Git.
 // PLAYWRIGHT_CORE aponta para o index.mjs do pacote se instalado fora do checkout.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -11,7 +11,7 @@ import { lineups, expected, slot, team } from './lineups.mjs';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const {chromium}=await import(process.env.PLAYWRIGHT_CORE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_CORE)).href : 'playwright-core');
-const old='aa4d64e60109107158ac6cc55f4cb02c4bacee6e';
+const old=process.env.EDGE_BASE_SHA||'eae044550c4df46d4739e98c34c7ff025606357b';
 let stage='old', faults=0;
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json',
   '.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
@@ -38,7 +38,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port+'/';
 let browser;
 try {
-  browser=await chromium.launch({channel:'msedge',headless:true});
+  browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'msedge'}),headless:true});
   console.log('Edge',browser.version());
   const ctx=await browser.newContext({viewport:{width:1440,height:900}});
   const errors=[];
@@ -69,7 +69,7 @@ try {
     assert.equal(await page.locator('#btn-pin-baseline').isDisabled(),false);
     assert(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).legacy.keep,key));
   };
-  await check(31);
+  await check(32);
   for(const failure of ['cut','corrupt','good']) {
     stage=failure;
     const before=faults;
@@ -90,8 +90,8 @@ try {
     await ctx.setOffline(true);
     await page.reload();
     await page.waitForSelector('.p-state');
-    await check(31);
-    console.log('OK',failure==='cut'?'HTTP 503 em catalog.json':'HTTP 200 corrompido em cone_rules.json','• v31 íntegra offline e conta preservada');
+    await check(32);
+    console.log('OK',failure==='cut'?'HTTP 503 em catalog.json':'HTTP 200 corrompido em cone_rules.json','• v32 íntegra offline e conta preservada');
     await ctx.setOffline(false);
   }
   const count=remote;
@@ -101,8 +101,8 @@ try {
   await ctx.setOffline(true);
   await page.goto(url);
   await page.waitForSelector('.p-state');
-  await check(32);
-  console.log('OK atualização completa v32 offline');
+  await check(33);
+  console.log('OK atualização completa v33 offline');
   const open=async (name,id)=>{
     await page.locator('[data-tab="roster"]').click();
     await page.locator('#roster-search-input').fill(name);
@@ -120,6 +120,12 @@ try {
     await page.locator('[data-set-e="2"]').click();
     await close();
   }
+  await open('Aha','1511');
+  await page.locator('[data-e-tab="2"]').click();
+  const rankText=await page.locator('.eidolon-detail').innerText();
+  assert.match(rankText,/10%[\s\S]*20%[\s\S]*60%/);
+  assert.doesNotMatch(rankText,/#\{/);
+  await close();
   await open('Cyrene','1415');
   assert.equal(await page.locator('[data-e-tab="EX"]').count(),0);
   await page.locator('#btn-toggle-char-owned').click();
@@ -140,7 +146,7 @@ try {
     const id=await badge.getAttribute('data-kit-skill');
     if(['1140710','1140711'].includes(id)) {
       const desc=await page.locator('#drawer-body').innerText();
-      assert.match(desc,/limiar de PV ausente nos dados oficiais/);
+      assert.match(desc,/limiar ausente na fonte[\s\S]*25% dos PV máximos/);
       assert.doesNotMatch(desc,/#5\[i\]/);
       missing.push(id);
     }
@@ -214,7 +220,7 @@ try {
   assert.match(await page.locator('[data-notice="robin_branch"]').textContent(),/ATQ/);
   await pick('AcheronE0');
   assert.match(await page.locator('[data-notice="abyss"]').textContent(),/2\/2/);
-  console.log('OK v32 • três grupos recolhíveis offline, Escudo × PV, invocação, Sunday, Robin, Acheron e cones 23051/23063');
+  console.log('OK v33 • três grupos recolhíveis offline, Escudo × PV, invocação, Sunday, Robin, Acheron e cones 23051/23063');
   for(const t of invalid) {
     await pick(t.id);
     assert(await pin.isDisabled(),t.id);
@@ -269,6 +275,7 @@ try {
   await page.locator('[data-scenario="exProc"]').check();
   assert.equal(await compare.count(),0);
   assert.match(await panel.innerText(),/sem 6 ricochetes/);
+  assert.match(await panel.innerText(),/Sem referência solo/);
   console.log('OK Edge • EX na mesma ação comparável, disparo em área separado');
   await page.setViewportSize({width:390,height:844});
   await page.locator('[data-scenario="sheetMode"][data-index="0"]').selectOption('calculated');
@@ -294,7 +301,7 @@ try {
   }
   assert.equal(remote,count);
   assert.deepEqual(errors,[]);
-  console.log('OK 390px, JSON ida e volta, 4 abas offline, zero JSON remoto na v32');
+  console.log('OK 390px, JSON ida e volta, 4 abas offline, zero JSON remoto na v33');
 } finally {
   await browser?.close();
   server.close();

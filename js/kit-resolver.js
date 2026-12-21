@@ -1,4 +1,4 @@
-import { NOVAFLARE } from './engine-contract.js?v=32';
+import { NOVAFLARE } from './engine-contract.js?v=33';
 
 // Listas revisadas por espaço de nomes. Os ranks novos não constam em char.ranks.
 const enhanced = {
@@ -26,6 +26,22 @@ export function checkRankLinks(rank) {
   const refs = rank?.level_up_skills;
   requireLink(Array.isArray(refs) && refs.every(ref=>typeof ref?.id==='string') && new Set(refs.map(ref => ref.id)).size === refs.length,
     rank?.id + ' • level_up_skills ausente ou repetido');
+}
+
+// Apenas referências revisadas. A origem e a linha permanecem intactas em raw.
+export function resolveRankText(rank,skills) {
+  if(!rank.desc.includes('#{')) return rank.desc;
+  const token='#{series_ref_skill_desc:UIText_SeriesSkillDescFormat,151129,2}';
+  const skill=skills['151129'], row=skill?.params?.[1];
+  requireLink(rank.id==='151102' && rank.rank===2 && rank.desc.endsWith(token) &&
+    skill?.id==='151129' && skill.rows===2 && row?.length===3 && row.every(Number.isFinite),rank.id);
+  const desc=rank.desc.replace(token,()=>skill.desc.replace(/#(\d+)\[i\]%/g,(_,i)=>{
+    const n=row[+i-1]*100;
+    requireLink(Number.isFinite(n),rank.id);
+    return n.toLocaleString('pt-BR')+'%';
+  }));
+  requireLink(!/#\{|#\d+\[/.test(desc),rank.id);
+  return desc;
 }
 
 export function resolveKit(catalog, id, eidolon = 0, requested) {
@@ -70,7 +86,8 @@ export function resolveKit(catalog, id, eidolon = 0, requested) {
       if (!extras.has(ref.id)) extras.set(ref.id,[]);
       extras.get(ref.id).push({rank:rank.rank,num:ref.num});
     }
-    return rank;
+    const desc=resolveRankText(rank,skills);
+    return desc===rank.desc?rank:{...rank,desc};
   });
   const entries=[...chosen].map(skillId=>{
     const skill=skills[skillId], node=links.get(skillId);

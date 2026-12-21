@@ -1,13 +1,13 @@
-import { EX_REVIEW, exOrigin } from './ex-review.js?v=32';
-import { NOVAFLARE, EX_MATERIAL, ODE } from './engine-contract.js?v=32';
-import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=32';
-import { loadCatalog, resolveKit } from './catalog-resolver.js?v=32';
+import { EX_REVIEW, exOrigin } from './ex-review.js?v=33';
+import { NOVAFLARE, EX_MATERIAL, ODE } from './engine-contract.js?v=33';
+import { bindImageFallbacks, getAssetUrl } from './data-loader.js?v=33';
+import { loadCatalog, resolveKit } from './catalog-resolver.js?v=33';
 import {
   cleanGameMarkup,
   escapeHtml,
   classifyDescription, formatParameterizedDesc,
   highlightGameText
-} from './text-format.js?v=32';
+} from './text-format.js?v=33';
 
 const PAGE_SIZE = 35;
 
@@ -430,7 +430,9 @@ export function createRosterController({
           [!skill.name && 'nome ausente',!skill.desc && 'descrição ausente',skill.pending && 'nível sem vínculo de árvore revisado'].filter(Boolean).join(' • ');
         const status=classifyDescription(skill.desc,skill.params,skill.level-1,skill.id);
         const issue=status==='complete'?'':status==='source_incomplete'?
-          '<small>Parcial • limiar de PV ausente nos dados oficiais.</small><br>':
+          (['1140710','1140711'].includes(skill.id)?
+            '<small>Parcial • limiar ausente na fonte. <a target="_blank" rel="noopener" href="https://www.prydwen.gg/star-rail/characters/castorice">Prydwen</a> indica até 25% dos PV máximos do Dragão.</small><br>':
+            '<small>Parcial • parâmetro ausente na fonte.</small><br>'):
           '<small>Descrição inválida na fonte.</small><br>';
         const up=skill.boosts.map(b=>' • E'+b.rank+' +'+b.num).join('');
         return `<span class="badge-brain" data-kit-skill="${skill.id}" data-level="${skill.level}">[${skill.id}] Nv. ${skill.level}${up}</span><br>`+

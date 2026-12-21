@@ -1,11 +1,11 @@
-import { synergyRules } from './synergy-rules.js?v=32';
-import { prepareEquipment, applyEquipment } from './equipment.js?v=32';
-import { verifyEngineIntegrity, resolveKit } from './catalog-resolver.js?v=32';
-import { ID } from './engine-contract.js?v=32';
-import { inspectActions } from './action-contract.js?v=32';
-import { inspectSlot, inspectBirds, note, sourceOf, stateOf } from './coverage.js?v=32';
+import { synergyRules } from './synergy-rules.js?v=33';
+import { prepareEquipment, applyEquipment } from './equipment.js?v=33';
+import { verifyEngineIntegrity, resolveKit } from './catalog-resolver.js?v=33';
+import { ID } from './engine-contract.js?v=33';
+import { inspectActions } from './action-contract.js?v=33';
+import { inspectSlot, inspectBirds, note, sourceOf, stateOf } from './coverage.js?v=33';
 
-import { applyCharacters, scenarioFields } from './character-effects.js?v=32';
+import { applyCharacters, scenarioFields } from './character-effects.js?v=33';
 
 const STAT_BUCKET_KEY = {
   hpPct: 'hp',
@@ -370,16 +370,15 @@ export function evaluateTeam({ team, catalog }) {
   const { characters:charRules } = rules;
   const carryIndex = Math.min(3, Math.max(0, Number(team.carrySlot) || 0));
   const isDoubleDps = team.teamMode === 'double_dps';
-  const enemy = {
-    level: Number(team.enemy?.level) || 95,
-    res: Number(team.enemy?.res ?? 0),
-    broken: Boolean(team.enemy?.broken)
-  };
+  const {level=95,res=0,broken=false}=team.enemy??{};
+  const badEnemy=(team.enemy!==undefined && (!team.enemy || typeof team.enemy!=='object' || Array.isArray(team.enemy))) ||
+    !Number.isSafeInteger(level) || level<1 || !Number.isFinite(res) || typeof broken!=='boolean';
+  const enemy=badEnemy?{level:95,res:0,broken:false}:{level,res,broken};
 
   // Normalização transitória. Saves antigos continuam exportáveis sem regravação.
   const savedSlots=Array.isArray(team.slots)?team.slots:[];
   const ids=savedSlots.map(s=>String(s?.charId??'')).filter(Boolean);
-  const teamError=!Array.isArray(team.slots) || savedSlots.length>4 ? 'Equipe inválida • máximo de quatro slots' :
+  const teamError=badEnemy?'Parâmetros do inimigo inválidos':!Array.isArray(team.slots) || savedSlots.length>4 ? 'Equipe inválida • máximo de quatro slots' :
     new Set(ids).size!==ids.length ? 'Equipe inválida • personagem repetido' : null;
   const slotData = savedSlots.map((saved, idx) => {
     const slot = { ...createEmptySlot(), ...saved };
@@ -446,6 +445,9 @@ export function evaluateTeam({ team, catalog }) {
 
   for (const s of slotData) {
     inspectSlot(s,catalog);
+    if(s.char && (!Object.values(s.input).every(Number.isFinite) ||
+      s.input.hp<=0 || s.input.atk<=0 || s.input.spd<=0 || s.input.def<0))
+      note(s,s.char,'invalid','Atributos de ficha inválidos');
     if(s.char && stateOf(s.coverage)!=='invalid') {
       try {
         s.kit=resolveKit(catalog,s.char.id,s.slot.eidolon,s.slot.variant);
@@ -453,7 +455,7 @@ export function evaluateTeam({ team, catalog }) {
         s.fields=scenarioFields(s.char.id,slotData.map(t=>t.slot),s.slot);
         for(const [key,label,initial,max] of s.fields) {
           const value=s.slot[key]??=initial;
-          if(typeof value!==typeof initial || (max!=null && (!Number.isInteger(value)||value<0||value>max)))
+          if(typeof value!==typeof initial || (max!=null && (!Number.isInteger(value)||value<(key==='foes'?1:0)||value>max)))
             note(s,s.char,'invalid','Cenário inválido • '+label);
         }
       } catch(err) { note(s,s.char,'invalid',err.message); }
@@ -597,11 +599,17 @@ export function evaluateTeam({ team, catalog }) {
     for(const solo of soloCases) {
       const s=slotData[solo.index];
       Object.assign(s,closeAction(s,enemy));
+      if(!Number.isFinite(s.layers.effectiveIndex)) throw Error('Índice fora do intervalo numérico');
+      if(s.slot.exProc || s.slot.deicide) {
+        s.soloLayers={effectiveIndex:null};
+        continue;
+      }
       const isolated=[];
       isolated[solo.index]=solo;
       apply([solo],isolated,solo,[],[]);
       s.solo=solo.combat;
       s.soloLayers=closeAction(solo,enemy).layers;
+      if(!Number.isFinite(s.soloLayers.effectiveIndex)) throw Error('Índice solo fora do intervalo numérico');
     }
   } catch(error) {
     if(carrySlotObj) note(carrySlotObj,carrySlotObj.char,'invalid',error.message);

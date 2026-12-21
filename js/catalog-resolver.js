@@ -1,9 +1,9 @@
-import { validateMechanics } from './mechanics-schema.js?v=32';
-import { resolveKit, checkRankLinks } from './kit-resolver.js?v=32';
+import { validateMechanics } from './mechanics-schema.js?v=33';
+import { resolveKit, checkRankLinks } from './kit-resolver.js?v=33';
 export { resolveKit };
-import { CONTRACT, loadLocalJson, RELEASE, REVISION } from './data-loader.js?v=32';
-import { ENGINE, EQUIPMENT, COUNTERS, NOVAFLARE, SIGNATURES, EX_MATERIAL, BINDINGS } from './engine-contract.js?v=32';
-import { cleanGameMarkup, withoutPlaceholders } from './text-format.js?v=32';
+import { CONTRACT, loadLocalJson, RELEASE, REVISION } from './data-loader.js?v=33';
+import { ENGINE, EQUIPMENT, COUNTERS, NOVAFLARE, SIGNATURES, EX_MATERIAL, BINDINGS } from './engine-contract.js?v=33';
+import { cleanGameMarkup, withoutPlaceholders } from './text-format.js?v=33';
 
 export const TABLES = [
   'characters', 'character_promotions', 'character_skills', 'character_skill_trees', 'character_ranks',

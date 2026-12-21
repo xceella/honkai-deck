@@ -1,4 +1,4 @@
-import { ID, EX_MATERIAL } from './engine-contract.js?v=32';
+import { ID, EX_MATERIAL } from './engine-contract.js?v=33';
 
 export const LABELS = {
   covered: 'Coberto', inactive: 'Inativo / Fora do escopo',
